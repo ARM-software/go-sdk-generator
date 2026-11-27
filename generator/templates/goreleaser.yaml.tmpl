@@ -77,9 +77,6 @@ nfpms:
     description: |-
       {{ .Specification.Description }}
     contents:
-      # FIXME: nfpm currently produces APK archives that apk-tools rejects when a
-      # contents entry uses `type: tree`, so APK packaging lists the skill files
-      # explicitly instead of packaging the whole directory as a tree.
       - src: ./LICENSE
         dst: {{ .Distribution.ToolLicencePath }}
 {{- if .Specification.Public }}
@@ -90,6 +87,9 @@ nfpms:
       - src: ./.manpages/
         dst: /usr/share/man/man1/
         type: tree
+      # FIXME: nfpm currently produces APK archives that apk-tools rejects when a
+      # contents entry uses `type: tree`, so APK packaging lists the skill files
+      # explicitly instead of packaging the whole directory as a tree.
       - src: ./.agents/skills/{{ installSkillName .Specification.CommandLineCommands.Binary }}/SKILL.md
         dst: {{ .Distribution.ToolSkillsPath }}/{{ installSkillName .Specification.CommandLineCommands.Binary }}/SKILL.md
       - src: ./.agents/skills/{{ runSkillName .Specification.CommandLineCommands.Binary }}/SKILL.md

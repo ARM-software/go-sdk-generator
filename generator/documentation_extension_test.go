@@ -26,6 +26,37 @@ func TestEmbeddedDocumentationTemplate(t *testing.T) {
 	assert.True(t, strings.Contains(string(content), "documentedAdditionalTypeFieldType"))
 }
 
+func TestSkillGuideRepositoryLinks(t *testing.T) {
+	for _, repository := range []string{
+		"https://github.com/ARM-software/go-sdk-generator",
+		"https://github.com/example/custom-tool",
+		"https://gitlab.example.com/team/custom-tool",
+	} {
+		t.Run(repository, func(t *testing.T) {
+			spec := SDKSpecification{
+				PackageName:         "custom-tool",
+				RepositoryUrl:       field.ToOptionalString(repository),
+				CommandLineCommands: &CommandLineCommands{Binary: field.ToOptionalString("custom-tool")},
+			}
+			data := &DataModel{SDK: SDK{Specification: spec}, Distribution: precomputeDistribution(&spec)}
+			tmpl, err := template.New("guide").Funcs(templateFuncMap).ParseFS(fs, skillsGuideFile)
+			require.NoError(t, err)
+			var rendered strings.Builder
+			require.NoError(t, tmpl.ExecuteTemplate(&rendered, "agent-skills.md.tmpl", data))
+			guide := rendered.String()
+			assert.NotContains(t, guide, "](../DOCUMENTATION.md")
+			if strings.HasPrefix(repository, "https://github.com/") {
+				assert.Contains(t, guide, "]("+repository+"/blob/main/DOCUMENTATION.md#agent-skills)")
+				assert.Contains(t, guide, "]("+repository+"/blob/main/DOCUMENTATION.md#skills-included-in-linux-packages)")
+			} else {
+				assert.Contains(t, guide, "the Agent Skills section of `DOCUMENTATION.md` in the project repository")
+				assert.NotContains(t, guide, "](#agent-skills)")
+				assert.NotContains(t, guide, "](#skills-included-in-linux-packages)")
+			}
+		})
+	}
+}
+
 func TestLowerFirstPreservesLeadingAcronyms(t *testing.T) {
 	assert.Equal(t, "document status", lowerFirstDescription("Document status"))
 	assert.Equal(t, "AI Portal entities", lowerFirstDescription("AI Portal entities"))

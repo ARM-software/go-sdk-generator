@@ -996,6 +996,8 @@ func TestGenerate(t *testing.T) {
 		require.NoError(t, err)
 
 		assert.NoDirExists(t, filesystem.FilePathJoin(localFs, tmpDir, "actions"))
+		// The skills workflow uses the shared action even without command wrappers.
+		assert.FileExists(t, filesystem.FilePathJoin(localFs, tmpDir, ".github", "workflows", "skills.yml"))
 
 		assert.NoFileExists(t, filesystem.FilePathJoin(localFs, tmpDir, ".agents", "skills", "using-fpga-service-agent-in-a-github-action", "SKILL.md"))
 

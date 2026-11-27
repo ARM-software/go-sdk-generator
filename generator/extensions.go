@@ -80,6 +80,7 @@ func argFlagType(s string) string {
 }
 
 var templateFuncMap = maps.Merge(template.FuncMap{
+	"skillDescription": skillDescription,
 	"title": func(s string) string {
 		if len(s) == 1 {
 			return strings.ToUpper(s)
@@ -273,6 +274,11 @@ func cliModuleRoot(spec *SDKSpecification) string {
 
 func importPrefix(spec *SDKSpecification) string {
 	return strings.TrimSuffix(interfaceNamespace(spec), urlPathSeparator)
+}
+
+// normalisePackageName trims surrounding whitespace from a distribution package name.
+func normalisePackageName(value string) string {
+	return strings.TrimSpace(value)
 }
 
 func defaultRepositoryURL(packageName string) string {

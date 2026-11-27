@@ -1,25 +1,23 @@
-<!--
-Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
 ---
 name: integration-regression-tests
 description: Use when generator, templates, or generated project shape changes may require refreshing fixture archives or snapshot-style integration tests.
 license: Apache-2.0
-compatibility: opencode
+metadata:
+  scope: "repo"
+compatibility: Requires a Go SDK Generator source checkout and its Go toolchain.
 ---
 
 # Integration And Regression Tests
 
 Use this skill when changing the generator, templates, preprocessing, schema, or generated project shape and the repository's integration or regression tests may need updating.
 
-Use [generate and regenerate a project](../../../guides/generate-a-project.md) for the expected user-facing workflow; compare regression output against that workflow before accepting a fixture refresh.
+Read [generate and regenerate a project](https://github.com/ARM-software/go-sdk-generator/blob/main/guides/generate-a-project.md) for the expected user-facing workflow; compare regression output against that workflow before accepting a fixture refresh. Commands and edit targets refer to the target checkout, not this skill's installation directory.
 
-This skill is especially relevant for fixture-backed tests such as `generator/generate_test.go`, where generated output is compared against archived snapshots like:
+This skill is especially relevant for fixture-backed tests such as [`generator/generate_test.go`](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/generate_test.go), where generated output is compared against archived snapshots like:
 
-- `generator/testdata/workspace.zip`
-- `generator/testdata/verify.zip`
-- `generator/testdata/agent.zip`
+- [`generator/testdata/workspace.zip`](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/testdata/workspace.zip)
+- [`generator/testdata/verify.zip`](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/testdata/verify.zip)
+- [`generator/testdata/agent.zip`](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/testdata/agent.zip)
 
 ## Goal
 

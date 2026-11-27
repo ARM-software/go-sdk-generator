@@ -1,0 +1,1 @@
+:recycle: Consolidate skill helpers, extract name and description normalisation, and use filesystem helpers for embedded skill discovery.

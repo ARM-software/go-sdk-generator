@@ -1,12 +1,10 @@
-<!--
-Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
 ---
 name: extend-generated-model-logic
 description: Use when generator behaviour depends on traversing generated manifest model types and the logic should live on those types instead of in large helper functions.
 license: Apache-2.0
-compatibility: opencode
+metadata:
+  scope: "repo"
+compatibility: Requires a Go SDK Generator source checkout and its Go toolchain.
 ---
 
 # Skill: Extend Generated Model Logic
@@ -18,7 +16,7 @@ Use this skill when changing generator behaviour that depends on traversing the 
 - small derived maps or lookups
 - rewrite or normalisation passes over nested schema values
 
-For the manifest contract those types represent, see [write a manifest](../../../guides/write-a-manifest.md) and the [schema](../../../generator/schema/schema.yml). If model changes alter user-visible output, update the relevant guide and follow [generate and regenerate a project](../../../guides/generate-a-project.md) when checking generated results.
+Commands and edit targets refer to the target checkout, not this skill's installation directory. Read [write a manifest](https://github.com/ARM-software/go-sdk-generator/blob/main/guides/write-a-manifest.md) and the [manifest schema](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/schema/schema.yml). If model changes alter user-visible output, update the relevant guide and follow [generate and regenerate a project](https://github.com/ARM-software/go-sdk-generator/blob/main/guides/generate-a-project.md) when checking generated results.
 
 ## Preferred Pattern
 
@@ -46,7 +44,7 @@ Examples of good homes for logic:
 
 The main reference file for this style is:
 
-- `generator/types_extended_logic.go`
+- [`generator/types_extended_logic.go`](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/types_extended_logic.go)
 
 When a preprocessing or validation helper starts growing several nested loops, consider whether the loops should become methods on the model types instead.
 
