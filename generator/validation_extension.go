@@ -8,11 +8,20 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"text/template"
 
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/field"
 	"github.com/ARM-software/golang-utils/utils/reflection"
 )
+
+var validationFuncMap = template.FuncMap{
+	"validationLangType":             argValidationRule,
+	"patternValidationRule":          patternValidationRule,
+	"constraintValidationRule":       constraintValidationRule,
+	"usesPresenceGuardForValidation": usesPresenceGuardForValidation,
+	"effectivePatternString":         effectivePatternStringTemplateValue,
+}
 
 func effectivePatternTemplateValue(value any) *string {
 	switch typed := value.(type) {

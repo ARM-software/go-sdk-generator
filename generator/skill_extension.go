@@ -26,6 +26,13 @@ import (
 	"github.com/ARM-software/golang-utils/utils/reflection"
 )
 
+var skillFuncMap = template.FuncMap{
+	"skillDescription":      skillDescription,
+	"runSkillName":          runSkillName,
+	"installSkillName":      installSkillName,
+	"githubActionSkillName": githubActionSkillName,
+}
+
 // SkillInfo is read from the rendered frontmatter, keeping documentation and
 // distribution tied to the same metadata as the installed skill.
 type SkillInfo struct {

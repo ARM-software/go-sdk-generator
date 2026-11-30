@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"text/template"
 	"time"
 	"unicode"
 
@@ -17,6 +18,27 @@ import (
 	"github.com/ARM-software/golang-utils/utils/field"
 	"github.com/ARM-software/golang-utils/utils/reflection"
 )
+
+var documentationFuncMap = template.FuncMap{
+	"lowerFirst":                 lowerFirstDescription,
+	"descriptionWithDeprecation": descriptionWithDeprecation,
+	"deprecationNoticeDetails":   deprecationNoticeDetails,
+	"cobraDeprecationMessage":    cobraDeprecationMessage,
+	"documentedAdditionalTypeFieldType": func(typeName string, fieldDef EntityField) string {
+		return documentedAdditionalTypeFieldType(typeName, &fieldDef)
+	},
+	"documentedConfigFieldType": func(specName string, cfg ConfigurationOption) string {
+		return documentedConfigFieldType(specName, &cfg)
+	},
+	"cliConfigTestImports":               cliConfigTestImports,
+	"shouldAssignCLIConfigTestValue":     shouldAssignCLIConfigTestValue,
+	"cliConfigTestForbiddenRule":         cliConfigTestForbiddenRule,
+	"firstVisibleCLICommand":             firstVisibleCLICommand,
+	"firstVisibleResultCLICommand":       firstVisibleResultCLICommand,
+	"documentedInterfaceMethodSignature": documentedInterfaceMethodSignature,
+	"documentedCLIOptions":               documentedCLIOptions,
+	"documentedCLIOptionsFromConfig":     documentedCLIOptionsFromConfig,
+}
 
 type DocumentedCLIOption struct {
 	FieldName    string

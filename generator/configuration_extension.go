@@ -7,10 +7,17 @@ package generator
 import (
 	"fmt"
 	"strings"
+	"text/template"
 
 	"github.com/ARM-software/golang-utils/utils/field"
 	"github.com/ARM-software/golang-utils/utils/reflection"
 )
+
+var configurationFuncMap = template.FuncMap{
+	"cliConfigFieldType":         cliConfigFieldType,
+	"configFieldDefaultValue":    configFieldDefaultValue,
+	"configFieldMarkerTestValue": configFieldMarkerTestValue,
+}
 
 func compositeConfigFieldTestValue(additionalTypesPackages map[string]string, currentPackage, toolName, toolVersion, ownerName string, cfg FunctionConfigFields) (string, bool) {
 	if len(cfg.Bindings) == 0 || cfg.List || cfg.Iterator {

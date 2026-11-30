@@ -8,6 +8,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"text/template"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 
@@ -15,6 +16,10 @@ import (
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/field"
 )
+
+var secretFuncMap = template.FuncMap{
+	"hasSecretStringParameters": hasSecretStringParameters,
+}
 
 const (
 	credentialsCommandName        = "Credentials"
