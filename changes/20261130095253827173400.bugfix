@@ -1,1 +1,0 @@
-:bug: Install packaged skills under `/etc/<package-name>/.agents/skills/`, using the Linux package name rather than the CLI binary name when they differ.

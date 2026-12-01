@@ -2,6 +2,33 @@
 Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
 SPDX-License-Identifier: Apache-2.0
 -->
+# 0.58.0 (2026-12-01)
+
+## Features
+
+- :sparkles: Add a shared Agent Skills validation action and generated GitHub workflows for CLI projects, with specification checks and isolated Skills CLI discovery and installation tests. (#20261127192309472547200)
+- :sparkles: Add informational tool/repo skill scopes and preserve supporting files when embedding skills and installing them with `go-sdk-generator agent --init`. (#20261128125712882138700)
+
+## Bugfixes
+
+- :bug: Generate compliant skill names and YAML frontmatter, correct Copilot skill links, and require `continuous-delivery-scripts>=4.8.2` so licence-header updates preserve skill discovery. (#20261127193443646059400)
+- :bug: Install packaged skills under `/etc/<package-name>/.agents/skills/`, using the Linux package name rather than the CLI binary name when they differ. (#20261130095253827173400)
+
+## Improved Documentation
+
+- :book: Add a validation constraints guide and companion skill covering explicit manifest rules, JSON Schema and OpenAPI inspiration, fail-fast CLI loading, value dependencies, flag grouping and functional option validation. (#202611261840)
+- :book: Add a local action to generate Markdown guides from YAML or JSON Schema, and refresh the generator's schema reference before release tagging so it is included in the normal release commit. (#202611261900)
+- :book: Add Agent Skills catalogues and guides for discovery, installation, updates and offline use, document embedded-skill maintenance, and fix links in published guides and installed skills. (#20261128123301900088000)
+
+## Misc
+
+- #20261130210813403212900
+
+
+<!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
 # 0.57.0 (2026-11-26)
 
 ## Features

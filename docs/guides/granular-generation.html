@@ -164,7 +164,7 @@ SPDX-License-Identifier: Apache-2.0
 <h2>After generation</h2>
 <p>The entire manifest is still validated, even when only a subset of outputs is selected. Existing protected files, such as <code>module.properties</code>, retain their normal protection when selected.</p>
 <p>Review the resulting diff and run the appropriate checks in the affected Go modules. Commands such as <code>go generate ./...</code> and <code>go mod tidy</code> are separate operations: these selection flags do not control their writes, including generated enum parsers, mocks or checksum files.</p>
-<p>For the current flag descriptions, run <code>go-sdk-generator generate --help</code> or consult the <a href="../DOCUMENTATION.md">command reference</a>.</p>
+<p>For the current flag descriptions, run <code>go-sdk-generator generate --help</code> or consult the <a href="https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md">command reference</a>.</p>
 <h2>SDK callers: overwrite is a per-call option</h2>
 <p><code>options.OverwriteOptions.Enabled</code> controls overwrite for each <code>Generate</code> call.
 The former <code>SDKGeneratorManagerConfiguration.Overwrite</code> field has been removed.

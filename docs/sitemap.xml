@@ -35,10 +35,16 @@
     <loc>https://ARM-software.github.io/go-sdk-generator/github.com/index.html</loc>
   </url>
   <url>
+    <loc>https://ARM-software.github.io/go-sdk-generator/guides/agent-skills.html</loc>
+  </url>
+  <url>
     <loc>https://ARM-software.github.io/go-sdk-generator/guides/collections-and-streams.html</loc>
   </url>
   <url>
     <loc>https://ARM-software.github.io/go-sdk-generator/guides/configure-options.html</loc>
+  </url>
+  <url>
+    <loc>https://ARM-software.github.io/go-sdk-generator/guides/embedded-agent-skills.html</loc>
   </url>
   <url>
     <loc>https://ARM-software.github.io/go-sdk-generator/guides/evolving-a-contract.html</loc>
@@ -56,6 +62,9 @@
     <loc>https://ARM-software.github.io/go-sdk-generator/guides/install-and-inspect.html</loc>
   </url>
   <url>
+    <loc>https://ARM-software.github.io/go-sdk-generator/guides/schema-reference.html</loc>
+  </url>
+  <url>
     <loc>https://ARM-software.github.io/go-sdk-generator/guides/secret-management.html</loc>
   </url>
   <url>
@@ -63,6 +72,9 @@
   </url>
   <url>
     <loc>https://ARM-software.github.io/go-sdk-generator/guides/use-github-actions.html</loc>
+  </url>
+  <url>
+    <loc>https://ARM-software.github.io/go-sdk-generator/guides/validation-constraints.html</loc>
   </url>
   <url>
     <loc>https://ARM-software.github.io/go-sdk-generator/guides/what-it-generates.html</loc>

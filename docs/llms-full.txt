@@ -19,6 +19,7 @@ SPDX-License-Identifier: Apache-2.0
 - [Write a manifest](https://ARM-software.github.io/go-sdk-generator/guides/write-a-manifest.html): define a focused project, choose types and constraints, and validate the contract.
 - [What the generator produces](https://ARM-software.github.io/go-sdk-generator/guides/what-it-generates.html): SDK, CLI, action and documentation outputs, and what remains to implement.
 - [Types, formats and defaults](https://ARM-software.github.io/go-sdk-generator/guides/types-and-defaults.html): choose built-in `lang_type` values and generated default behaviour.
+- [Define validation constraints](https://ARM-software.github.io/go-sdk-generator/guides/validation-constraints.html): constrain arguments and fields, express relationships, and fail fast when CLI configuration loads.
 - [Collections, lists and iterators](https://ARM-software.github.io/go-sdk-generator/guides/collections-and-streams.html): choose collection
   shapes, validate items and counts, and understand CLI parsing.
 - [Configure functional options](https://ARM-software.github.io/go-sdk-generator/guides/configure-options.html): enable option values and expose them through CLI flags.
@@ -30,13 +31,191 @@ SPDX-License-Identifier: Apache-2.0
 
 ### Further reference
 
+- [Manifest schema reference](https://ARM-software.github.io/go-sdk-generator/guides/schema-reference.html): describes the schema, its fields and supported values.
 - [Schema source](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/schema/schema.yml): authoritative manifest field definitions.
 - [This repository's manifest](https://github.com/ARM-software/go-sdk-generator/blob/main/generate.yml): a real generator input.
 - [Generated SDK and CLI reference](https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md): configuration, commands, and Go interfaces.
 - [Repository README](https://github.com/ARM-software/go-sdk-generator/blob/main/README.md): purpose, quick start and design decisions.
-- [Maintained agent skills](https://github.com/ARM-software/go-sdk-generator/tree/main/.agents/skills): task-specific instructions for agents working in this repository. The tool can also install its embedded skills with `go-sdk-generator agent --init`.
+- [Agent Skills guide](https://ARM-software.github.io/go-sdk-generator/guides/agent-skills.html): discovery, agent setup, packaged skills and local validation. See [the skills reference](https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md#agent-skills) for installation and the catalogue. The tool can also install its embedded product skills with `go-sdk-generator agent --init`.
+- [Embedded Agent Skills](https://ARM-software.github.io/go-sdk-generator/guides/embedded-agent-skills.html): how the generator renders, mirrors, embeds and installs its product skills, including rebuild and overwrite behaviour.
 
 The Markdown in `guides/` is the source. `cd-generate-docs` renders it alongside the API documentation in `docs/guides/` when documentation is rebuilt; edit the Markdown rather than the rendered output.
+
+
+## Agent Skills guide
+
+<!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+Start with [Agent Skills in DOCUMENTATION.md](https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md#agent-skills) for this project's catalogue, installation commands and package location. Skills teach agents how to use a tool; they complement the binary, SDK and CLI documentation.
+
+### Agent-specific setup
+
+The Skills CLI is the recommended cross-agent installer. Use `--agent` to select a tool. Native alternatives below use actual skill directories; no plugin or marketplace manifest is required. Copy the **complete** skill directory, not just `SKILL.md`. After installing or changing configuration, reload skills or restart the agent.
+
+<details>
+<summary>Claude Code</summary>
+
+```sh
+npx skills add https://github.com/ARM-software/go-sdk-generator --skill '*' --agent claude-code
+```
+
+Native alternative: copy a skill directory into `.claude/skills/` (project) or `~/.claude/skills/` (personal). Symlinked skill directories are supported. Invoke `/run-go-sdk-generator` or describe the task. See [Claude Code skills](https://code.claude.com/docs/en/skills).
+</details>
+
+<details>
+<summary>OpenCode</summary>
+
+```sh
+npx skills add https://github.com/ARM-software/go-sdk-generator --skill '*' --agent opencode
+```
+
+Native alternative: copy the directories into `.opencode/skills/` or `~/.config/opencode/skills/`. OpenCode also discovers `.agents/skills/`. Explicit local sources can be configured using the `skills` setting supported by your OpenCode version; see [OpenCode skills](https://opencode.ai/docs/skills). Quit and restart OpenCode after configuration changes.
+</details>
+
+<details>
+<summary>Codex</summary>
+
+```sh
+npx skills add https://github.com/ARM-software/go-sdk-generator --skill '*' --agent codex
+```
+
+Native alternative: copy or symlink each complete skill directory into `.agents/skills/` or `~/.agents/skills/`. Use `/skills` or mention `$run-go-sdk-generator` in a prompt. See [Codex skills](https://developers.openai.com/codex/skills).
+</details>
+
+<details>
+<summary>Cursor</summary>
+
+```sh
+npx skills add https://github.com/ARM-software/go-sdk-generator --skill '*' --agent cursor
+```
+
+Native alternative: copy skill directories into `.cursor/skills/` or `.agents/skills/` for the project, or `~/.cursor/skills/` for personal use. Select a skill with `/` in Agent chat. See [Cursor skills](https://cursor.com/docs/context/skills).
+</details>
+
+<details>
+<summary>GitHub Copilot</summary>
+
+```sh
+npx skills add https://github.com/ARM-software/go-sdk-generator --skill '*' --agent github-copilot
+```
+
+Native alternative: copy directories into `.github/skills/` or `.agents/skills/` for project use. Copilot CLI also supports personal skills in `~/.copilot/skills/`. IDE and cloud availability depend on the Copilot surface; see [GitHub's skill documentation](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills).
+</details>
+
+<details>
+<summary>Gemini CLI</summary>
+
+```sh
+npx skills add https://github.com/ARM-software/go-sdk-generator --skill '*' --agent gemini-cli
+```
+
+Native alternative for a local checkout:
+
+```sh
+gemini skills install ./.agents/skills/run-go-sdk-generator --scope workspace
+```
+
+Gemini discovers `.gemini/skills/` and `.agents/skills/`; use `/skills list` and `/skills reload` in a session. See [Gemini CLI skills](https://geminicli.com/docs/cli/skills/).
+</details>
+
+<details>
+<summary>OpenClaw</summary>
+
+```sh
+npx skills add https://github.com/ARM-software/go-sdk-generator --skill '*' --agent openclaw
+```
+
+Native alternative: copy complete directories into `<workspace>/skills/` or `~/.openclaw/skills/`. For package-managed skills, add `/etc/go-sdk-generator/.agents/skills` to `skills.load.extraDirs` in your OpenClaw configuration. This directly references the installed files. See [OpenClaw skills](https://docs.openclaw.ai/tools/skills).
+</details>
+
+For other tools, consult the [Skills CLI supported agents](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) and the tool's own discovery documentation. Native plugin installation is not advertised here because this project distributes standard skill directories.
+
+### Consuming packaged skills
+
+DEB/RPM packages install the complete `.agents/skills/` collection into `/etc/go-sdk-generator/.agents/skills` without touching user settings. APK retains explicit entries for the three generated tool `SKILL.md` files as a workaround for the nfpm tree-packaging issue; extra skills or resources require explicit APK entries. You can use installed skills offline, with an already-installed agent or Skills CLI. See the [local installation commands](https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md#skills-included-in-linux-packages).
+
+For Codex, explicitly link one installed skill into the personal discovery directory:
+
+```sh
+mkdir -p "$HOME/.agents/skills"
+ln -s "/etc/go-sdk-generator/.agents/skills/run-go-sdk-generator" "$HOME/.agents/skills/run-go-sdk-generator"
+```
+
+For Claude Code, use `$HOME/.claude/skills` instead. These commands deliberately do not overwrite an existing skill. Repeat for other desired skills. Links follow software package upgrades; remove dangling links after uninstalling the package. Agents running in a container need access to the package directory inside that container.
+
+For OpenClaw, a direct source avoids copying:
+
+```json
+{"skills": {"load": {"extraDirs": ["/etc/go-sdk-generator/.agents/skills"]}}}
+```
+
+Use the matching native setup above for other agents. A copied skill needs refreshing after a package upgrade; a linked or configured directory uses the package-owned files directly.
+
+### Skill scope
+
+Record the intended audience in the standard frontmatter `metadata` map:
+
+```yaml
+metadata:
+  scope: "tool"
+```
+
+- `tool`: helps consumers use the software, including installation, CLI usage, workflow integration and authoring or validating its inputs. Handwritten manifest-authoring skills belong here too.
+- `repo`: helps contributors maintain this particular source repository, such as changing generator internals, updating regression fixtures or writing repository code. Use this value for local contributor workflows.
+
+This is a project convention inside the Agent Skills specification's extensible, string-valued metadata map. It is not a new top-level frontmatter requirement. Existing or externally authored skills without it remain valid and appear as `unspecified` in the catalogue.
+
+Scope is informational for now: it does not filter discovery, installation, validation, embedding or packaging. DEB/RPM include every skill under `.agents/skills/`; APK uses the explicit file entries in `.goreleaser.yml`. A future distribution policy can use this classification without conflating handwritten tool guidance with contributor-only skills.
+
+### Validation and maintenance
+
+The same deterministic checks run locally and through the shared [validation action](https://github.com/ARM-software/go-sdk-generator/tree/latest/actions/validate-skills). The action supports optional `path` (default `.`) and `install` (default `true`) inputs. It validates the caller's repository, including skills added by its maintainers.
+
+This repository maintains the [validation action](https://github.com/ARM-software/go-sdk-generator/blob/main/actions/validate-skills/action.yml), [Python script](https://github.com/ARM-software/go-sdk-generator/blob/main/actions/validate-skills/validate_skills.py) and [requirements](https://github.com/ARM-software/go-sdk-generator/blob/main/actions/validate-skills/requirements.txt) by hand. Its [skills workflow](https://github.com/ARM-software/go-sdk-generator/blob/main/.github/workflows/skills.yml) is also handwritten to exercise the local action and generated-project fixtures. Shared templates always emit the remote action reference; they do not reproduce these repository-specific customizations.
+
+Install Python 3.11+, Go and Node.js 22.20+, then from the repository root:
+
+```sh
+go install github.com/coolapso/agent-skills-validator@v0.2.0
+python -m pip install -r actions/validate-skills/requirements.txt
+python actions/validate-skills/validate_skills.py
+python actions/validate-skills/validate_skills.py --install
+```
+
+A local skill collection can also be checked with `python actions/validate-skills/validate_skills.py /path/to/skills --install`.
+
+The release configuration in `pyproject.toml` has `TAG_LATEST = true`, sourced from `tag_latest: true` in `generate.yml`. CDS creates or moves `latest` when publishing a new stable release; beta and development releases do not advance it. Generated projects use `ARM-software/go-sdk-generator/actions/validate-skills@latest`, so the first release containing this action must be published before those remote references resolve.
+
+Ensure Go's binary directory is on `PATH`. The installation checks use a pinned Skills CLI, temporary homes and projects, and disable telemetry. They check the complete collection and each individual skill, compare all installed assets, and never execute skill scripts.
+
+The validator checks the [Agent Skills specification](https://agentskills.io/specification), including metadata types and names. The small orchestration script adds discovery, duplicate-name checks, local Markdown resource containment and installation fidelity because the validator does not cover these. It discovers additional maintainer-authored skills automatically. Specification errors, missing resources and installation failures block CI. Length recommendations remain warnings; no LLM scoring or external link availability check gates distribution. The project's existing secret detection remains responsible for credentials.
+
+Keep `SKILL.md` frontmatter first. Use `continuous-delivery-scripts>=4.8.2` when updating copyright headers: this release excludes `SKILL.md`. Other bundled files retain their appropriate licence notices.
+
+Author descriptions that say **what** the skill does and **when** to use it. Keep the main instructions focused (under 500 lines and approximately 5,000 tokens is recommended); place details in `references/`, scripts in `scripts/`, and examples or templates in `assets/`. Bundle required resources within each skill and use relative links. Do not require sibling skills or files from the original checkout after installation. Commit scripts with executable permissions when they are meant to be run directly.
+
+Add handwritten skills and their supporting files under `.agents/skills/`; DEB/RPM pick up the whole collection. Maintain the APK skill-file list explicitly while its tree-packaging workaround is needed. Do not add package hooks that modify users' home directories.
+
+### Embedded skills in the generator
+
+If you already have Go SDK Generator installed, run this from a target project:
+
+```sh
+go-sdk-generator agent --init
+```
+
+This installs its three embedded install, usage and GitHub Action skills into `.agents/skills/` without network access or Node.js. Re-running after upgrading the binary refreshes those files and overwrites matching local copies. For additional handwritten skills, including manifest authoring, use the full repository or DEB/RPM package collection. `metadata.scope` does not currently select which skills are embedded.
+
+See [Embedded Agent Skills](https://ARM-software.github.io/go-sdk-generator/guides/embedded-agent-skills.html) for the source-to-binary lifecycle, the purpose of `generator/skills/`, overwrite rules, and how to rebuild and verify `agent --init` after changing a skill.
+
+### Discoverability and registries
+
+Keep the Git repository canonical, with valid, uniquely named skills under `.agents/skills/`. Verify discovery using `npx skills add https://github.com/ARM-software/go-sdk-generator --list`. Public repositories can be installed through Skills CLI and discovered through [Skills.sh](https://skills.sh); indexing and ranking are platform-controlled and are not guaranteed by validation.
+
+[ClawHub](https://github.com/openclaw/clawhub), [SkillsMP](https://skillsmp.com/), [OpenClaw Skills Hub](https://openclaw-skillshub.com/), [Skills Hub](https://skills-hub.ai/), and [MyClaw Skills](https://myclaw.ai/skills) have their own submission, indexing and publishing policies. These portable directories provide a foundation for future publishing without marketplace-specific copies. No automatic marketplace publishing or synthetic installation telemetry is part of this project.
 
 
 ## Collections, lists and iterators
@@ -576,6 +755,90 @@ settings built by the receiving operation.
 as option parameter names.
 
 
+## Embedded Agent Skills
+
+<!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+This guide explains how Go SDK Generator includes its product skills inside its own binary. For installing and using skills, see the [Agent Skills guide](https://ARM-software.github.io/go-sdk-generator/guides/agent-skills.html) and [product reference](https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md#agent-skills).
+
+### Source, mirror and installed copies
+
+```text
+generator/templates/*.skill.md.tmpl
+    | generate from generate.yml
+    v
+.agents/skills/<product-skill>/
+    | copy selected complete directories after rendering
+    v
+generator/skills/<product-skill>/
+    | go:embed at build time
+    v
+go-sdk-generator binary
+    | agent --init in a target repository
+    v
+<target>/.agents/skills/<product-skill>/
+```
+
+The templates are the source of the generated instructions. `.agents/skills/` is the repository's discovery location and also contains handwritten contributor skills. `generator/skills/` is a generated build input, not a second independently maintained implementation.
+
+The mirror exists because Go's `go:embed` paths are relative to the package directory and cannot reach a parent directory using `..`. Keeping the selected skills inside the `generator` package lets the binary provide them without downloading the source repository.
+
+### Generation responsibilities
+
+[`Generate`](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/generate.go) coordinates the stages. Skill naming, metadata catalogues, installation paths and generation helpers live together in [`skill_extension.go`](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/skill_extension.go):
+
+- `addAgentFiles` selects agent instructions and product skills whenever a CLI is defined.
+- `addSkillQualityFiles` selects the generic guide and validation workflow. Generated workflows always call `ARM-software/go-sdk-generator/actions/validate-skills@latest`, including when command actions are disabled. The generator's own local workflow and action implementation are handwritten repository customizations, not template outputs.
+- `copyGoSDKGeneratorSkillsForEmbedding` coordinates the build-time mirror, after the product skill templates have been rendered.
+- `discoverEmbeddedSkillFiles` walks the selected directories and returns their regular files, including nested references, examples and scripts.
+- `copyEmbeddedSkillFile` creates parent directories and copies one resource with its source permission bits.
+
+The embedding step runs only when the manifest's `package_name` is `go-sdk-generator`. Ordinary generated CLI projects receive skills, documentation and a workflow referencing the shared validation action, but are not automatically given an embedded-skills API or an `agent --init` command.
+
+`embeddedAgentSkillPaths` in [`skills.go`](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/skills.go) selects the generator's three product directories: run, install and GitHub Action integration. Each listed `SKILL.md` identifies a directory; the mirror includes the whole directory, not just that file. Unregistered contributor skills are not copied. Missing source directories are skipped.
+
+### Overwrite rules and resource changes
+
+Discovered mirror files are registered with the `agent` overwrite group before copying. Consequently, excluding that group also protects supporting resources. Exact file selectors still apply; when selecting individual outputs, include both the source and mirror paths if both should be refreshed.
+
+Copying is an overlay: it updates selected files and does not prune obsolete mirror files. When removing or renaming a resource, review and remove its obsolete mirror explicitly. Keep `generator/skills/` free of unrelated content: `//go:embed all:skills` includes the entire tree, including hidden files.
+
+When adding a new embedded product skill, update its template/generation wiring and the directory selection in `embeddedAgentSkillPaths`. Review the catalogue too. Adding a file inside an already selected directory does not require another registry entry. `metadata.scope` describes the audience but does not change this explicit embedding selection.
+
+### Building and installing
+
+1. Change the appropriate skill template, or supporting resources in the selected source skill directory.
+2. Build the generator CLI and regenerate this repository from `generate.yml`, following [generate and regenerate a project](https://ARM-software.github.io/go-sdk-generator/guides/generate-a-project.html). Ensure the agent outputs and their mirror are included by any generation selectors.
+3. Review `.agents/skills/` and `generator/skills/` together.
+4. **Rebuild the CLI after refreshing the mirror.** The binary used to perform regeneration contains the old embedded files; editing files on disk does not change an already-built binary.
+5. In a temporary target repository, run the rebuilt binary's `agent --init` command and inspect the installed skills.
+
+`EmbeddedAgentSkills()` reads the compiled tree. `InitialiseAgentSkills()` writes those files under the target repository's `.agents/skills/`, creating nested directories as needed. New files are written with mode `0644`; scripts under a `scripts/` directory with a shebang use `0755` (subject to the operating system's permission handling). Existing matching target files are overwritten; unrelated files are not removed. This is an explicit command, not a package-install hook.
+
+DEB/RPM packages follow a separate, broader delivery path: GoReleaser packages the entire `.agents/skills/` collection into `/etc/<package-name>/.agents/skills/`, including handwritten manifest-authoring skills and contributor workflows. APK retains its original explicit entries for the three generated `SKILL.md` files because of the nfpm tree-packaging issue. Scope is informational and does not filter either delivery path.
+
+### Handwritten repository customizations
+
+Shared templates contain no generator-specific package-name branches. This repository maintains its own `agent --init` documentation and local-action workflow in the files initially generated from those templates. The validation action and its Python support files are maintained directly under `actions/validate-skills/` and are never regenerated.
+
+When dogfooding, preserve the customized README, SDK/CLI reference, skills guide and workflow. Use exact file exclusions such as:
+
+```sh
+--exclude-files README.md,DOCUMENTATION.md,guides/agent-skills.md,.github/workflows/skills.yml
+```
+
+To refresh their generic sections, generate into a temporary directory, review the diff and apply the relevant changes by hand. Keep the generator-specific `agent --init`, local validation and release notes in this repository rather than adding conditions to shared templates.
+
+### Verification
+
+Run the [local validation commands](https://ARM-software.github.io/go-sdk-generator/guides/agent-skills.html#validation-and-maintenance). Validation checks that the repository and embedded copies have matching complete file inventories and content, normalising text line endings. Those intentional mirrors are the only duplicate-name exception; other duplicate names fail validation.
+
+The Go tests in [`skills_test.go`](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/skills_test.go) cover embedded loading, explicit installation, recursive resource copying and overwrite protection. The generation tests verify that CLI projects receive skill outputs and library-only projects do not. Regeneration changes should follow the [integration/regression workflow](https://github.com/ARM-software/go-sdk-generator/blob/main/.agents/skills/integration-regression-tests/SKILL.md).
+
+
 ## Breaking changes and deprecation
 
 <!--
@@ -815,7 +1078,7 @@ The entire manifest is still validated, even when only a subset of outputs is se
 
 Review the resulting diff and run the appropriate checks in the affected Go modules. Commands such as `go generate ./...` and `go mod tidy` are separate operations: these selection flags do not control their writes, including generated enum parsers, mocks or checksum files.
 
-For the current flag descriptions, run `go-sdk-generator generate --help` or consult the [command reference](../DOCUMENTATION.md).
+For the current flag descriptions, run `go-sdk-generator generate --help` or consult the [command reference](https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md).
 
 ### SDK callers: overwrite is a per-call option
 
@@ -922,6 +1185,641 @@ go-sdk-generator schema
 ```
 
 `schema` prints the embedded manifest schema as JSON, suitable for inspecting allowed fields with other tools. The [schema source](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/schema/schema.yml) is also available in the repository. To install the embedded skills into the current repository, run `go-sdk-generator agent --init`.
+
+
+## Generator manifest schema reference
+
+<!-- Generated by actions/schema-docs. Do not edit directly; update the source schema and regenerate. -->
+
+
+SDK definition
+
+#### Type: `object`
+
+> ⚠️ Additional properties are not allowed.
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| specification | `object` | ✅ | object |  | The SDK root specification |
+| specification.package_name | `string` | ✅ | string |  | The package name for the main SDK module |
+| specification.main_module | `string` | ✅ | [`^[A-Za-z_][A-Za-z0-9_]*$`](https://regex101.com/?regex=%5E%5BA-Za-z_%5D%5BA-Za-z0-9_%5D%2A%24) |  | The main generated module and package directory within the project. |
+| specification.name | `string` |  | string |  | The name of the SDK to expose (used for the interface and its implementations) |
+| specification.description | `string` |  | string |  | A human-readable description.<br />Multiline YAML descriptions using `\|` are supported. |
+| specification.repository_url | `string` |  | string |  | The URL where the project's repository is hosted.<br />Defaults to https://github.com/Arm-Debug/{package_name} when omitted.<br />GitHub-specific links are generated only when this is a GitHub repository URL.<br />Other forges are not currently supported for GitHub-specific outputs. |
+| specification.public | `boolean` |  | boolean | `false` | Whether the project is public.<br />Public projects are expected not to rely on private dependencies or need access to private resources. |
+| specification.tag_latest | `boolean` |  | boolean | `false` | Automatically maintain a `latest` tag pointing to the most recent stable release.<br />Consumers can follow published releases without changing their references, rather than tracking a development branch.<br />This convenience sacrifices reproducibility and may introduce breaking changes. |
+| specification.update_copyright_headers | `boolean` |  | boolean | `true` | Automatically maintain source-file copyright headers, which identify copyright holders,<br />applicable years and SPDX licence identifiers. These headers establish attribution,<br />clarify licensing terms and support automated licence checks.<br />On GitHub, enabling this adds a workflow that updates headers on pull requests and<br />periodically proposes maintenance changes; generator upgrades also refresh headers. |
+| specification.disable_dependabot_generator_workflow | `boolean` |  | boolean | `false` | Disable automatic Upgrade Generator workflow runs on Dependabot pull requests.<br />Scheduled and manually triggered generator upgrades remain enabled.<br />Set this to true when the repository uses unreleased generator features that<br />the released generator action cannot yet handle. |
+| specification.licence | `string` |  | string | `"Proprietary"` | The licence SPDX identifier (https://spdx.org/licenses/) for the SDK |
+| specification.conf_file | `string` |  | string |  | An optional configuration file that will be used to load values from (in addtion to cli args and env vars) |
+| specification.additional_types | `array` |  | [types](#types) |  |  |
+| specification.options | `array` |  | [option_sets](#option_sets) |  |  |
+| specification.interface | `object` | ✅ | [interface](#interface) |  |  |
+| specification.command_line_commands | `object` |  | [command_line_commands](#command_line_commands) |  |  |
+| specification.global_configuration | `array` | ✅ | [configuration](#configuration) |  | Global configuration fields shared across the generated SDK and CLI. |
+| specification.extra_imports | `array` |  | [extra_imports](#extra_imports) |  |  |
+| specification.extra_valid_types | `array` |  | [extra_valid_types](#extra_valid_types) |  |  |
+| specification.ci_extra_packages | `array` |  | [ci_extra_packages](#ci_extra_packages) |  |  |
+| specification.release_to_artifactory | `boolean` |  | [release_to_artifactory](#release_to_artifactory) |  |  |
+| specification.release_to_public_artifactory | `object` |  | [release_to_public_artifactory](#release_to_public_artifactory) |  |  |
+| specification.distribute_oci | `object` |  | [distribute_oci](#distribute_oci) |  |  |
+
+
+---
+
+# Definitions
+
+### types
+
+A set of entities to export
+
+##### Type: `array`
+
+### type
+
+A entity type
+
+##### Type: `object`
+
+> ⚠️ Additional properties are not allowed.
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| name | `string` | ✅ | string |  | The name of the entity |
+| description | `string` | ✅ | string |  | A human-readable description.<br />Multiline YAML descriptions using `\|` are supported. |
+| fields | `array` | ✅ | [entity_field](#entity_field) |  |  |
+| package | `string` |  | [`^[A-Za-z_][A-Za-z0-9_]*$`](https://regex101.com/?regex=%5E%5BA-Za-z_%5D%5BA-Za-z0-9_%5D%2A%24) | `"types"` | The package the type is defined in.<br />Defaults to `types`. |
+| deprecation_notice | `object` |  | [deprecation_notice](#deprecation_notice) |  |  |
+
+### option_sets
+
+A set of functional option collections to export
+
+##### Type: `array`
+
+### option_set
+
+A generated options object and its functional option helpers.
+AsList and AsIterator convert an object into functional options while
+preserving its enabled state and Clone semantics.
+Interface arguments naming this generated object use a list of functional
+options by default, or an iterator when iterator is true. A final list
+argument is variadic. CLI configuration retains an editable options object,
+even when list or iterator is specified; convert it at the SDK call boundary.
+
+##### Type: `object`
+
+| Property | Type | Required | Possible values | Conditional | Default | Description |
+| -------- | ---- | -------- | --------------- | ----------- | ------- | ----------- |
+| name | `string` | ✅ | string |  |  | The name of the functional option collection |
+| description | `string` | ✅ | string |  |  | A human-readable description.<br />Multiline YAML descriptions using `\|` are supported. |
+| functions | `array` | ✅ | [option_function](#option_function) |  |  |  |
+| package | `string` |  | [`^[A-Za-z_][A-Za-z0-9_]*$`](https://regex101.com/?regex=%5E%5BA-Za-z_%5D%5BA-Za-z0-9_%5D%2A%24) |  | `"options"` | The package the functional option collection is defined in.<br />Defaults to `options`. |
+| deprecation_notice | `object` |  | [deprecation_notice](#deprecation_notice) |  |  |  |
+| enable_mode | `string` |  | `independent` `together` |  | `"independent"` | Choose whether option parameters are enabled independently or together.<br /><br />independent (the default): each parameter has a separate wrapper containing<br />its value and its own Enabled flag. A generated helper enables only the<br />parameters it sets.<br /><br />together: the generated struct contains one Enabled bool for the entire<br />option set and the parameter fields directly, for example ExcludeFiles<br />[]string. Calling any generated With... or Without... helper sets the<br />shared Enabled flag to true.<br /><br />In together mode:<br />- Field-level validation, such as enum and pattern checks, runs only when<br />  Enabled is true.<br />- Rules involving other fields, such as forbidden_when, always run.<br />  Use parameter: Enabled to allow or forbid values depending on whether<br />  the option set is enabled.<br />- Fields use the parameter names declared in the manifest. value_field<br />  overrides are not supported because there are no parameter wrappers. |
+| enable_mode | `const` |  | `together` | **If** infer_enabled_from_non_empty_values = True |  |  |
+| infer_enabled_from_non_empty_values | `boolean` |  | boolean |  | `false` | This is only valid when `enable_mode: together` is selected.<br /><br />When `enable_mode: together` is selected, infer `Enabled = true` during<br />validation and `AsList`/`AsIterator` snapshot conversion whenever any<br />generated option field contains a non-empty value.<br /><br />This is useful for selector-style together-mode option sets such as<br />overwrite include/exclude lists.<br /><br />Do not enable this when non-empty default values should remain disabled:<br />if a default value is non-empty, it also counts towards inference. |
+
+### option_function
+
+A generated functional option helper
+
+##### Type: `object`
+
+> ⚠️ Additional properties are not allowed.
+
+| Property | Type | Required | Possible values | Description |
+| -------- | ---- | -------- | --------------- | ----------- |
+| parameters | `array` | ✅ | [option_parameter](#option_parameter) |  |
+| function_name | `string` |  | string | The helper function name to generate for this option.<br />When omitted for a single non-boolean parameter, this defaults to `With<Name>`.<br />When omitted for a single boolean parameter, this defaults to generating `With<Name>()` and `Without<Name>()`.<br />When more than one parameter is defined, `function_name` is required. |
+
+### option_parameter
+
+A parameter on a generated functional option collection
+
+##### Type: `object`
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| name | `string` | ✅ | string |  | The name of the field |
+| lang_type | `string` | ✅ | string |  | The language type for the field |
+| description | `string` | ✅ | string |  | A human-readable description.<br />Multiline YAML descriptions using `\|` are supported. |
+| enum | `array` |  | string |  | Allowed string values for the field. This is only supported for string-compatible values. |
+| json_tag | `string` |  | string |  | The JSON tag of the field |
+| mapstructure_tag | `string` |  | string |  | The mapstructure tag of the field |
+| pattern | `string` |  | string |  | The pattern that the field should follow if it is a string |
+| required | `boolean` |  | boolean | `false` | Whether the configuration value is required |
+| condition | `string` |  | [`^$\|^[A-Za-z_][A-Za-z0-9_]*\b.*$`](https://regex101.com/?regex=%5E%24%7C%5E%5BA-Za-z_%5D%5BA-Za-z0-9_%5D%2A%5Cb.%2A%24) | `""` | A legacy conditional-required shortcut that bases validation of the current field on the value of one other field in the same parameter collection. Prefer the structured `constraints` block for newer manifests and any more advanced conditional behaviour. Condition MUST start with the name of the other field, mention only that field, and mention it exactly once. |
+| constraints | `object` |  | [parameter_constraints](#parameter_constraints) |  |  |
+| reference | `boolean` |  | boolean | `false` | Whether the value is a pointer |
+| list | `boolean` |  | boolean | `false` | Whether the value should be represented as a list of the language type |
+| iterator | `boolean` |  | boolean | `false` | Whether the value should be represented as an iterator over the language type using iter.Seq |
+| default_value | `string` |  | string |  | An optional default value for use when creating a new instance of the configuration |
+| example | `string` |  | string |  | A single example value for the field.<br />For list or iterator shapes, the example represents one item value. |
+| examples | `array` |  | string |  | Example values for the field.<br />For list or iterator shapes, each example represents one item value. |
+| is_root | `boolean` |  | boolean | `false` | Whether the variable should be in the root command so it can be shared between sub commands |
+| arg | `string` |  | string |  | The argument to bind to |
+| arg_short | `string` |  | string |  | The short version of the argument to bind to |
+| hidden | `boolean` |  | boolean | `false` | Whether to mark the flag as hidden in the command line |
+| secret | `boolean` |  | boolean | `false` | Whether the parameter contains secret material and should be included in credentials storage |
+| deprecation_notice | `object` |  | [deprecation_notice](#deprecation_notice) |  |  |
+| value_field | `object` |  | [option_value_field](#option_value_field) |  |  |
+
+### option_value_field
+
+Optional name and mapstructure tag for the value held by a generated option. Defaults to the option parameter's name and its snake_case form.
+
+##### Type: `object`
+
+> ⚠️ Additional properties are not allowed.
+
+| Property | Type | Required | Possible values | Description |
+| -------- | ---- | -------- | --------------- | ----------- |
+| name | `string` |  | string | The field name for the option value; defaults to the option parameter's name. |
+| mapstructure_tag | `string` |  | string | The mapstructure tag of the value field; defaults to the snake_case value field name. |
+
+### interface
+
+An interface
+
+##### Type: `object`
+
+> ⚠️ Additional properties are not allowed.
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| methods | `array` | ✅ | [interface_method](#interface_method) |  |  |
+| namespace | `string` |  | string | `"github.com/Arm-Debug/"` | The import namespace prefix for the generated SDK or library.<br />This value may be normalised by the generator to comply with language expectations.<br />It may differ from repository_url when the hosted project location and the SDK import namespace are intentionally separate. |
+| notCloseable | `boolean` |  | boolean | `false` | Whether the manager should be Closeable (i.e. has a Close() method to call whilst closing) or not. |
+| deprecation_notice | `object` |  | [deprecation_notice](#deprecation_notice) |  |  |
+
+### command_line_commands
+
+A CLI command
+
+##### Type: `object`
+
+> ⚠️ Additional properties are not allowed.
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| functions | `array` | ✅ | [cli_function](#cli_function) |  |  |
+| binary | `string` |  | [`^[A-Za-z0-9_][A-Za-z0-9_-]*$`](https://regex101.com/?regex=%5E%5BA-Za-z0-9_%5D%5BA-Za-z0-9_-%5D%2A%24) |  | Name of the executable. |
+| package | `string` |  | [`^[A-Za-z_][A-Za-z0-9_]*$`](https://regex101.com/?regex=%5E%5BA-Za-z_%5D%5BA-Za-z0-9_%5D%2A%24) | `"cli"` | The package the generated CLI project is defined in.<br />Defaults to `cli`. |
+| interrupt_exit_code | `integer` |  | integer |  | The exit code to return when an interrupt signal (SIGINT or SIGTERM) is received |
+| root_environment_var | `string` |  | string |  | Environment variable prefix |
+| description | `string` |  | string |  | A human-readable description.<br />Multiline YAML descriptions using `\|` are supported. |
+| no_actions | `boolean` |  | boolean | `false` | Whether to skip generating GitHub Actions for the CLI |
+| callCloud | `boolean` |  | boolean |  | Whether all functions need to call the Arm Cloud hosted online services.<br />When enabled, default API key and host arguments are injected only if they are not explicitly defined. They will also be defined as root arguments, required by all functions. |
+
+### interface_method
+
+An interface method
+
+##### Type: `object`
+
+> ⚠️ Additional properties are not allowed.
+
+| Property | Type | Required | Possible values | Description |
+| -------- | ---- | -------- | --------------- | ----------- |
+| name | `string` | ✅ | string | The name of the field |
+| description | `string` | ✅ | string | A human-readable description.<br />Multiline YAML descriptions using `\|` are supported. |
+| deprecation_notice | `object` |  | [deprecation_notice](#deprecation_notice) |  |
+| args | `array` |  | [command_argument](#command_argument) |  |
+| returns | `array` |  | [command_argument](#command_argument) |  |
+
+### extra_imports
+
+No description provided for this model.
+
+##### Type: `array`
+
+### extra_valid_types
+
+No description provided for this model.
+
+##### Type: `array`
+
+### ci_extra_packages
+
+No description provided for this model.
+
+##### Type: `array`
+
+### release_to_artifactory
+
+Whether to release the package to artifactory. Will require a .goreleaser file or equivalent file to be set up
+
+##### Type: `boolean`
+
+### parameter_value_constraint
+
+A value-based constraint against another parameter.
+This definition is used by parameter `constraints` for relationships that
+depend on another parameter's presence or value.
+
+##### Type: `object`
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| parameter | `string` | ✅ | string |  | The name of the parameter being evaluated |
+| operator | `string` |  | `present` `absent` `equals` `not_equals` `in` `not_in` | `"present"` | The comparison performed against the parameter |
+| value | `None` |  | None |  | The value used by operators such as equals or not_equals |
+| values | `array` |  | Any type |  | Values used by operators such as in or not_in |
+
+### parameter_value_comparison_constraint
+
+A value comparison against another parameter.
+This definition is used by parameter `constraints.parameter_value` when
+the current parameter value must equal or differ from another parameter
+value.
+Unlike `required_when` or `forbidden_when`, this is not a rule about
+whether the parameter itself is present. It is a rule about which values
+of the current parameter are valid when compared with another parameter
+value.
+
+##### Type: `object`
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| parameter | `string` | ✅ | string |  | The name of the parameter whose value is compared with the current parameter value |
+| operator | `string` | ✅ | `present` `absent` `equals` `not_equals` `in` `not_in` |  | The comparison performed between the current parameter value and the referenced parameter value |
+| when | `string` |  | `always` `empty` `not_empty` | `"always"` | Controls when this comparison is evaluated against the current parameter<br />value. `always` applies the comparison unconditionally. `empty` applies it<br />only when the current parameter value is empty according to the generator's<br />normal validation semantics. `not_empty` applies it only when the current<br />parameter value is non-empty. |
+
+### parameter_forbidden_values_constraint
+
+A conditional forbidden-values rule for the current parameter value.
+This definition is used by parameter `constraints.forbidden_values_when`
+when specific values of the current parameter become invalid depending on
+another parameter value.
+Unlike `required_when` or `forbidden_when`, this is not a rule about
+whether the parameter itself is present. It is a rule about which values
+of the current parameter are valid.
+
+##### Type: `object`
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| parameter | `string` | ✅ | string |  | The name of the parameter being evaluated |
+| forbidden_values | `array` | ✅ | Any type |  | Values of the current parameter that are forbidden when the condition matches |
+| operator | `string` |  | `present` `absent` `equals` `not_equals` `in` `not_in` | `"present"` | The comparison performed against the parameter |
+| value | `None` |  | None |  | The value used by operators such as equals or not_equals |
+| values | `array` |  | Any type |  | Values used by operators such as in or not_in |
+
+### parameter_required_values_constraint
+
+A conditional required-values rule for the current parameter value.
+This definition is used by parameter `constraints.required_values_when`
+when the current parameter value must be one of the specified values
+depending on another parameter value.
+Unlike `required_when` or `forbidden_when`, this is not a rule about
+whether the parameter itself is present. It is a rule about which values
+of the current parameter are valid.
+
+##### Type: `object`
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| parameter | `string` | ✅ | string |  | The name of the parameter being evaluated |
+| required_values | `array` | ✅ | Any type |  | Values of the current parameter that are required when the condition matches |
+| operator | `string` |  | `present` `absent` `equals` `not_equals` `in` `not_in` | `"present"` | The comparison performed against the parameter |
+| value | `None` |  | None |  | The value used by operators such as equals or not_equals |
+| values | `array` |  | Any type |  | Values used by operators such as in or not_in |
+
+### parameter_constraints
+
+Validation constraints applying to a parameter.
+These constraints complement the existing `condition` field rather than
+replacing it. Use `condition` for the current expression-style required
+logic, and `constraints` for explicit cross-parameter relationships.
+
+##### Type: `object`
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| enum | `array` |  | string |  | Validation-oriented equivalent of the top-level `enum` field.<br />When the top-level `enum` is omitted, this can also drive generated<br />enum-backed parameter types.<br />This follows the JSON Schema `enum` keyword.<br />Reference: https://json-schema.org/understanding-json-schema/reference/enum |
+| pattern | `string` |  | string |  | Validation-oriented equivalent of the top-level `pattern` field.<br />This is only valid for scalar string-compatible values.<br />This follows the JSON Schema `pattern` keyword.<br />Reference: https://json-schema.org/understanding-json-schema/reference/string#regular-expressions |
+| required | `boolean` |  | boolean | `false` | Validation-oriented equivalent of the top-level `required` field.<br />This marks the parameter as required in the generated configuration<br />validation and documentation.<br />This is analogous to listing the containing property under JSON Schema<br />`required`.<br />Reference: https://json-schema.org/understanding-json-schema/reference/object#required |
+| nullable | `boolean` |  | boolean | `false` | Allow the value to be omitted or null while still validating the<br />nested constraints whenever a value is provided. |
+| not_empty | `boolean` |  | boolean | `false` | Require the value to be non-empty according to the generator's normal<br />validation semantics. |
+| contains | `string` |  | string |  | Require a scalar string-compatible value to contain the given<br />substring. |
+| not_contains | `string` |  | string |  | Require a scalar string-compatible value not to contain the given<br />substring. |
+| prefix | `string` |  | string |  | Require a scalar string-compatible value to start with the given<br />prefix. |
+| suffix | `string` |  | string |  | Require a scalar string-compatible value to end with the given<br />suffix. |
+| min_length | `integer` |  | integer |  | Minimum number of Unicode code points allowed for a scalar<br />string-compatible value.<br />This follows the JSON Schema `minLength` keyword.<br />Reference: https://json-schema.org/understanding-json-schema/reference/string#length |
+| max_length | `integer` |  | integer |  | Maximum number of Unicode code points allowed for a scalar<br />string-compatible value.<br />This follows the JSON Schema `maxLength` keyword.<br />Reference: https://json-schema.org/understanding-json-schema/reference/string#length |
+| minimum | `number` |  | number |  | Inclusive lower bound for a scalar numeric value.<br />This follows the JSON Schema `minimum` keyword.<br />Reference: https://json-schema.org/understanding-json-schema/reference/numeric#range |
+| maximum | `number` |  | number |  | Inclusive upper bound for a scalar numeric value.<br />This follows the JSON Schema `maximum` keyword.<br />Reference: https://json-schema.org/understanding-json-schema/reference/numeric#range |
+| exclusive_minimum | `number` |  | number |  | Exclusive lower bound for a scalar numeric value.<br />This follows the JSON Schema `exclusiveMinimum` keyword.<br />Reference: https://json-schema.org/understanding-json-schema/reference/numeric#range |
+| exclusive_maximum | `number` |  | number |  | Exclusive upper bound for a scalar numeric value.<br />This follows the JSON Schema `exclusiveMaximum` keyword.<br />Reference: https://json-schema.org/understanding-json-schema/reference/numeric#range |
+| multiple_of | `number` |  | number |  | Require a scalar numeric value to be an exact multiple of the given<br />positive number.<br />This follows the JSON Schema `multipleOf` keyword.<br />Reference: https://json-schema.org/understanding-json-schema/reference/numeric#multiples |
+| min_items | `integer` |  | integer |  | Minimum number of items allowed in a list or iterator value.<br />This follows the JSON Schema `minItems` keyword.<br />Reference: https://json-schema.org/understanding-json-schema/reference/array#length |
+| max_items | `integer` |  | integer |  | Maximum number of items allowed in a list or iterator value.<br />This follows the JSON Schema `maxItems` keyword.<br />Reference: https://json-schema.org/understanding-json-schema/reference/array#length |
+| unique_items | `boolean` |  | boolean | `false` | Require all items in a list or iterator value to be unique.<br />This follows the JSON Schema `uniqueItems` keyword.<br />Reference: https://json-schema.org/understanding-json-schema/reference/array#uniqueness |
+| extension | `array` |  | string |  | Allowed filename extensions for a scalar string-compatible path value,<br />for example `.json` or `.yaml`. |
+| at_least_one | `boolean` |  | boolean | `false` | Require a list or iterator value to contain at least one item.<br />This is a convenience alias for `min_items: 1`. |
+| exactly_one | `boolean` |  | boolean | `false` | Require a list or iterator value to contain exactly one item.<br />This is a convenience alias for `min_items: 1` together with<br />`max_items: 1`. |
+| dependent_required | `array` |  | string |  | Parameters that must be provided when this parameter is provided. |
+| require_together_as_cli_flags | `boolean` |  | boolean | `false` | Whether `dependent_required` should also require the related values<br />to be passed together as CLI arguments when all referenced parameters<br />also opt in.<br />This only affects CLI argument behaviour and does not change the<br />runtime validation rules. |
+| conflicts_with | `array` |  | string |  | Parameters that must not be provided when this parameter is provided. |
+| parameter_value | `object` |  | [parameter_value_comparison_constraint](#parameter_value_comparison_constraint) |  |  |
+| required_values_when | `array` |  | [parameter_required_values_constraint](#parameter_required_values_constraint) |  | Conditions that require the current parameter to use one of the specified values. |
+| forbidden_values_when | `array` |  | [parameter_forbidden_values_constraint](#parameter_forbidden_values_constraint) |  | Conditions that forbid specific values of the current parameter. |
+| required_when | `object` |  | [parameter_value_constraint](#parameter_value_constraint) |  |  |
+| forbidden_when | `object` |  | [parameter_value_constraint](#parameter_value_constraint) |  |  |
+
+### release_to_public_artifactory
+
+Configuration for uploading a release artefact produced by a private repository
+release workflow to a public Artifactory registry.
+
+##### Type: `object`
+
+> ⚠️ Additional properties are not allowed.
+
+| Property | Type | Required | Possible values | Description |
+| -------- | ---- | -------- | --------------- | ----------- |
+| artifactory_host | `string` | ✅ | string | The public Artifactory host used for the follow-up release upload job. |
+| registry | `string` | ✅ | string | The registry within Artifactory used for the public release upload job. |
+
+### oci_map_string_string
+
+Additional OCI image metadata used to complement the default metadata
+generated from the tool documentation and repository metadata.
+
+##### Type: `object`
+
+### distribute_oci
+
+Configuration for publishing multi-architecture OCI images for the generated CLI.
+OCI images are useful for CI integration, reproducible builds, and users who prefer not to install the tool locally.
+OCI image publication currently targets GitHub Container Registry for GitHub-hosted repositories.
+
+##### Type: `object`
+
+> ⚠️ Additional properties are not allowed.
+
+| Property | Type | Required | Possible values | Description |
+| -------- | ---- | -------- | --------------- | ----------- |
+| description | `string` | ✅ | string | Text description applied to the OCI image metadata and registry page. |
+| labels | `object` |  | [oci_map_string_string](#oci_map_string_string) | Additional OCI image labels applied to each built image.<br />These complement the default labels generated from the tool documentation<br />and repository metadata. |
+| attributes | `object` |  | [oci_map_string_string](#oci_map_string_string) | Additional OCI manifest attributes applied as OCI annotations to the<br />published image manifests.<br />These complement the default OCI annotations generated from the tool<br />documentation and repository metadata. |
+
+### deprecation_notice
+
+Deprecation metadata used to surface notices in generated code comments,
+generated documentation, and CLI deprecation warnings.
+
+##### Type: `object`
+
+> ⚠️ Additional properties are not allowed.
+
+| Property | Type | Required | Possible values | Description |
+| -------- | ---- | -------- | --------------- | ----------- |
+| issue_date | `string` | ✅ | Format: [`date-time`](https://json-schema.org/understanding-json-schema/reference/string#built-in-formats) | The date-time when the deprecation was first issued. |
+| removal_date | `string` |  | Format: [`date-time`](https://json-schema.org/understanding-json-schema/reference/string#built-in-formats) | The optional date-time when the deprecated item is expected to be removed.<br />When provided, it must not be earlier than `issue_date`. |
+| description | `string` |  | string | A human-readable description.<br />Multiline YAML descriptions using `\|` are supported. |
+| replacement | `string` |  | string | An optional replacement to recommend to consumers. |
+
+### summary_destination
+
+Built-in destinations supported by generated CLI summaries.
+
+##### Type: `string`
+
+**Possible Values:** `file` or `github` or `output` or `none`
+
+### built_in_lang_type
+
+Built-in `lang_type` strings recognised by the generator.
+`lang_type` fields may still use arbitrary strings for custom or generated
+types, but these built-ins are provided as an authoritative generated list.
+
+##### Type: `string`
+
+**Possible Values:** `time.Duration` or `duration` or `[]byte` or `string` or `int` or `int8` or `int16` or `int32` or `int64` or `uint` or `uint8` or `uint16` or `uint32` or `uint64` or `decimal` or `float32` or `float64` or `bool` or `hex` or `binary` or `byte` or `base64` or `url` or `uri` or `host` or `port` or `version` or `semver` or `uuid` or `email` or `json` or `validJSON` or `ip` or `datetime` or `regex` or `[]string` or `filepath` or `existingFilepath` or `pathParameter` or `connection` or `onlineTarget` or `protectedConnection` or `service` or `server` or `protectedService` or `protectedServer` or `behindAuthConnection` or `behindAuthService` or `behindAuthServer` or `serviceBehindAuth` or `serverBehindAuth`
+
+### semantic_default_value
+
+Built-in symbolic `default_value` strings recognised specially by the generator.
+`default_value` fields may still use arbitrary strings or expressions, but
+these tokens are provided as an authoritative generated list for the built-ins.
+
+##### Type: `string`
+
+**Possible Values:** `hostname` or `uuid` or `temp` or `tempdir` or `temporary` or `bin` or `bindir` or `cache` or `cachedir` or `config` or `configdir` or `conf` or `configuration` or `here` or `cwd` or `home` or `random` or `now`
+
+### cli_function
+
+An CLI function
+
+##### Type: `object`
+
+> ⚠️ Additional properties are not allowed.
+
+| Property | Type | Required | Possible values | Conditional | Default | Description |
+| -------- | ---- | -------- | --------------- | ----------- | ------- | ----------- |
+| name | `string` | ✅ | string |  |  | The name of the field |
+| description | `string` | ✅ | string |  |  | A human-readable description.<br />Multiline YAML descriptions using `\|` are supported. |
+| configuration | `array` | ✅ | [function_config_fields](#function_config_fields) |  |  |  |
+| configuration | `array` |  | [function_config_fields](#function_config_fields) | **If** with_result = True |  |  |
+| deprecation_notice | `object` |  | [deprecation_notice](#deprecation_notice) |  |  |  |
+| operands | `boolean` |  | boolean |  | `false` | Allow the use of positional operands specified after '--' in a POSIX fashion |
+| callCloud | `boolean` |  | boolean |  | `false` | Whether the function needs to call the Arm Cloud hosted online services.<br />When enabled, default API key and host arguments are injected only if they are not explicitly defined. |
+| with_summary | `boolean` |  | boolean |  |  | Whether the command should support writing a human-readable execution summary.<br />When enabled, the generated CLI injects `--summary` and `--summary-file` flags,<br />the generated wrapper exposes a summary-aware implementation binding, and the<br />default wrapper implementation creates the requested summary logger before<br />calling that summary-aware implementation.<br />When omitted, this defaults to `true` for commands that have a generated GitHub<br />Action and `false` otherwise. |
+| with_result | `boolean` |  | boolean |  | `false` | Whether the command should expose machine-readable result output.<br />When enabled, the generated CLI injects `--output-format` and `--output-file` flags,<br />the generated wrapper exposes additional `WithResult` implementation bindings,<br />and the generated output layer renders human, JSON, or YAML result output as<br />selected at runtime.<br />When omitted, this defaults to `false`. |
+| silenceUsage | `boolean` |  | boolean |  | `false` | Whether to silence usage when an error occurs. |
+| hidden | `boolean` |  | boolean |  | `false` | Whether this function is hidden and should NOT show up in the list of available commands. |
+| no_action | `boolean` |  | boolean |  | `false` | Whether to skip generating the GitHub Action wrapper for this command |
+| loadFromKeyring | `boolean` |  | boolean |  | `false` | Whether to load some configuration input from system's keyring service |
+| storeToKeyring | `boolean` |  | boolean |  | `false` | Whether to store the configuration to system's keyring service |
+
+### function_config_fields
+
+A CLI configuration field.
+The built-in names `Summary`, `SummaryFile`, `Logger`, `LoggerFile`, and
+`Annotation` are reserved and cannot be defined in manifests.
+When `with_result: true` is enabled for the containing command, `OutputFormat` and
+`OutputFile` are also reserved for the generated result output wiring.
+
+##### Type: `object`
+
+> ⚠️ Additional properties are not allowed.
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| name | `string` | ✅ | string |  | The name of the field |
+| lang_type | `string` | ✅ | string |  | The language type for the field |
+| mapstructure_tag | `string` | ✅ | string |  | The mapstructure tag of the field |
+| description | `string` | ✅ | string |  | A human-readable description.<br />Multiline YAML descriptions using `\|` are supported. |
+| enum | `array` |  | string |  | Allowed string values for the field. This is only supported for string-compatible values. |
+| json_tag | `string` |  | string |  | The JSON tag of the field |
+| pattern | `string` |  | string |  | The pattern that the field should follow if it is a string |
+| required | `boolean` |  | boolean | `false` | Whether the configuration value is required |
+| condition | `string` |  | [`^$\|^[A-Za-z_][A-Za-z0-9_]*\b.*$`](https://regex101.com/?regex=%5E%24%7C%5E%5BA-Za-z_%5D%5BA-Za-z0-9_%5D%2A%5Cb.%2A%24) | `""` | A legacy conditional-required shortcut that bases validation of the current field on the value of one other field in the same parameter collection. Prefer the structured `constraints` block for newer manifests and any more advanced conditional behaviour. Condition MUST start with the name of the other field, mention only that field, and mention it exactly once. |
+| constraints | `object` |  | [parameter_constraints](#parameter_constraints) |  |  |
+| reference | `boolean` |  | boolean | `false` | Whether the value is a pointer |
+| list | `boolean` |  | boolean | `false` | Whether the value should be represented as a list of the language type |
+| iterator | `boolean` |  | boolean | `false` | Whether the value should be represented as an iterator over the language type using iter.Seq |
+| default_value | `string` |  | string |  | An optional default value for use when creating a new instance of the configuration |
+| example | `string` |  | string |  | A single example value for the field.<br />For list or iterator shapes, the example represents one item value. |
+| examples | `array` |  | string |  | Example values for the field.<br />For list or iterator shapes, each example represents one item value. |
+| is_root | `boolean` |  | boolean | `false` | Whether the variable should be in the root command so it can be shared between sub commands |
+| arg | `string` |  | string |  | The argument to bind to |
+| arg_short | `string` |  | string |  | The short version of the argument to bind to |
+| hidden | `boolean` |  | boolean | `false` | Whether to mark the flag as hidden in the command line |
+| secret | `boolean` |  | boolean | `false` | Whether the parameter contains secret material and should be included in credentials storage |
+| deprecation_notice | `object` |  | [deprecation_notice](#deprecation_notice) |  |  |
+| bindings | `array` |  | [binding](#binding) |  | Bind configuration options to variables |
+
+### command_argument
+
+A command argument or code parameter
+
+##### Type: `object`
+
+> ⚠️ Additional properties are not allowed.
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| name | `string` | ✅ | string |  | The name of the field |
+| lang_type | `string` | ✅ | string |  | The language type for the field |
+| description | `string` | ✅ | string |  | A human-readable description.<br />Multiline YAML descriptions using `\|` are supported. |
+| enum | `array` |  | string |  | Allowed string values for the field. This is only supported for string-compatible values. |
+| json_tag | `string` |  | string |  | The JSON tag of the field |
+| mapstructure_tag | `string` |  | string |  | The mapstructure tag of the field |
+| pattern | `string` |  | string |  | The pattern that the field should follow if it is a string |
+| required | `boolean` |  | boolean | `false` | Whether the configuration value is required |
+| condition | `string` |  | [`^$\|^[A-Za-z_][A-Za-z0-9_]*\b.*$`](https://regex101.com/?regex=%5E%24%7C%5E%5BA-Za-z_%5D%5BA-Za-z0-9_%5D%2A%5Cb.%2A%24) | `""` | A legacy conditional-required shortcut that bases validation of the current field on the value of one other field in the same parameter collection. Prefer the structured `constraints` block for newer manifests and any more advanced conditional behaviour. Condition MUST start with the name of the other field, mention only that field, and mention it exactly once. |
+| constraints | `object` |  | [parameter_constraints](#parameter_constraints) |  |  |
+| reference | `boolean` |  | boolean | `false` | Whether the value is a pointer |
+| list | `boolean` |  | boolean | `false` | Whether the value should be represented as a list of the language type |
+| iterator | `boolean` |  | boolean | `false` | Whether the value should be represented as an iterator over the language type using iter.Seq |
+| default_value | `string` |  | string |  | An optional default value for use when creating a new instance of the configuration |
+| example | `string` |  | string |  | A single example value for the field.<br />For list or iterator shapes, the example represents one item value. |
+| examples | `array` |  | string |  | Example values for the field.<br />For list or iterator shapes, each example represents one item value. |
+| is_root | `boolean` |  | boolean | `false` | Whether the variable should be in the root command so it can be shared between sub commands |
+| arg | `string` |  | string |  | The argument to bind to |
+| arg_short | `string` |  | string |  | The short version of the argument to bind to |
+| hidden | `boolean` |  | boolean | `false` | Whether to mark the flag as hidden in the command line |
+| secret | `boolean` |  | boolean | `false` | Whether the parameter contains secret material and should be included in credentials storage |
+| deprecation_notice | `object` |  | [deprecation_notice](#deprecation_notice) |  |  |
+| bindings | `array` |  | [binding](#binding) |  | Bind configuration options to variables |
+
+### entity_field
+
+A command argument or code parameter
+
+##### Type: `object`
+
+> ⚠️ Additional properties are not allowed.
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| name | `string` | ✅ | string |  | The name of the field |
+| lang_type | `string` | ✅ | string |  | The language type for the field |
+| json_tag | `string` | ✅ | string |  | The JSON tag of the field |
+| description | `string` | ✅ | string |  | A human-readable description.<br />Multiline YAML descriptions using `\|` are supported. |
+| enum | `array` |  | string |  | Allowed string values for the field. This is only supported for string-compatible values. |
+| mapstructure_tag | `string` |  | string |  | The mapstructure tag of the field |
+| pattern | `string` |  | string |  | The pattern that the field should follow if it is a string |
+| required | `boolean` |  | boolean | `false` | Whether the configuration value is required |
+| condition | `string` |  | [`^$\|^[A-Za-z_][A-Za-z0-9_]*\b.*$`](https://regex101.com/?regex=%5E%24%7C%5E%5BA-Za-z_%5D%5BA-Za-z0-9_%5D%2A%5Cb.%2A%24) | `""` | A legacy conditional-required shortcut that bases validation of the current field on the value of one other field in the same parameter collection. Prefer the structured `constraints` block for newer manifests and any more advanced conditional behaviour. Condition MUST start with the name of the other field, mention only that field, and mention it exactly once. |
+| constraints | `object` |  | [parameter_constraints](#parameter_constraints) |  |  |
+| reference | `boolean` |  | boolean | `false` | Whether the value is a pointer |
+| list | `boolean` |  | boolean | `false` | Whether the value should be represented as a list of the language type |
+| iterator | `boolean` |  | boolean | `false` | Whether the value should be represented as an iterator over the language type using iter.Seq |
+| default_value | `string` |  | string |  | An optional default value for use when creating a new instance of the configuration |
+| example | `string` |  | string |  | A single example value for the field.<br />For list or iterator shapes, the example represents one item value. |
+| examples | `array` |  | string |  | Example values for the field.<br />For list or iterator shapes, each example represents one item value. |
+| is_root | `boolean` |  | boolean | `false` | Whether the variable should be in the root command so it can be shared between sub commands |
+| arg | `string` |  | string |  | The argument to bind to |
+| arg_short | `string` |  | string |  | The short version of the argument to bind to |
+| hidden | `boolean` |  | boolean | `false` | Whether to mark the flag as hidden in the command line |
+| secret | `boolean` |  | boolean | `false` | Whether the parameter contains secret material and should be included in credentials storage |
+| deprecation_notice | `object` |  | [deprecation_notice](#deprecation_notice) |  |  |
+| bindings | `array` |  | [binding](#binding) |  | Bind configuration options to variables |
+
+### binding
+
+A variable binding to a parameter
+
+##### Type: `object`
+
+> ⚠️ Additional properties are not allowed.
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| name | `string` |  | string |  | The name of the field |
+| example | `string` |  | string |  | A single example value for the field.<br />For list or iterator shapes, the example represents one item value. |
+| examples | `array` |  | string |  | Example values for the field.<br />For list or iterator shapes, each example represents one item value. |
+| arg | `string` |  | string |  | The argument to bind to |
+| arg_short | `string` |  | string |  | The optional short version of the argument |
+| mapstructure_tag | `string` |  | string |  | The tag fragment used when building the environment variable key |
+| lang_type | `string` |  | string |  | The type for the field |
+| list | `boolean` |  | boolean | `false` | Whether the value should be represented as a list of the language type |
+| iterator | `boolean` |  | boolean | `false` | Whether the value should be represented as an iterator over the language type using iter.Seq |
+| description | `string` |  | string |  | The description of the field |
+| hidden | `boolean` |  | boolean | `false` | Whether to mark the flag as hidden in the command line |
+| secret | `boolean` |  | boolean | `false` | Whether the binding contains secret material and should be included in credentials storage |
+
+### extra_import
+
+An extra import
+
+##### Type: `object`
+
+> ⚠️ Additional properties are not allowed.
+
+| Property | Type | Required | Possible values | Description |
+| -------- | ---- | -------- | --------------- | ----------- |
+| import_url | `string` |  | string | The import URL |
+| import_ref | `string` |  | string | The reference to use when referencing the import |
+
+### configuration
+
+The configuration options for the exported implementation
+
+##### Type: `array`
+
+### configuration_option
+
+A command argument or code parameter
+
+##### Type: `object`
+
+> ⚠️ Additional properties are not allowed.
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| name | `string` | ✅ | string |  | The name of the field |
+| lang_type | `string` | ✅ | string |  | The language type for the field |
+| mapstructure_tag | `string` | ✅ | string |  | The mapstructure tag of the field |
+| description | `string` | ✅ | string |  | A human-readable description.<br />Multiline YAML descriptions using `\|` are supported. |
+| enum | `array` |  | string |  | Allowed string values for the field. This is only supported for string-compatible values. |
+| json_tag | `string` |  | string |  | The JSON tag of the field |
+| pattern | `string` |  | string |  | The pattern that the field should follow if it is a string |
+| required | `boolean` |  | boolean | `false` | Whether the configuration value is required |
+| condition | `string` |  | [`^$\|^[A-Za-z_][A-Za-z0-9_]*\b.*$`](https://regex101.com/?regex=%5E%24%7C%5E%5BA-Za-z_%5D%5BA-Za-z0-9_%5D%2A%5Cb.%2A%24) | `""` | A legacy conditional-required shortcut that bases validation of the current field on the value of one other field in the same parameter collection. Prefer the structured `constraints` block for newer manifests and any more advanced conditional behaviour. Condition MUST start with the name of the other field, mention only that field, and mention it exactly once. |
+| constraints | `object` |  | [parameter_constraints](#parameter_constraints) |  |  |
+| reference | `boolean` |  | boolean | `false` | Whether the value is a pointer |
+| list | `boolean` |  | boolean | `false` | Whether the value should be represented as a list of the language type |
+| iterator | `boolean` |  | boolean | `false` | Whether the value should be represented as an iterator over the language type using iter.Seq |
+| default_value | `string` |  | string |  | An optional default value for use when creating a new instance of the configuration |
+| example | `string` |  | string |  | A single example value for the field.<br />For list or iterator shapes, the example represents one item value. |
+| examples | `array` |  | string |  | Example values for the field.<br />For list or iterator shapes, each example represents one item value. |
+| is_root | `boolean` |  | boolean | `false` | Whether the variable should be in the root command so it can be shared between sub commands |
+| arg | `string` |  | string |  | The argument to bind to |
+| arg_short | `string` |  | string |  | The short version of the argument to bind to |
+| hidden | `boolean` |  | boolean | `false` | Whether to mark the flag as hidden in the command line |
+| secret | `boolean` |  | boolean | `false` | Whether the parameter contains secret material and should be included in credentials storage |
+| deprecation_notice | `object` |  | [deprecation_notice](#deprecation_notice) |  |  |
+| bindings | `array` |  | [binding](#binding) |  | Bind configuration options to variables |
+
+
+---
+
+Markdown generated with [jsonschema-markdown](https://github.com/elisiariocouto/jsonschema-markdown).
 
 
 ## Secret management in generated CLI tools
@@ -1126,6 +2024,403 @@ steps:
 Use the install-only mode when later steps need custom shell processing. For container-based use, see [install and inspect](https://ARM-software.github.io/go-sdk-generator/guides/install-and-inspect.html). For agent-specific instructions, see the [GitHub Action integration skill](https://github.com/ARM-software/go-sdk-generator/blob/main/.agents/skills/using-go-sdk-generator-in-a-github-action/SKILL.md).
 
 
+## Define validation constraints on arguments and fields
+
+<!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+
+Use `constraints` in a [generator manifest](https://ARM-software.github.io/go-sdk-generator/guides/write-a-manifest.html) to describe valid
+values and relationships between arguments or fields. Put rules alongside the
+value's `name`, `lang_type` and description so the contract carries its validation.
+
+The generator provides a wide range of validation rules so you can make the
+manifest as explicit as possible about valid inputs and their relationships.
+Prefer expressing every supported rule in the manifest over scattering ad-hoc
+checks through application code. This keeps validation discoverable alongside the
+contract and consistent across generated validation and documentation. Reserve
+handwritten checks for domain-specific requirements the manifest cannot express.
+
+The constraint vocabulary is **inspired by JSON Schema and OpenAPI validation**,
+adapted to the generator's parameter model, Go types and CLI behaviour. The
+[manifest schema](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/schema/schema.yml)
+defines the supported syntax; the mapping and references below explain its origins.
+
+**Generated CLI configuration is validated on load, so it fails fast.** At the
+start of command execution, the loader resolves configuration sources and validates
+the effective values before invoking the command implementation or underlying
+manager logic. Invalid values supplied through flags, environment variables or
+configuration files are caught at that boundary, rather than during the operation.
+
+### Choose where the rule belongs
+
+The shared parameter model supports constraints on:
+
+- SDK method arguments under `specification.interface.methods[].args`;
+- shared fields under `specification.global_configuration`;
+- CLI fields under `specification.command_line_commands.functions[].configuration`;
+- domain fields under `specification.additional_types[].fields`;
+- option parameters under `specification.options[].functions[].parameters`.
+
+Define the rule on the field that owns the value. For structured CLI inputs, put
+the value's constraints on the underlying generated type or option parameter and
+use `bindings` to expose it. See [functional options](https://ARM-software.github.io/go-sdk-generator/guides/configure-options.html).
+
+There are two validation stages:
+
+1. **Manifest validation** checks the definition: compatible types, valid regular
+   expressions, consistent bounds and references to existing parameters.
+2. **Runtime validation** checks actual values. Generated configuration, domain
+   types and options expose `Validate()`. The CLI invokes configuration validation
+   through `configUtils.LoadUsing(...)` before running the operation. SDK application
+   code should validate its inputs and built options at the operation boundary;
+   declaring an interface argument does not itself intercept every Go call.
+
+### Start with scalar values
+
+For example, these entries can live under a command's `configuration`:
+
+```yaml
+- name: ProjectName
+  lang_type: string
+  mapstructure_tag: project_name
+  description: Lowercase project identifier.
+  constraints:
+    required: true
+    min_length: 3
+    max_length: 40
+    pattern: '^[a-z][a-z0-9-]*$'
+
+- name: BatchSize
+  lang_type: int
+  mapstructure_tag: batch_size
+  description: Number of records processed in a batch.
+  default_value: "20"
+  constraints:
+    minimum: 10
+    maximum: 100
+    multiple_of: 10
+
+- name: Mode
+  lang_type: string
+  mapstructure_tag: mode
+  description: Validation mode.
+  default_value: strict
+  constraints:
+    enum: [strict, relaxed]
+```
+
+Here, `ProjectName` must be present and match the length and pattern rules;
+`BatchSize` must be a multiple of ten between 10 and 100 inclusive; `Mode` is a
+closed string choice. Scalar enums require a `default_value` from the enum.
+Manifest defaults are strings, including numeric defaults such as `"20"`.
+
+Top-level `required`, `enum` and `pattern` are also supported. Prefer one location
+for each rule. If both top-level and nested enum or pattern definitions are supplied,
+they must agree. `constraints.enum` can also drive a generated scalar enum type.
+
+| Requirement | Manifest constraint | JSON Schema counterpart |
+| --- | --- | --- |
+| Required value | `required: true` | Property name in the containing object's `required` array |
+| Closed string choices | `enum: [strict, relaxed]` | `enum` |
+| String pattern | `pattern: '^[a-z]+$'` | `pattern` |
+| String length | `min_length`, `max_length` | `minLength`, `maxLength` |
+| Inclusive numeric bounds | `minimum`, `maximum` | `minimum`, `maximum` |
+| Exclusive numeric bounds | `exclusive_minimum`, `exclusive_maximum` | `exclusiveMinimum`, `exclusiveMaximum` |
+| Numeric step | `multiple_of` (positive) | `multipleOf` |
+| Collection size | `min_items`, `max_items` | `minItems`, `maxItems` |
+| Unique collection items | `unique_items: true` | `uniqueItems` |
+| Presence dependency | `dependent_required: [OtherField]` | `dependentRequired` |
+
+String lengths count Unicode code points. Patterns use Go regular expressions;
+anchor with `^` and `$` when the entire value must match. JSON Schema patterns use
+a different regular-expression dialect, so check patterns when translating them.
+
+Additional generator conveniences include:
+
+- `contains`, `not_contains`, `prefix`, `suffix`: string-content rules;
+- `not_empty: true`: require a non-empty value using the generator's validation
+  semantics;
+- `nullable: true`: allow omitted/null values through the wrapped constraint rules
+  while checking supplied values; this does not cancel a separate `required` rule;
+- `extension: [.json, .yaml]`: allowed filename extensions for a scalar
+  string-compatible path;
+- `at_least_one: true`: shorthand for `min_items: 1`;
+- `exactly_one: true`: shorthand for `min_items: 1` and `max_items: 1`.
+
+Choose a built-in `lang_type` such as `uuid`, `email`, `port` or `existingFilepath`
+when it already expresses a format requirement. See [types and defaults](https://ARM-software.github.io/go-sdk-generator/guides/types-and-defaults.html).
+
+#### What counts as a supplied value?
+
+`required` and presence-based relationships check the **value after configuration
+loading**, once defaults and configured sources have been resolved. They do not
+simply check whether a key exists in a configuration file or whether the user
+typed a flag.
+
+For example, for a required string field named `ProjectName`:
+
+- A configuration entry `project_name: ""` still fails the required check: the
+  key exists, but its value is an empty string.
+- Passing `--project-name=""` also fails: explicitly passing the flag does not
+  make an empty string valid.
+- Omitting the flag can still pass if an environment variable, configuration file
+  or `default_value` supplies a non-empty project name. `required: true` means
+  the resulting value must satisfy the required check, not that the user must
+  type the flag on every invocation.
+
+The same distinction matters for dependencies: if `ProjectName` declares
+`dependent_required: [Region]`, a non-empty default project name activates that
+dependency even when the user does not pass `--project-name`. `Region` must then
+have a value that satisfies its required check too.
+
+Other types have their own presence/emptiness rules. When `0`, `false`, `nil` or an
+empty collection is a valid input for your contract, verify that case against the
+generated validator rather than assuming that explicitly supplying it makes it
+"present". To require flags to be passed together, use the separate
+[`require_together_as_cli_flags` setting](#requiring-flags-together).
+
+### Separate collection rules from item rules
+
+```yaml
+- name: Labels
+  lang_type: string
+  list: true
+  mapstructure_tag: labels
+  description: Labels used to select records.
+  constraints:
+    required: true
+    min_items: 1
+    max_items: 8
+    unique_items: true
+    min_length: 2
+    pattern: '^[a-z][a-z0-9-]*$'
+```
+
+`min_items`, `max_items` and `unique_items` apply to the collection. String enum,
+pattern, length and substring rules, numeric bounds and `not_empty` apply to each
+item when `list: true` or `iterator: true` is used. Thus `min_length` measures each
+label, not the number of labels. `contains` tests string contents, unlike JSON
+Schema's array `contains` keyword. `extension` is scalar-only.
+
+Use a collection-size rule to require items; an item rule alone does not require
+a populated collection. Iterator validation can consume/materialise the sequence.
+See [collections, lists and iterators](https://ARM-software.github.io/go-sdk-generator/guides/collections-and-streams.html) for replayability
+and CLI parsing details.
+
+### Express relationships between fields
+
+Reference another field by its manifest `name`, with the same spelling and case,
+in the **same parameter collection**. Use `ReportPath`, for example, rather than
+its `mapstructure_tag` or CLI flag name.
+
+| Constraint | Meaning |
+| --- | --- |
+| `dependent_required: [OtherField]` | When this value is present, the named values must also be present. This is directional. |
+| `conflicts_with: [OtherField]` | This value and the named values cannot be present together. |
+| `required_when` | Require this value when a condition on another parameter matches. |
+| `forbidden_when` | Forbid this value when a condition on another parameter matches. |
+| `required_values_when` | When a condition matches, restrict this value to `required_values`. |
+| `forbidden_values_when` | When a condition matches, reject this value if it is in `forbidden_values`. |
+| `parameter_value` | Compare this value with another parameter's value, for example using `equals` or `not_equals`. |
+
+For `required_when`, `forbidden_when` and the conditions in the `*_values_when`
+lists, provide `parameter` and an `operator`:
+
+- `present` (the default) or `absent`: test presence;
+- `equals` or `not_equals`: compare with one `value`;
+- `in` or `not_in`: compare with a `values` list.
+
+Use typed YAML values for comparisons, such as `true` for a boolean and `10` for
+a number. `required_when` and `forbidden_when` each take one condition object;
+`required_values_when` and `forbidden_values_when` take lists.
+
+For example, require a destination only when file reporting is selected:
+
+```yaml
+- name: ReportMode
+  lang_type: string
+  mapstructure_tag: report_mode
+  description: Where to send the report.
+  default_value: console
+  enum: [console, file]
+
+- name: ReportPath
+  lang_type: string
+  mapstructure_tag: report_path
+  description: Destination used for file reports.
+  constraints:
+    required_when:
+      parameter: ReportMode
+      operator: equals
+      value: file
+    forbidden_when:
+      parameter: ReportMode
+      operator: not_equals
+      value: file
+```
+
+Loading `ReportMode: file` without a non-empty `ReportPath` fails. Supplying a
+`ReportPath` with `ReportMode: console` also fails. These checks apply to the
+resolved configuration regardless of the source of either value.
+
+To restrict a value conditionally, add this to a string `Compression` field's
+`constraints` when a sibling `ReportMode` exists:
+
+```yaml
+required_values_when:
+  - parameter: ReportMode
+    operator: equals
+    value: console
+    required_values: [none]
+forbidden_values_when:
+  - parameter: ReportMode
+    operator: equals
+    value: file
+    forbidden_values: [legacy]
+```
+
+To keep a destination different from a sibling `SourcePath`, use:
+
+```yaml
+parameter_value:
+  parameter: SourcePath
+  operator: not_equals
+  when: not_empty
+```
+
+Here, `when` controls evaluation against the **current** value: `always` (default),
+`empty` or `not_empty`. Value comparisons and conditional value restrictions are
+different from requiring or forbidding the field's presence.
+
+Prefer structured constraints for new contracts. The older `condition` field is
+a legacy conditional-required expression referencing one other parameter.
+
+#### Requiring flags together
+
+There are two separate requirements you can express:
+
+1. **The values must be available together.** With
+   `ProjectName.constraints.dependent_required: [Region]`, a non-empty project name
+   requires a region. The region can come from any supported configuration source.
+   For example, `--project-name=demo` passes this dependency check if a configuration
+   file already supplies `region: eu-west`, even without a `--region` flag.
+2. **The flags must be typed together.** Add
+   `require_together_as_cli_flags: true` to both fields when supplying either flag
+   should require the user to supply the other flag in the same invocation.
+   A value from a configuration file, environment variable or default does not
+   count as typing that flag.
+
+For example, under a command's `configuration`:
+
+```yaml
+- name: ProjectName
+  lang_type: string
+  mapstructure_tag: project_name
+  arg: project-name
+  description: Project to deploy.
+  constraints:
+    dependent_required: [Region]
+    require_together_as_cli_flags: true
+
+- name: Region
+  lang_type: string
+  mapstructure_tag: region
+  arg: region
+  description: Deployment region.
+  constraints:
+    require_together_as_cli_flags: true
+```
+
+With this opt-in on **both fields**:
+
+- `--project-name=demo --region=eu-west` satisfies the flag-together requirement.
+- `--project-name=demo` fails that requirement, even if the region is configured
+  elsewhere.
+- `--region=eu-west` also fails that requirement: the flag grouping applies in
+  both directions, although `dependent_required` is directional.
+- Passing neither flag does not trigger the flag-together requirement. The loaded
+  values must still pass runtime validation: a project name supplied by a default
+  or configuration file still requires a region.
+
+The flag grouping checks which flags were supplied; it does not validate their
+contents. Supplying both flags with empty values does not bypass any required or
+other value constraints. Set `require_together_as_cli_flags: true` on every field
+in the dependency group to enable this additional CLI check.
+
+#### Functional options
+
+An option stores both a value and an enabling state. These answer different
+questions: the value says **what setting to use**, whilst the enabling state says
+**whether to apply that setting**. Having a value stored in an option does not,
+by itself, mean the option is enabled.
+
+The `enable_mode` setting determines which options are enabled together:
+
+- **`independent` (the default):** each option has its own wrapper with an
+  `Enabled` field. Enabling a page-size option does not enable a separate
+  page-token option. Each enabled option's value is validated separately.
+- **`together`:** the whole options object has one shared `Enabled` field.
+  Enabling it activates the set, and validation checks the fields in that set.
+
+For example, suppose a page-size option has `minimum: 1` and `maximum: 100`.
+If it stores `200` but is disabled, its maximum-value check is skipped. Once the
+option is enabled, validating it rejects `200`. Disabling an option skips its
+field-level checks; relationships between options can still impose requirements
+on which options may be enabled together.
+
+Setting `default_value: "20"` initialises the stored page size to 20, but normally
+leaves the option disabled. Calling its generated `With…(...)` helper enables the
+option (or the whole set in together mode). The helper enables it even if the
+supplied value is empty; validation then determines whether that value is allowed.
+
+There is an explicit exception for together mode:
+`infer_enabled_from_non_empty_values: true`. With this setting, `Validate()`,
+`AsList()` and `AsIterator()` automatically set the shared `Enabled` field to
+`true` if any generated field has a non-empty value. A non-empty default counts
+too. Enable this behaviour only when a stored non-empty value should activate the
+whole set, including when that value came from a default.
+
+In SDK code, validate the final options object after applying the caller's
+options and before using its settings. `AsList()` and `AsIterator()` only convert
+an editable options object into functional options that can be passed to an SDK
+method; they do not check whether its values satisfy the constraints. For example,
+converting an enabled page-size option containing `200` does not reject it during
+conversion. The receiving operation must validate the options object it builds
+from those functional options before processing any records.
+
+See [configure functional options](https://ARM-software.github.io/go-sdk-generator/guides/configure-options.html) for manifest examples,
+enabling flags and SDK conversion details.
+
+### Verify the contract
+
+1. Check the manifest against the current schema and generator's semantic validation.
+2. Generate into a scratch project and inspect the emitted `Validate()` methods
+   and CLI flags. See [generate a project](https://ARM-software.github.io/go-sdk-generator/guides/generate-a-project.html).
+3. Check a valid value, each relevant boundary and an invalid combination. Include
+   empty/omitted values and defaults where presence matters.
+4. Exercise invalid CLI configuration through both flags and another source, such
+   as environment variables, and confirm it fails during loading before the
+   operation runs.
+
+The [Manifest Validation skill](https://github.com/ARM-software/go-sdk-generator/blob/main/.agents/skills/manifest-validation/SKILL.md)
+provides an agent-oriented authoring checklist.
+
+### Inspiration and references
+
+The generator uses its own snake_case constraint syntax and runtime semantics.
+Use these standards as design references rather than assuming arbitrary JSON
+Schema or OpenAPI keywords can be copied into `constraints`:
+
+- [JSON Schema validation overview](https://json-schema.org/understanding-json-schema/reference): value types and validation keywords.
+- [String validation](https://json-schema.org/understanding-json-schema/reference/string), [numeric validation](https://json-schema.org/understanding-json-schema/reference/numeric), and [array validation](https://json-schema.org/understanding-json-schema/reference/array): patterns, lengths, bounds and uniqueness.
+- [Conditional validation](https://json-schema.org/understanding-json-schema/reference/conditionals): `dependentRequired` and `if`/`then`/`else`, which inspire the explicit parameter-relationship rules.
+- [OpenAPI 3.1 Schema Object](https://spec.openapis.org/oas/v3.1.1.html#schema-object): JSON Schema-based validation of API data.
+- [OpenAPI 3.1 Parameter Object](https://spec.openapis.org/oas/v3.1.1.html#parameter-object): describing API parameters, including requiredness and their value schemas.
+
+
 ## What the generator produces
 
 <!--
@@ -1227,7 +2522,7 @@ For repeated values, see
 item enums, cardinality constraints and CLI input.
 
 - Use specific `lang_type` aliases such as `duration`, `uuid`, `filepath`, or `service` where they match the value. See [types, formats and defaults](https://ARM-software.github.io/go-sdk-generator/guides/types-and-defaults.html) for the complete built-in reference. Prefer `reference: true`, `list: true`, or `iterator: true` to encoding shapes into the type string; `list` and `iterator` cannot be combined.
-- Use `enum` for closed string choices, `constraints` for validation and relationships, and `example` or `examples` for representative values. These feed generated validation, help, documentation, and action inputs.
+- Use `enum` for closed string choices, `constraints` for validation and relationships, and `example` or `examples` for representative values. These feed generated validation, help, documentation, and action inputs. See [define validation constraints](https://ARM-software.github.io/go-sdk-generator/guides/validation-constraints.html) for examples and fail-fast CLI loading behaviour.
 - Keep truly shared values in `global_configuration`; put operation-specific values on that command. Mark credentials with `secret: true` and follow [secret management in generated CLI tools](https://ARM-software.github.io/go-sdk-generator/guides/secret-management.html) for storage and loading behaviour.
 - Give operations verb names and write descriptions from a user's perspective. Avoid defining a transport endpoint as an entire operation if the intended action is a higher-level workflow.
 - For incompatible changes to a published contract, document a replacement with `deprecation_notice` before removing the old surface. Follow [breaking changes and deprecation](https://ARM-software.github.io/go-sdk-generator/guides/evolving-a-contract.html).
