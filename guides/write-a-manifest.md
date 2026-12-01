@@ -57,6 +57,19 @@ Repository-level automation can also be controlled from the top level of `specif
 - `authoring` is optional. Use it to control repository-facing metadata such as default `CODEOWNERS`, private support contacts mentioned in generated policy files, generated workflow bot identity, and generated package maintainer metadata. When omitted, generated outputs use built-in defaults such as ownerless public `CODEOWNERS`, `support@arm.com`, and `Arm Online Services <monty-bot@arm.com>`.
 - `disable_dependabot_generator_workflow` defaults to `false`. Set it to `true` to stop the **Upgrade Generator** workflow from running on Dependabot pull requests. This is useful when a repository uses unreleased generator features that the released generator action cannot handle. Scheduled and manual upgrades remain available, as do the regular CI checks. This generator's own manifest enables the flag. Regenerate with `--overwrite` to apply the setting to an existing workflow.
 
+### Authoring metadata
+
+Use `specification.authoring` for repository-maintainer metadata that should flow into generated support files, workflows, and package configuration rather than being hardcoded in templates.
+
+This section is intended to keep maintainer-owned repository policy in one place:
+
+- `codeowners` controls the default top-level owner entries in generated `CODEOWNERS`
+- `support_contacts` controls the private maintainer contact paths emitted into generated policy files such as `SECURITY.md` and `CODE_OF_CONDUCT.md`
+- `bot` controls the generated workflow automation identity used for maintenance commits and pull requests
+- `maintainers` controls generated package maintainer metadata such as GoReleaser package maintainer fields
+
+The rationale is consistency and safe regeneration: a repository should not need to update the same ownership or contact information across several templates and checked-in generated files. Keeping that metadata under one manifest section makes ownership changes easier and reduces accidental drift between workflows, package metadata, and support documentation.
+
 ## Model values deliberately
 
 For repeated values, see
