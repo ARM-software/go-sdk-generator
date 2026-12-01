@@ -35,6 +35,9 @@ func TestPublicRepoGeneratesCodeOwners(t *testing.T) {
 	text := strings.ReplaceAll(string(content), "\r\n", "\n")
 	assert.NotContains(t, text, "@Arm-Debug/services")
 	assert.Contains(t, text, "**/go.mod\n**/go.sum\n**/go.work\n/changes/\ndocs/\nmodule.properties\nCHANGELOG.md\n")
+	rules, err := localFs.ReadFile(filesystem.FilePathJoin(localFs, tmpDir, ".github", "update-go-rules.json"))
+	require.NoError(t, err)
+	assert.NotContains(t, string(rules), "README.md")
 
 	protected := []byte("custom public owners\n")
 	path := filesystem.FilePathJoin(localFs, tmpDir, ".github", "CODEOWNERS")
@@ -89,6 +92,7 @@ func TestAutomationCommitterDefaultsAndOverridesInGeneratedWorkflows(t *testing.
 			require.NoError(t, err)
 			ciText := strings.ReplaceAll(string(ciContent), "\r\n", "\n")
 			assert.Contains(t, ciText, "uses: ARM-software/update-go-action@v1")
+			assert.Contains(t, ciText, "          rules: .github/update-go-rules.json")
 			assert.Contains(t, ciText, "          no-commit: true")
 			assert.Contains(t, ciText, "          commit_user_name: \""+tc.wantName+"\"")
 			assert.Contains(t, ciText, "          commit_user_email: \""+tc.wantEmail+"\"")
