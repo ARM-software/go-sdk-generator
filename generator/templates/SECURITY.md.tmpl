@@ -20,7 +20,11 @@ Do not report suspected vulnerabilities through public issues, pull requests, di
 Use the project's private security reporting channel.
 {{ if isHostedOnGitHub .Specification }}If private vulnerability reporting is enabled for the repository, the GitHub Security tab may provide the preferred reporting path.{{ end }}
 
-If in doubt, contact the code owners for this repository through the maintainers' preferred private reporting path.
+If in doubt, contact the maintainers privately through one of the following support contacts:
+
+{{- range .SupportContacts }}
+- {{ . }}
+{{- end }}
 
 Please include:
 

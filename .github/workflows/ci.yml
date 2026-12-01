@@ -167,7 +167,6 @@ jobs:
         uses: ARM-software/update-go-action@v1
         with:
           dockerfile: Dockerfile.generator
-          rules: .github/update-go-rules.json
           no-commit: true
       - name: Commit generated changes
         uses: stefanzweifel/git-auto-commit-action@v7

@@ -1,8 +1,7 @@
-{{- if not .Specification.Public }}
+{{- if .HasCodeOwners }}
 # Default owners for everything in the repo.
-*    @Arm-Debug/services
-# @Arm-Debug/services owns every file in this repo except selected dependency and release metadata files,
-# whose owners are left empty so repository writers can approve automation-only changes without team review.
+*    {{- range $i, $owner := .CodeOwners }}{{ if $i }} {{ end }}{{ $owner }}{{ end }}
+# The paths below are left without explicit owners so repository writers can approve automation-only changes without team review.
 {{- else }}
 # Selected dependency and release metadata files are left without explicit owners so repository writers can approve automation-only changes.
 {{- end }}

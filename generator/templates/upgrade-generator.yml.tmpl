@@ -93,8 +93,8 @@ jobs:
         if: steps.generated-changes.outputs.changed == 'true' && (github.head_ref || github.ref_name) != github.event.repository.default_branch
         shell: bash
         run: |
-          git config user.name "{{ .AutomationCommitterName }}"
-          git config user.email "{{ .AutomationCommitterEmail }}"
+          git config user.name "{{ .AuthoringBotName }}"
+          git config user.email "{{ .AuthoringBotEmail }}"
           git add -A
           git commit -m ":robot: chore: upgrade generator outputs"
           git push
@@ -105,8 +105,8 @@ jobs:
         with:
           token: ${{ "{{" }} secrets.GIT_SECRET || github.token }}
           commit-message: ":robot: chore: upgrade generator outputs"
-          committer: "{{ .AutomationCommitterIdentity }}"
-          author: "{{ .AutomationCommitterIdentity }}"
+          committer: "{{ .AuthoringBotName }} <{{ .AuthoringBotEmail }}>"
+          author: "{{ .AuthoringBotName }} <{{ .AuthoringBotEmail }}>"
           title: ":robot: chore: upgrade generator outputs"
           body: |
             Regenerated the project using the latest configured `go-sdk-generator` action workflow.
