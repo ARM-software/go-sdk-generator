@@ -1,1 +1,1 @@
-:bug: Have generated skill-validation workflows use the shared generator action at latest, keep its implementation local to the generator, and preserve stable-release latest tagging.
+:bug: Install packaged skills under `/etc/<package-name>/.agents/skills/`, using the Linux package name rather than the CLI binary name when they differ.

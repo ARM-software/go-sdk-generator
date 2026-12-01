@@ -1,1 +1,0 @@
-:bug: Restore explicit APK skill-file packaging and keep generator-specific documentation, workflows and validation implementation out of shared project templates.

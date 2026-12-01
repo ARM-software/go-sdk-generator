@@ -1,1 +1,1 @@
-:recycle: Group template function registrations by extension while retaining shared helpers centrally.
+:recycle: Consolidate skill-generation helpers, group template functions by extension, reuse filesystem helpers and add documentation-authoring guidance for contributors.
