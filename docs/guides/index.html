@@ -31,19 +31,25 @@ SPDX-License-Identifier: Apache-2.0
 <li><a href="write-a-manifest.html">Write a manifest</a>: define a focused project, choose types and constraints, and validate the contract.</li>
 <li><a href="what-it-generates.html">What the generator produces</a>: SDK, CLI, action and documentation outputs, and what remains to implement.</li>
 <li><a href="types-and-defaults.html">Types, formats and defaults</a>: choose built-in <code>lang_type</code> values and generated default behaviour.</li>
+<li><a href="validation-constraints.html">Define validation constraints</a>: constrain arguments and fields, express relationships, and fail fast when CLI configuration loads.</li>
+<li><a href="collections-and-streams.html">Collections, lists and iterators</a>: choose collection
+  shapes, validate items and counts, and understand CLI parsing.</li>
 <li><a href="configure-options.html">Configure functional options</a>: enable option values and expose them through CLI flags.</li>
 <li><a href="generate-a-project.html">Generate and regenerate a project</a>: run generation, implement operations, and preserve handwritten work.</li>
+<li><a href="granular-generation.html">Generate selected parts of a project</a>: combine file and group selections with exclusions for granular regeneration.</li>
 <li><a href="use-github-actions.html">Use the GitHub Actions</a>: run generation in a workflow or install the binary for later steps.</li>
 <li><a href="secret-management.html">Manage secrets in a generated CLI</a>: mark secret inputs, use keyring-backed commands and understand security boundaries.</li>
 <li><a href="evolving-a-contract.html">Evolve a contract safely</a>: deprecate incompatible manifest and generated-surface changes.</li>
 </ul>
 <h2>Further reference</h2>
 <ul>
+<li><a href="schema-reference.html">Manifest schema reference</a>: describes the schema, its fields and supported values.</li>
 <li><a href="https://github.com/ARM-software/go-sdk-generator/blob/main/generator/schema/schema.yml">Schema source</a>: authoritative manifest field definitions.</li>
 <li><a href="https://github.com/ARM-software/go-sdk-generator/blob/main/generate.yml">This repository's manifest</a>: a real generator input.</li>
 <li><a href="https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md">Generated SDK and CLI reference</a>: configuration, commands, and Go interfaces.</li>
 <li><a href="https://github.com/ARM-software/go-sdk-generator/blob/main/README.md">Repository README</a>: purpose, quick start and design decisions.</li>
-<li><a href="https://github.com/ARM-software/go-sdk-generator/tree/main/.agents/skills">Maintained agent skills</a>: task-specific instructions for agents working in this repository. The tool can also install its embedded skills with <code>go-sdk-generator agent --init</code>.</li>
+<li><a href="agent-skills.html">Agent Skills guide</a>: discovery, agent setup, packaged skills and local validation. See <a href="https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md#agent-skills">the skills reference</a> for installation and the catalogue. The tool can also install its embedded product skills with <code>go-sdk-generator agent --init</code>.</li>
+<li><a href="embedded-agent-skills.html">Embedded Agent Skills</a>: how the generator renders, mirrors, embeds and installs its product skills, including rebuild and overwrite behaviour.</li>
 </ul>
 <p>The Markdown in <code>guides/</code> is the source. <code>cd-generate-docs</code> renders it alongside the API documentation in <code>docs/guides/</code> when documentation is rebuilt; edit the Markdown rather than the rendered output.</p></main>
 </body>

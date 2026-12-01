@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"text/template"
 
 	"golang.org/x/tools/imports"
 
@@ -22,6 +23,17 @@ import (
 	"github.com/ARM-software/golang-utils/utils/parallelisation"
 	"github.com/ARM-software/golang-utils/utils/reflection"
 )
+
+var importFuncMap = template.FuncMap{
+	"renderImport":                  renderImport,
+	"additionalTypeImports":         additionalTypeImports,
+	"configExtraImports":            configExtraImports,
+	"cliConfigExtraImports":         cliConfigExtraImports,
+	"cliImplementationExtraImports": cliImplementationExtraImports,
+	"cliWrapperExtraImports":        cliWrapperExtraImports,
+	"interfaceExtraImports":         interfaceExtraImports,
+	"typesExtraImports":             typesExtraImports,
+}
 
 const (
 	fieldImportPath           = "github.com/ARM-software/golang-utils/utils/field"

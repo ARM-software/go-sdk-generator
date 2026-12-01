@@ -4,6 +4,8 @@ name: GitHub Release
 
 env:
   go_version: "1.27.3"
+  # Fall back to source repositories on any proxy error, not only HTTP 404/410.
+  GOPROXY: "https://proxy.golang.org|direct"
 
 on:
   workflow_dispatch:
@@ -34,7 +36,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install CI/CD tools
-        run: pip install continuous-delivery-scripts && pip list
+        run: pip install 'continuous-delivery-scripts>=4.8.2' && pip list
       - name: Install goreleaser
         uses: goreleaser/goreleaser-action@v7
         with:
@@ -54,6 +56,15 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.ARM_SOFTWARE_TOKEN || github.token }}
+
+      - name: Generate manifest schema reference
+        uses: $/actions/schema-docs
+        with:
+          schema: generator/schema/schema.yml
+          output: guides/schema-reference.md
+          title: Generator manifest schema reference
+      - name: Stage generated schema guide for the release commit
+        run: git add -- guides/schema-reference.md
 
       - name: Tag and release
         run: cd-tag-and-release -b "$GIT_BRANCH" -t ${{ github.event.inputs.release_type }} -vv

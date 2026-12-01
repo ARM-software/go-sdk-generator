@@ -7,6 +7,7 @@ package generator
 import (
 	"context"
 	"embed"
+	iofs "io/fs"
 	"maps"
 	"slices"
 	"strings"
@@ -26,7 +27,7 @@ var embeddedAgentSkillPaths = []string{
 }
 
 var (
-	//go:embed skills/*/SKILL.md
+	//go:embed all:skills
 	embeddedSkillsFS embed.FS
 )
 
@@ -39,16 +40,22 @@ func EmbeddedAgentSkills() (skills map[string][]byte, err error) {
 		return
 	}
 
-	for _, skillPath := range embeddedAgentSkillPaths {
-		embeddedPath := filesystem.FilePathJoin(embeddedFs, embeddedSkillsDir, skillPath)
-
+	paths, err := embeddedFs.LsRecursive(context.Background(), embeddedSkillsDir, false)
+	if err != nil {
+		return nil, commonerrors.WrapError(commonerrors.ErrUnexpected, err, "could not list embedded skills")
+	}
+	for _, embeddedPath := range paths {
+		skillPath, subErr := filesystem.FilePathRel(embeddedFs, embeddedSkillsDir, embeddedPath)
+		if subErr != nil {
+			return nil, commonerrors.WrapErrorf(commonerrors.ErrUnexpected, subErr, "could not resolve embedded skill path %q", embeddedPath)
+		}
 		skill, subErr := embeddedFs.ReadFile(embeddedPath)
 		if subErr != nil {
 			err = commonerrors.WrapErrorf(commonerrors.ErrUnexpected, subErr, "could not read embedded skill %q", embeddedPath)
 			return
 		}
 
-		skills[skillPath] = skill
+		skills[filesystem.FilePathToSlash(embeddedFs, skillPath)] = skill
 	}
 
 	return
@@ -97,14 +104,18 @@ func InitialiseAgentSkills(ctx context.Context, outputDir string) (err error) {
 		skillFilePath := filesystem.FilePathJoin(localFs, append([]string{skillsDir}, strings.Split(skillPath, "/")...)...)
 		skillDir := filesystem.FilePathDir(localFs, skillFilePath)
 		if !filesystem.Exists(skillDir) {
-			err = filesystem.MkDir(skillDir)
+			err = localFs.MkDirAll(skillDir, 0755)
 			if err != nil {
 				err = commonerrors.WrapErrorf(commonerrors.ErrUnexpected, err, "could not create %q", skillDir)
 				return
 			}
 		}
 
-		err = filesystem.WriteFile(skillFilePath, skills[skillPath], 0644)
+		mode := iofs.FileMode(0644)
+		if strings.Contains(skillPath, "/scripts/") && strings.HasPrefix(string(skills[skillPath]), "#!") {
+			mode = 0755
+		}
+		err = filesystem.WriteFile(skillFilePath, skills[skillPath], mode)
 		if err != nil {
 			err = commonerrors.WrapErrorf(commonerrors.ErrUnexpected, err, "could not write skill %q", skillPath)
 			return

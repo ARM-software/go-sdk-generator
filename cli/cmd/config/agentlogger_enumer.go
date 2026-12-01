@@ -13,11 +13,11 @@ import (
 	"strings"
 )
 
-const _AgentLoggerName = "consoleplainrichjsonquietfilenonecustomstderr"
+const _AgentLoggerName = "consoleplainrichjsonquietfilenonecustom"
 
-var _AgentLoggerIndex = [...]uint8{0, 7, 12, 16, 20, 25, 29, 33, 39, 45}
+var _AgentLoggerIndex = [...]uint8{0, 7, 12, 16, 20, 25, 29, 33, 39}
 
-const _AgentLoggerLowerName = "consoleplainrichjsonquietfilenonecustomstderr"
+const _AgentLoggerLowerName = "consoleplainrichjsonquietfilenonecustom"
 
 func (i AgentLogger) String() string {
 	if i < 0 || i >= AgentLogger(len(_AgentLoggerIndex)-1) {
@@ -38,10 +38,9 @@ func _AgentLoggerNoOp() {
 	_ = x[AgentLoggerFile-(5)]
 	_ = x[AgentLoggerNone-(6)]
 	_ = x[AgentLoggerCustom-(7)]
-	_ = x[AgentLoggerSTDERR-(8)]
 }
 
-var _AgentLoggerValues = []AgentLogger{AgentLoggerConsole, AgentLoggerPlain, AgentLoggerRich, AgentLoggerJSON, AgentLoggerQuiet, AgentLoggerFile, AgentLoggerNone, AgentLoggerCustom, AgentLoggerSTDERR}
+var _AgentLoggerValues = []AgentLogger{AgentLoggerConsole, AgentLoggerPlain, AgentLoggerRich, AgentLoggerJSON, AgentLoggerQuiet, AgentLoggerFile, AgentLoggerNone, AgentLoggerCustom}
 
 var _AgentLoggerNameToValueMap = map[string]AgentLogger{
 	_AgentLoggerName[0:7]:        AgentLoggerConsole,
@@ -60,8 +59,6 @@ var _AgentLoggerNameToValueMap = map[string]AgentLogger{
 	_AgentLoggerLowerName[29:33]: AgentLoggerNone,
 	_AgentLoggerName[33:39]:      AgentLoggerCustom,
 	_AgentLoggerLowerName[33:39]: AgentLoggerCustom,
-	_AgentLoggerName[39:45]:      AgentLoggerSTDERR,
-	_AgentLoggerLowerName[39:45]: AgentLoggerSTDERR,
 }
 
 var _AgentLoggerNames = []string{
@@ -73,7 +70,6 @@ var _AgentLoggerNames = []string{
 	_AgentLoggerName[25:29],
 	_AgentLoggerName[29:33],
 	_AgentLoggerName[33:39],
-	_AgentLoggerName[39:45],
 }
 
 // AgentLoggerString retrieves an enum value from the enum constants string name.

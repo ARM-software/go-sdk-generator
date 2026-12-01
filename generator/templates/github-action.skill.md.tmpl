@@ -2,18 +2,17 @@
 {{- $cli := $spec.CommandLineCommands -}}
 {{- $install := .InstallAction -}}
 ---
-name: using-{{ $cli.Binary }}-in-a-github-action
-description: "Use `actions/install-tool` and subcommand GitHub Actions with released or source-built `{{ $cli.Binary }}` binaries in workflows"
-license: {{ $spec.Licence }}
-compatibility: opencode
+name: {{ githubActionSkillName $cli.Binary }}
+description: {{ skillDescription "action" $cli.Binary | quote }}
+license: {{ $spec.Licence | quote }}
 metadata:
-  action_path: actions/{{ $install.DirectoryName }}
+  scope: "tool"
+  action_path: {{ printf "actions/%s" $install.DirectoryName | quote }}
   action_type: composite
-  package: {{ $spec.PackageName }}
-  binary: {{ $cli.Binary }}
+  package: {{ $spec.PackageName | quote }}
+  binary: {{ $cli.Binary | quote }}
   release_source: github-releases
   platforms: "linux,macos,windows"
-  safe_to_retry: true
 ---
 
 <!--
@@ -93,6 +92,7 @@ The install action exposes no CLI-specific inputs.
 Each command action also exposes one input per non-hidden CLI flag for its subcommand, including repeated root inputs shared across commands.
 
 For commands that support summaries, the generated action defaults the `summary` input to `github` so the command writes to the GitHub step summary automatically.
+Set `summary: none` to suppress that summary without changing normal logging or result output.
 
 Command actions also default:
 
@@ -187,7 +187,7 @@ The local action path uses the same ref rules. Set `action-ref` to a branch or S
 - Prefer exact tags when builds must be strictly reproducible
 - Use `actions/{{ $install.DirectoryName }}` when later steps need to call the binary directly
 - Keep `workdir` explicit when command inputs depend on relative paths
-- Keep the default `summary=github` input on summary-aware command actions unless the workflow needs a file or console summary instead
+- Keep the default `summary=github` input on summary-aware command actions unless the workflow needs a file or console summary instead; use `summary=none` to suppress it
 - Keep the default `logger=rich` input unless the workflow needs file logging, no logging, or a registered custom logger
 - Keep the default `annotation=github` input unless the workflow explicitly wants no annotations
 - Do not build the CLI from source in CI when the intent is to validate released artefacts

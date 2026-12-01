@@ -1325,7 +1325,13 @@ func (j *OptionParameter) UnmarshalJSON(value []byte) error {
 	return nil
 }
 
-// A functional option collection
+// A generated options object and its functional option helpers.
+// AsList and AsIterator convert an object into functional options while
+// preserving its enabled state and Clone semantics.
+// Interface arguments naming this generated object use a list of functional
+// options by default, or an iterator when iterator is true. A final list
+// argument is variadic. CLI configuration retains an editable options object,
+// even when list or iterator is specified; convert it at the SDK call boundary.
 type OptionSet struct {
 	// DeprecationNotice corresponds to the JSON schema field "deprecation_notice".
 	DeprecationNotice *DeprecationNotice `json:"deprecation_notice,omitempty,omitzero" yaml:"deprecation_notice,omitempty" mapstructure:"deprecation_notice,omitempty"`
@@ -1335,8 +1341,44 @@ type OptionSet struct {
 	//
 	Description string `json:"description" yaml:"description" mapstructure:"description"`
 
+	// Choose whether option parameters are enabled independently or together.
+	//
+	// independent (the default): each parameter has a separate wrapper containing
+	// its value and its own Enabled flag. A generated helper enables only the
+	// parameters it sets.
+	//
+	// together: the generated struct contains one Enabled bool for the entire
+	// option set and the parameter fields directly, for example ExcludeFiles
+	// []string. Calling any generated With... or Without... helper sets the
+	// shared Enabled flag to true.
+	//
+	// In together mode:
+	// - Field-level validation, such as enum and pattern checks, runs only when
+	//   Enabled is true.
+	// - Rules involving other fields, such as forbidden_when, always run.
+	//   Use parameter: Enabled to allow or forbid values depending on whether
+	//   the option set is enabled.
+	// - Fields use the parameter names declared in the manifest. value_field
+	//   overrides are not supported because there are no parameter wrappers.
+	//
+	EnableMode OptionSetEnableMode `json:"enable_mode,omitempty,omitzero" yaml:"enable_mode,omitempty" mapstructure:"enable_mode,omitempty"`
+
 	// Functions corresponds to the JSON schema field "functions".
 	Functions []OptionFunction `json:"functions" yaml:"functions" mapstructure:"functions"`
+
+	// This is only valid when `enable_mode: together` is selected.
+	//
+	// When `enable_mode: together` is selected, infer `Enabled = true` during
+	// validation and `AsList`/`AsIterator` snapshot conversion whenever any
+	// generated option field contains a non-empty value.
+	//
+	// This is useful for selector-style together-mode option sets such as
+	// overwrite include/exclude lists.
+	//
+	// Do not enable this when non-empty default values should remain disabled:
+	// if a default value is non-empty, it also counts towards inference.
+	//
+	InferEnabledFromNonEmptyValues bool `json:"infer_enabled_from_non_empty_values,omitempty,omitzero" yaml:"infer_enabled_from_non_empty_values,omitempty" mapstructure:"infer_enabled_from_non_empty_values,omitempty"`
 
 	// The name of the functional option collection
 	Name string `json:"name" yaml:"name" mapstructure:"name"`
@@ -1347,6 +1389,36 @@ type OptionSet struct {
 	Package string `json:"package,omitempty,omitzero" yaml:"package,omitempty" mapstructure:"package,omitempty"`
 
 	AdditionalProperties interface{} `mapstructure:",remain"`
+}
+
+type OptionSetEnableMode string
+
+const OptionSetEnableModeIndependent OptionSetEnableMode = "independent"
+const OptionSetEnableModeTogether OptionSetEnableMode = "together"
+
+var enumValues_OptionSetEnableMode = []interface{}{
+	"independent",
+	"together",
+}
+
+// UnmarshalJSON implements json.Unmarshaler.
+func (j *OptionSetEnableMode) UnmarshalJSON(value []byte) error {
+	var v string
+	if err := json.Unmarshal(value, &v); err != nil {
+		return err
+	}
+	var ok bool
+	for _, expected := range enumValues_OptionSetEnableMode {
+		if reflect.DeepEqual(v, expected) {
+			ok = true
+			break
+		}
+	}
+	if !ok {
+		return fmt.Errorf("invalid value (expected one of %#v): %#v", enumValues_OptionSetEnableMode, v)
+	}
+	*j = OptionSetEnableMode(v)
+	return nil
 }
 
 // UnmarshalJSON implements json.Unmarshaler.
@@ -1369,8 +1441,14 @@ func (j *OptionSet) UnmarshalJSON(value []byte) error {
 	if err := json.Unmarshal(value, &plain); err != nil {
 		return err
 	}
+	if v, ok := raw["enable_mode"]; !ok || v == nil {
+		plain.EnableMode = "independent"
+	}
 	if plain.Functions != nil && len(plain.Functions) < 1 {
 		return fmt.Errorf("field %s length: must be >= %d", "functions", 1)
+	}
+	if v, ok := raw["infer_enabled_from_non_empty_values"]; !ok || v == nil {
+		plain.InferEnabledFromNonEmptyValues = false
 	}
 	if v, ok := raw["package"]; !ok || v == nil {
 		plain.Package = "options"
@@ -2105,6 +2183,13 @@ type SDKSpecification struct {
 	//
 	Description *string `json:"description,omitempty,omitzero" yaml:"description,omitempty" mapstructure:"description,omitempty"`
 
+	// Disable automatic Upgrade Generator workflow runs on Dependabot pull requests.
+	// Scheduled and manually triggered generator upgrades remain enabled.
+	// Set this to true when the repository uses unreleased generator features that
+	// the released generator action cannot yet handle.
+	//
+	DisableDependabotGeneratorWorkflow bool `json:"disable_dependabot_generator_workflow,omitempty,omitzero" yaml:"disable_dependabot_generator_workflow,omitempty" mapstructure:"disable_dependabot_generator_workflow,omitempty"`
+
 	// DistributeOci corresponds to the JSON schema field "distribute_oci".
 	DistributeOci *DistributeOci `json:"distribute_oci,omitempty,omitzero" yaml:"distribute_oci,omitempty" mapstructure:"distribute_oci,omitempty"`
 
@@ -2200,6 +2285,9 @@ func (j *SDKSpecification) UnmarshalJSON(value []byte) error {
 	var plain Plain
 	if err := json.Unmarshal(value, &plain); err != nil {
 		return err
+	}
+	if v, ok := raw["disable_dependabot_generator_workflow"]; !ok || v == nil {
+		plain.DisableDependabotGeneratorWorkflow = false
 	}
 	if v, ok := raw["licence"]; !ok || v == nil {
 		plain.Licence = "Proprietary"
@@ -2304,12 +2392,14 @@ type SummaryDestination string
 
 const SummaryDestinationFile SummaryDestination = "file"
 const SummaryDestinationGithub SummaryDestination = "github"
+const SummaryDestinationNone SummaryDestination = "none"
 const SummaryDestinationOutput SummaryDestination = "output"
 
 var enumValues_SummaryDestination = []interface{}{
 	"file",
 	"github",
 	"output",
+	"none",
 }
 
 // UnmarshalJSON implements json.Unmarshaler.

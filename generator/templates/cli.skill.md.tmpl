@@ -1,20 +1,17 @@
 {{- $spec := .Specification -}}
 {{- $cli := $spec.CommandLineCommands -}}
 ---
-name: run-{{ $cli.Binary }}
-description: {{ $spec.Description | quote }}
-license: {{ $spec.Licence }}
-compatibility: opencode
+name: {{ runSkillName $cli.Binary }}
+description: {{ skillDescription "run" $cli.Binary | quote }}
+license: {{ $spec.Licence | quote }}
 metadata:
-  binary: {{ $cli.Binary }}
-  package: {{ $spec.PackageName }}
-  module: {{ $spec.MainModule }}
+  scope: "tool"
+  binary: {{ $cli.Binary | quote }}
+  package: {{ $spec.PackageName | quote }}
+  module: {{ $spec.MainModule | quote }}
   config_sources: "flags,env,dotenv,keyring"
-  env_prefix: {{ $cli.RootEnvironmentVar }}
+  env_prefix: {{ or $cli.RootEnvironmentVar "" | quote }}
   use_remote_services: "{{- if or $cli.CallCloud (hasCloudCommands $cli.Functions) -}}true{{- else -}}false{{- end -}}"
-  idempotent: true
-  has_defaults: true
-  safe_to_retry: true
 ---
 
 <!--
@@ -137,11 +134,18 @@ docker run --rm {{ $.OCI.ImageName }}:v<version>-ubuntu {{ $fn.Name | toKebab }}
 Required:
 {{- $hasRequired := false }}
 {{- range $cfg := $fn.Configuration }}
-{{- if $cfg.Required }}
+{{- if and $cfg.Required (not $cfg.Hidden) }}
+{{- if $cfg.Bindings }}
+{{- range $option := documentedCLIOptionsFromConfig "" $cfg false }}
+{{- $hasRequired = true }}
+- `{{ $option.FlagName }}`: {{ $option.Description }}
+{{- end }}
+{{- else }}
 {{- $hasRequired = true }}
 - `{{ $cfg.MapstructureTag | toSnake }}`: {{ $cfg.Description }}
 {{- if or $cfg.Example $cfg.Examples }}
   {{ descriptionWithExamples "" $cfg.Example $cfg.Examples }}
+{{- end }}
 {{- end }}
 {{- end }}
 {{- end }}
@@ -152,11 +156,18 @@ Required:
 Optional:
 {{- $hasOptional := false }}
 {{- range $cfg := $fn.Configuration }}
-{{- if not $cfg.Required }}
+{{- if and (not $cfg.Required) (not $cfg.Hidden) }}
+{{- if $cfg.Bindings }}
+{{- range $option := documentedCLIOptionsFromConfig "" $cfg false }}
+{{- $hasOptional = true }}
+- `{{ $option.FlagName }}`: {{ $option.Description }}
+{{- end }}
+{{- else }}
 {{- $hasOptional = true }}
 - `{{ $cfg.MapstructureTag | toSnake }}`: {{ $cfg.Description }}
 {{- if or $cfg.Example $cfg.Examples }}
   {{ descriptionWithExamples "" $cfg.Example $cfg.Examples }}
+{{- end }}
 {{- end }}
 {{- end }}
 {{- end }}
@@ -170,6 +181,7 @@ Summary support:
 - `summary=output` writes the human-readable summary to normal command output
 - `summary=github` writes the summary to the GitHub Actions step summary when available
 - `summary=file` requires `summary_file` and writes the summary to that path
+- `summary=none` suppresses the summary without changing normal logging or result output
 
 {{- end }}
 
@@ -209,7 +221,7 @@ No command-specific options.
 
 {{- $hasDefaults := false }}
 {{- range $cfg := $fn.Configuration }}
-{{- if $cfg.DefaultValue }}
+{{- if and $cfg.DefaultValue (not $cfg.Bindings) (not $cfg.Hidden) }}
 {{- $hasDefaults = true }}
 {{- end }}
 {{- end }}
@@ -217,7 +229,7 @@ No command-specific options.
 {{ if $hasDefaults }}
 Defaults:
 {{- range $cfg := $fn.Configuration }}
-{{- if $cfg.DefaultValue }}
+{{- if and $cfg.DefaultValue (not $cfg.Bindings) (not $cfg.Hidden) }}
 - `{{ $cfg.MapstructureTag | toSnake }}` → {{ defaultValue $cfg.LangType (dereferenceString $cfg.DefaultValue) }}
 {{- end }}
 {{- end }}

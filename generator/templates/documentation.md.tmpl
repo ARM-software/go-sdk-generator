@@ -193,7 +193,7 @@ Logger modes:
 - `rich`: use a richer terminal logger built with [Charmbracelet Log](https://github.com/charmbracelet/log).
 - `file`: write normal logs to the path selected by `logger_file`.
 - `none`: disable normal log output.
-- `stderr`: write console logs to stderr, including alongside JSON or YAML results on stdout.
+- `stderr`: write normal and error logs to standard error (stderr), keeping formatted results such as JSON or YAML on stdout free of log messages.
 - `custom`: use the logger implementation registered by the application during initialisation.
 
 Annotation modes:
@@ -301,7 +301,11 @@ When `--output-file=-` is used, the command writes to standard output.
 
 When `--output-format=json` or `--output-format=yaml` is selected without `--output-file`, stdout is reserved for the machine-readable result. Normal logging and annotations are routed away from stdout so shell composition remains reliable.
 
-The default `logger=console` behaviour is unchanged: normal logs are suppressed when a JSON or YAML result uses stdout. Select `--logger=stderr` to see runtime logs on stderr while keeping stdout valid JSON or YAML. File and custom loggers retain their configured destinations, and `logger=none` remains silent.
+When a JSON or YAML result uses stdout, `logger=console`, `logger=plain`, `logger=rich`, `logger=json`, and `logger=quiet` are suppressed: their runtime log messages, including logged errors, are discarded rather than delayed until the command finishes. This prevents log messages from being mixed into the result and breaking tools such as `jq`.
+
+Select `--logger=stderr` to keep progress and error logs visible as they are emitted on stderr. The command result is written separately to stdout after the implementation returns. A pipe or stdout redirection receives only the JSON or YAML result; runtime logs remain on stderr. `--logger=json` formats runtime logs as JSON and does not select the command result format or enable logging alongside a result on stdout.
+
+`logger=file` writes runtime logs to `logger_file`. `logger=custom` uses the application-registered logger, which must avoid stdout when it carries a machine-readable result. `logger=none` discards runtime logs. When `--output-file` selects a file path, the result is written to that file and runtime logging follows the selected logger mode without automatic suppression.
 
 When `--output-format=human` is selected, the result is rendered through the logger and there is no dedicated machine-readable stdout stream.
 
@@ -310,6 +314,12 @@ Examples:
 
 ```sh
 {{ $.Specification.CommandLineCommands.Binary }} {{ $primaryResultCommand.Name | lower }} --output-format=json | jq .
+```
+
+Keep runtime logs visible on stderr while piping only the JSON result to `jq`:
+
+```sh
+{{ $.Specification.CommandLineCommands.Binary }} {{ $primaryResultCommand.Name | lower }} --output-format=json --logger=stderr | jq .
 ```
 
 ```sh
@@ -322,12 +332,7 @@ Examples:
 {{ end }}
 {{ end }}
 
-Skills:
-
-- [Install `{{ .Specification.CommandLineCommands.Binary }}`](./.agents/skills/{{ installSkillName .Specification.CommandLineCommands.Binary }}/SKILL.md)
-- [Run `{{ .Specification.CommandLineCommands.Binary }}`](./.agents/skills/{{ runSkillName .Specification.CommandLineCommands.Binary }}/SKILL.md)
-
-Linux packages built for this tool also install the skills related to the tool under `{{ .Distribution.ToolSkillsPath }}`.
+For agent-assisted use, see [Agent Skills](#agent-skills).
 
 {{ if .OCI.PublishesToGHCR -}}
 ### OCI Images
@@ -603,4 +608,77 @@ The action resolves official releases from the action version:
 - `@v0` installs the latest `v0.x.y` release
 - `@latest` installs the latest released version
 {{ end }}
+{{ end -}}
+{{ if .Specification.CommandLineCommands }}
+## Agent Skills
+
+[Agent Skills](https://agentskills.io/specification) are portable directories of task-specific instructions and resources. Agents first discover their names and descriptions, then load instructions and supporting resources as needed. These skills help agents install, configure and use `{{ .Specification.CommandLineCommands.Binary }}` alongside its CLI and SDK documentation.
+
+### Available skills
+
+Product skills live in [`.agents/skills/`](./.agents/skills/). This catalogue is derived from their generated frontmatter:
+
+| Skill | Scope | Description and intended use |
+| --- | --- | --- |
+{{ range .SkillCatalogue -}}
+| [{{ .Name }}](./{{ .Path }}/SKILL.md) | {{ or (index .Metadata "scope") "unspecified" }} | {{ .Description }} |
+{{ end }}
+{{ with .AdditionalSkillCatalogue }}
+Additional handwritten skills (catalogued from their metadata):
+
+| Skill | Scope | Description and intended use |
+| --- | --- | --- |
+{{ range . -}}
+| [{{ .Name }}](./{{ .Path }}/SKILL.md) | {{ or (index .Metadata "scope") "unspecified" }} | {{ .Description }} |
+{{ end }}
+{{ end }}
+
+### Discover, install and update
+
+`metadata.scope` identifies the intended audience: `tool` for consumers of the tool (including authoring its inputs), and `repo` for contributors maintaining the source repository. It is informational and does not filter packaging. DEB/RPM include the entire `.agents/skills/` tree; APK uses an explicit skill-file list. See [skill scope](./guides/agent-skills.md#skill-scope) for authoring guidance.
+
+**Recommended: use the [Skills CLI](https://github.com/vercel-labs/skills)** with Node.js 22.20 or newer. Run these commands from the project where you want to use the skills:
+
+```sh
+# List the repository's available skills
+npx skills add {{ repositoryURL .Specification }} --list
+
+# Install every skill (to all supported agents, without prompts)
+npx skills add {{ repositoryURL .Specification }} --all
+
+# Install one skill and choose the target agent interactively
+npx skills add {{ repositoryURL .Specification }} --skill {{ runSkillName .Specification.CommandLineCommands.Binary }}
+
+# Install all skills to a specific agent instead
+npx skills add {{ repositoryURL .Specification }} --skill '*' --agent codex
+
+# Check and update previously installed skills
+npx skills check
+npx skills update
+```
+
+Installation is project-local by default; add `--global` for user-wide installation. To align with a software release, select its Git tag using the Skills CLI's `@<tag>` source syntax. Installation does not install the CLI binary itself.
+
+Ask your agent to use the skill by name, or describe a matching task. Agent-specific setup and invocation are covered in the [skills guide](./guides/agent-skills.md#agent-specific-setup).
+
+### Skills included in Linux packages
+
+DEB/RPM packages for `{{ .Specification.PackageName }}` install the entire `.agents/skills/` collection under `{{ .Distribution.ToolSkillsPath }}/`, including handwritten skills and supporting scripts, references and assets. APK retains an explicit list of generated install/usage skill files and, when applicable, the GitHub Action skill, because of the nfpm tree-packaging issue. Additional skills or resources require explicit APK entries in `.goreleaser.yml`. Package upgrades refresh package-owned files; package removal removes them. Skills correspond to the packaged software version and are readable by non-root users. Scope metadata does not filter either package format.
+
+With the Skills CLI already available locally, no GitHub repository or marketplace is needed:
+
+```sh
+skills add {{ .Distribution.ToolSkillsPath }} --list
+skills add {{ .Distribution.ToolSkillsPath }} --skill {{ runSkillName .Specification.CommandLineCommands.Binary }}
+```
+
+Alternatively, `npx skills add {{ .Distribution.ToolSkillsPath }} --all` uses the local skills, but npm may need network access to obtain the Skills CLI. CLI installs are managed copies; re-run the local installation after a package upgrade. Prefer the guide's direct links or directory configuration when you want agent skills to follow package upgrades automatically.
+
+Linux packages never modify home directories or agent configuration. Activation is an explicit user choice. See [consuming packaged skills](./guides/agent-skills.md#consuming-packaged-skills) for offline linking and configuration.
+
+### Generation and maintenance
+
+Defining `command_line_commands` in the generator manifest enables product skills, this documentation and the skills guide. GitHub-hosted projects also receive a workflow using the shared `ARM-software/go-sdk-generator/actions/validate-skills@latest` action. Projects do not receive copies of that action or its support files; local validation uses the scripts from the generator repository as described in the guide. There is no separate skills switch. `no_actions: true` omits the GitHub Action integration skill but retains usage/install skills and their validation workflow. Projects without a CLI receive none of these outputs.
+
+The [skills guide](./guides/agent-skills.md#validation-and-maintenance) explains local checks, authoring requirements and discovery through external platforms. The Git repository remains the canonical source.
 {{ end -}}

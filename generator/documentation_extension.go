@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"text/template"
 	"time"
 	"unicode"
 
@@ -17,6 +18,27 @@ import (
 	"github.com/ARM-software/golang-utils/utils/field"
 	"github.com/ARM-software/golang-utils/utils/reflection"
 )
+
+var documentationFuncMap = template.FuncMap{
+	"lowerFirst":                 lowerFirstDescription,
+	"descriptionWithDeprecation": descriptionWithDeprecation,
+	"deprecationNoticeDetails":   deprecationNoticeDetails,
+	"cobraDeprecationMessage":    cobraDeprecationMessage,
+	"documentedAdditionalTypeFieldType": func(typeName string, fieldDef EntityField) string {
+		return documentedAdditionalTypeFieldType(typeName, &fieldDef)
+	},
+	"documentedConfigFieldType": func(specName string, cfg ConfigurationOption) string {
+		return documentedConfigFieldType(specName, &cfg)
+	},
+	"cliConfigTestImports":               cliConfigTestImports,
+	"shouldAssignCLIConfigTestValue":     shouldAssignCLIConfigTestValue,
+	"cliConfigTestForbiddenRule":         cliConfigTestForbiddenRule,
+	"firstVisibleCLICommand":             firstVisibleCLICommand,
+	"firstVisibleResultCLICommand":       firstVisibleResultCLICommand,
+	"documentedInterfaceMethodSignature": documentedInterfaceMethodSignature,
+	"documentedCLIOptions":               documentedCLIOptions,
+	"documentedCLIOptionsFromConfig":     documentedCLIOptionsFromConfig,
+}
 
 type DocumentedCLIOption struct {
 	FieldName    string
@@ -239,10 +261,29 @@ func cliConfigTestImports(spec *SDKSpecification, toolVersion string) []string {
 }
 
 func shouldAssignCLIConfigTestValue(cfg FunctionConfigFields, testValue string) bool {
+	if !cfg.IsRequired() && cfg.DefaultValue != nil && len(cfg.Bindings) > 0 {
+		return false
+	}
 	if hasEnum(cfg.EffectiveEnum()) || reflection.IsEmpty(testValue) {
 		return false
 	}
 	return !isSyntheticCLIConfigurationName(cfg.Name)
+}
+
+// cliConfigTestForbiddenRule reuses the runtime predicate to clear test values
+// only when they are forbidden, after all controlling fields are initialised.
+func cliConfigTestForbiddenRule(fct CliFunction, cfg FunctionConfigFields) string {
+	if cfg.Constraints == nil || cfg.Constraints.ForbiddenWhen == nil || isSyntheticCLIConfigurationName(cfg.Name) {
+		return ""
+	}
+	parameters := collection.Map(fct.Configuration, func(cfg FunctionConfigFields) constrainedParameter {
+		parameter := cfg.constrainedParameter()
+		parameter.OwnerName = fct.Name
+		return parameter
+	})
+	refs := parameterRefs(parameters)
+	return cfg.Constraints.ForbiddenWhen.ValidationRuleLine(refs, parameterPresenceRefs(parameters), parameterByName(parameters),
+		fmt.Sprintf("validationUtils.ForbiddenFieldsBy(%s)", refs[cfg.Name]), true)
 }
 
 func documentedCLIOptions(cmds *CommandLineCommands, cliFunc CliFunction) DocumentedCLIOptionSet {

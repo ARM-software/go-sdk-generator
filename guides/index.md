@@ -13,18 +13,24 @@ SPDX-License-Identifier: Apache-2.0
 - [Write a manifest](write-a-manifest.md): define a focused project, choose types and constraints, and validate the contract.
 - [What the generator produces](what-it-generates.md): SDK, CLI, action and documentation outputs, and what remains to implement.
 - [Types, formats and defaults](types-and-defaults.md): choose built-in `lang_type` values and generated default behaviour.
+- [Define validation constraints](validation-constraints.md): constrain arguments and fields, express relationships, and fail fast when CLI configuration loads.
+- [Collections, lists and iterators](collections-and-streams.md): choose collection
+  shapes, validate items and counts, and understand CLI parsing.
 - [Configure functional options](configure-options.md): enable option values and expose them through CLI flags.
 - [Generate and regenerate a project](generate-a-project.md): run generation, implement operations, and preserve handwritten work.
+- [Generate selected parts of a project](granular-generation.md): combine file and group selections with exclusions for granular regeneration.
 - [Use the GitHub Actions](use-github-actions.md): run generation in a workflow or install the binary for later steps.
 - [Manage secrets in a generated CLI](secret-management.md): mark secret inputs, use keyring-backed commands and understand security boundaries.
 - [Evolve a contract safely](evolving-a-contract.md): deprecate incompatible manifest and generated-surface changes.
 
 ## Further reference
 
+- [Manifest schema reference](schema-reference.md): describes the schema, its fields and supported values.
 - [Schema source](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/schema/schema.yml): authoritative manifest field definitions.
 - [This repository's manifest](https://github.com/ARM-software/go-sdk-generator/blob/main/generate.yml): a real generator input.
 - [Generated SDK and CLI reference](https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md): configuration, commands, and Go interfaces.
 - [Repository README](https://github.com/ARM-software/go-sdk-generator/blob/main/README.md): purpose, quick start and design decisions.
-- [Maintained agent skills](https://github.com/ARM-software/go-sdk-generator/tree/main/.agents/skills): task-specific instructions for agents working in this repository. The tool can also install its embedded skills with `go-sdk-generator agent --init`.
+- [Agent Skills guide](agent-skills.md): discovery, agent setup, packaged skills and local validation. See [the skills reference](https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md#agent-skills) for installation and the catalogue. The tool can also install its embedded product skills with `go-sdk-generator agent --init`.
+- [Embedded Agent Skills](embedded-agent-skills.md): how the generator renders, mirrors, embeds and installs its product skills, including rebuild and overwrite behaviour.
 
 The Markdown in `guides/` is the source. `cd-generate-docs` renders it alongside the API documentation in `docs/guides/` when documentation is rebuilt; edit the Markdown rather than the rendered output.

@@ -29,6 +29,10 @@ SPDX-License-Identifier: Apache-2.0
 <pre><code class="language-sh">go-sdk-generator generate -i generate.yml -o . --go-version 1.27.3
 </code></pre>
 <p>Replace the Go version with the version your project uses. <code>-i</code>/<code>--input</code> selects the manifest, <code>-o</code>/<code>--output</code> selects the destination, and <code>-g</code>/<code>--go-version</code> selects the target Go version. Use <code>go-sdk-generator generate --help</code> for current options. The generator validates the manifest before producing files.</p>
+<p>The <code>generate</code> command writes a human-readable summary by default. Use <code>--summary=none</code> to suppress it while keeping normal logging and error reporting:</p>
+<pre><code class="language-sh">go-sdk-generator generate -i generate.yml -o . --go-version 1.27.3 --summary=none
+</code></pre>
+<p>Generated CLI commands that support summaries accept the same value. Summary output is separate from normal logging (<code>--logger</code>) and machine-readable result output. For workflow usage, see <a href="use-github-actions.html#control-summary-output">GitHub Actions summary settings</a>.</p>
 <p>After generation, run these commands from each directory containing a generated <code>go.mod</code>:</p>
 <pre><code class="language-sh">go mod tidy
 go generate ./...
@@ -38,6 +42,7 @@ go test ./...
 <p>Also review generated repository automation files such as <code>pyproject.toml</code> and <code>.github/workflows/</code>. Top-level manifest settings like <code>tag_latest</code> and <code>update_copyright_headers</code> change those outputs. On an existing project, use <code>--overwrite</code> to update stateful generated files such as <code>pyproject.toml</code> and the workflows. If you turn off automatic copyright maintenance, remove any previously generated licensing workflow that remains in the project.</p>
 <p>For a multi-module workspace, repeat the commands in each generated module rather than running <code>go mod tidy</code> from the workspace root. See <a href="what-it-generates.html">what the generator produces</a> for the distinction between generated scaffolding and handwritten logic.</p>
 <h2>Change the contract later</h2>
+<p>To refresh selected files or preserve customised scaffolding, use the overwrite selection flags described in <a href="granular-generation.html">granular generation</a>.</p>
 <ol>
 <li>Edit the manifest, checking <a href="write-a-manifest.html">manifest authoring</a> for type and compatibility guidance.</li>
 <li>Re-run <code>go-sdk-generator generate</code> with the same input, output, and Go version.</li>

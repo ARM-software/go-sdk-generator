@@ -1,19 +1,16 @@
-<!--
-Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
 ---
 name: manifest-authoring
 description: Use when creating or editing manifest files such as `generate.yml`, `verify.yml`, or `agent.yml`, especially to choose types, names, and configuration shapes clearly.
 license: Apache-2.0
-compatibility: opencode
+metadata:
+  scope: "tool"
 ---
 
 # Skill: Manifest Authoring
 
-Use this skill when creating or updating a generator manifest such as `generate.yml`, `verify.yml`, `agent.yml`, or another YAML/JSON file that follows `generator/schema/schema.yml`.
+Use this skill when creating or updating a generator manifest such as `generate.yml`, `verify.yml`, `agent.yml`, or another YAML/JSON file that follows the [manifest schema](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/schema/schema.yml).
 
-Start with [write a manifest](../../../guides/write-a-manifest.md) for the contract shape and minimal example; use [generate and regenerate a project](../../../guides/generate-a-project.md) for the CLI workflow. This skill adds authoring and review detail. Check the [schema](../../../generator/schema/schema.yml) for the definitive field definitions.
+This skill contains authoring and review guidance. For optional background see [write a manifest](https://github.com/ARM-software/go-sdk-generator/blob/main/guides/write-a-manifest.md) and [generate a project](https://github.com/ARM-software/go-sdk-generator/blob/main/guides/generate-a-project.md). For version-matched field definitions, run `go-sdk-generator schema` with the installed tool; this also works offline.
 
 ## Goal
 
@@ -101,13 +98,18 @@ This is intended for:
 - `string`
 - `reference: true` on a string-like value
 
-When present, `enum` should drive:
+For scalar strings, `enum` should drive:
 
 - generated Go enum definitions
 - generated validation
 - clearer CLI help text listing allowed values
 
 Use this when the value set is truly closed and stable. Do not use it for open-ended free text.
+
+String lists and iterators also support `enum`: it validates each item while
+retaining the collection's string item type. See
+[Manifest Collections](https://github.com/ARM-software/go-sdk-generator/blob/main/.agents/skills/manifest-collections/SKILL.md) for collection-specific
+guidance.
 
 ### Add `example` or `examples` when representative values help users
 
@@ -121,6 +123,10 @@ These values are intended to improve generated documentation, CLI help, action i
 For `list` or `iterator` shapes, treat each example as an item value rather than trying to serialise the whole collection.
 
 ### Prefer `constraints` for parameter relationships and conditional requirements
+
+Use [Manifest Validation](https://github.com/ARM-software/go-sdk-generator/blob/main/.agents/skills/manifest-validation/SKILL.md) and the
+[validation guide](https://github.com/ARM-software/go-sdk-generator/blob/main/guides/validation-constraints.md) for supported rules,
+JSON Schema/OpenAPI references and validation on CLI configuration load.
 
 When one parameter depends on another, or parameters have to be provided together or kept apart, prefer the `constraints` block instead of encoding that relationship in the older `condition` field.
 
@@ -264,6 +270,11 @@ unless there is a very specific repository constraint that the dedicated manifes
 
 This keeps the manifest more declarative and lets the generator own the final Go type construction consistently.
 
+Use [Manifest Collections](https://github.com/ARM-software/go-sdk-generator/blob/main/.agents/skills/manifest-collections/SKILL.md) and the
+[collections guide](https://github.com/ARM-software/go-sdk-generator/blob/main/guides/collections-and-streams.md) to check
+final-argument variadics, iterator consumption, item validation, examples and
+string-list CLI flags.
+
 It also keeps the manifest more Go-agnostic. Using separate shape flags such as `reference`, `list`, and `iterator` preserves the intent of the contract without baking Go syntax directly into the manifest. That makes the manifest easier to reason about as a language-neutral description and keeps the door open for other generators to interpret the same contract in other ways later.
 
 ### Keep naming intent obvious
@@ -293,6 +304,19 @@ That may surface as:
 But the manifest should still describe one concern cleanly rather than mixing unrelated responsibilities into one project.
 
 ## Practical Rules
+
+### Keep automatic generator upgrades enabled where possible
+
+The intention of automatic generator upgrades on Dependabot pull requests is to keep every project up to date, including its generated code and repository automation as dependencies evolve. Prefer leaving `specification.disable_dependabot_generator_workflow` omitted or `false` (the default).
+
+In some circumstances, automatic regeneration can cause problems. For example, a repository may use unreleased generator features that the released generator action cannot yet handle. Regeneration during a dependency upgrade can then produce incompatible output or fail CI. This generator's own repository opts out for that reason:
+
+```yaml
+specification:
+  disable_dependabot_generator_workflow: true
+```
+
+Use this exception for a concrete compatibility issue, and reconsider it when the released generator supports the project again. Scheduled and manual generator upgrades remain available. Regenerate with `--overwrite` to apply a changed setting to an existing workflow.
 
 ### Handle breaking changes through deprecation, not abrupt deletion
 

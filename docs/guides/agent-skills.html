@@ -1,0 +1,162 @@
+<!--
+-- Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+-- SPDX-License-Identifier: Apache-2.0
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Skills guide</title>
+  <meta name="description" content="Agent Skills guide — SDK Generator.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Agent Skills guide", "description": "Agent Skills guide \u2014 SDK Generator.", "url": "https://ARM-software.github.io/go-sdk-generator/guides/agent-skills.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a> · <a href="../api.html">API reference</a></nav>
+  <main><!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Agent Skills guide</h1>
+<p>Start with <a href="https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md#agent-skills">Agent Skills in DOCUMENTATION.md</a> for this project's catalogue, installation commands and package location. Skills teach agents how to use a tool; they complement the binary, SDK and CLI documentation.</p>
+<h2>Agent-specific setup</h2>
+<p>The Skills CLI is the recommended cross-agent installer. Use <code>--agent</code> to select a tool. Native alternatives below use actual skill directories; no plugin or marketplace manifest is required. Copy the <strong>complete</strong> skill directory, not just <code>SKILL.md</code>. After installing or changing configuration, reload skills or restart the agent.</p>
+<details>
+<summary>Claude Code</summary>
+
+
+<pre><code class="language-sh">npx skills add https://github.com/ARM-software/go-sdk-generator --skill '*' --agent claude-code
+</code></pre>
+
+
+Native alternative: copy a skill directory into `.claude/skills/` (project) or `~/.claude/skills/` (personal). Symlinked skill directories are supported. Invoke `/run-go-sdk-generator` or describe the task. See [Claude Code skills](https://code.claude.com/docs/en/skills).
+</details>
+
+<details>
+<summary>OpenCode</summary>
+
+
+<pre><code class="language-sh">npx skills add https://github.com/ARM-software/go-sdk-generator --skill '*' --agent opencode
+</code></pre>
+
+
+Native alternative: copy the directories into `.opencode/skills/` or `~/.config/opencode/skills/`. OpenCode also discovers `.agents/skills/`. Explicit local sources can be configured using the `skills` setting supported by your OpenCode version; see [OpenCode skills](https://opencode.ai/docs/skills). Quit and restart OpenCode after configuration changes.
+</details>
+
+<details>
+<summary>Codex</summary>
+
+
+<pre><code class="language-sh">npx skills add https://github.com/ARM-software/go-sdk-generator --skill '*' --agent codex
+</code></pre>
+
+
+Native alternative: copy or symlink each complete skill directory into `.agents/skills/` or `~/.agents/skills/`. Use `/skills` or mention `$run-go-sdk-generator` in a prompt. See [Codex skills](https://developers.openai.com/codex/skills).
+</details>
+
+<details>
+<summary>Cursor</summary>
+
+
+<pre><code class="language-sh">npx skills add https://github.com/ARM-software/go-sdk-generator --skill '*' --agent cursor
+</code></pre>
+
+
+Native alternative: copy skill directories into `.cursor/skills/` or `.agents/skills/` for the project, or `~/.cursor/skills/` for personal use. Select a skill with `/` in Agent chat. See [Cursor skills](https://cursor.com/docs/context/skills).
+</details>
+
+<details>
+<summary>GitHub Copilot</summary>
+
+
+<pre><code class="language-sh">npx skills add https://github.com/ARM-software/go-sdk-generator --skill '*' --agent github-copilot
+</code></pre>
+
+
+Native alternative: copy directories into `.github/skills/` or `.agents/skills/` for project use. Copilot CLI also supports personal skills in `~/.copilot/skills/`. IDE and cloud availability depend on the Copilot surface; see [GitHub's skill documentation](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills).
+</details>
+
+<details>
+<summary>Gemini CLI</summary>
+
+
+<pre><code class="language-sh">npx skills add https://github.com/ARM-software/go-sdk-generator --skill '*' --agent gemini-cli
+</code></pre>
+
+
+Native alternative for a local checkout:
+
+
+<pre><code class="language-sh">gemini skills install ./.agents/skills/run-go-sdk-generator --scope workspace
+</code></pre>
+
+
+Gemini discovers `.gemini/skills/` and `.agents/skills/`; use `/skills list` and `/skills reload` in a session. See [Gemini CLI skills](https://geminicli.com/docs/cli/skills/).
+</details>
+
+<details>
+<summary>OpenClaw</summary>
+
+
+<pre><code class="language-sh">npx skills add https://github.com/ARM-software/go-sdk-generator --skill '*' --agent openclaw
+</code></pre>
+
+
+Native alternative: copy complete directories into `<workspace>/skills/` or `~/.openclaw/skills/`. For package-managed skills, add `/etc/go-sdk-generator/.agents/skills` to `skills.load.extraDirs` in your OpenClaw configuration. This directly references the installed files. See [OpenClaw skills](https://docs.openclaw.ai/tools/skills).
+</details>
+
+<p>For other tools, consult the <a href="https://github.com/vercel-labs/skills/blob/main/docs/agents.md">Skills CLI supported agents</a> and the tool's own discovery documentation. Native plugin installation is not advertised here because this project distributes standard skill directories.</p>
+<h2>Consuming packaged skills</h2>
+<p>DEB/RPM packages install the complete <code>.agents/skills/</code> collection into <code>/etc/go-sdk-generator/.agents/skills</code> without touching user settings. APK retains explicit entries for the three generated tool <code>SKILL.md</code> files as a workaround for the nfpm tree-packaging issue; extra skills or resources require explicit APK entries. You can use installed skills offline, with an already-installed agent or Skills CLI. See the <a href="https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md#skills-included-in-linux-packages">local installation commands</a>.</p>
+<p>For Codex, explicitly link one installed skill into the personal discovery directory:</p>
+<pre><code class="language-sh">mkdir -p &quot;$HOME/.agents/skills&quot;
+ln -s &quot;/etc/go-sdk-generator/.agents/skills/run-go-sdk-generator&quot; &quot;$HOME/.agents/skills/run-go-sdk-generator&quot;
+</code></pre>
+<p>For Claude Code, use <code>$HOME/.claude/skills</code> instead. These commands deliberately do not overwrite an existing skill. Repeat for other desired skills. Links follow software package upgrades; remove dangling links after uninstalling the package. Agents running in a container need access to the package directory inside that container.</p>
+<p>For OpenClaw, a direct source avoids copying:</p>
+<pre><code class="language-json">{&quot;skills&quot;: {&quot;load&quot;: {&quot;extraDirs&quot;: [&quot;/etc/go-sdk-generator/.agents/skills&quot;]}}}
+</code></pre>
+<p>Use the matching native setup above for other agents. A copied skill needs refreshing after a package upgrade; a linked or configured directory uses the package-owned files directly.</p>
+<h2>Skill scope</h2>
+<p>Record the intended audience in the standard frontmatter <code>metadata</code> map:</p>
+<pre><code class="language-yaml">metadata:
+  scope: &quot;tool&quot;
+</code></pre>
+<ul>
+<li><code>tool</code>: helps consumers use the software, including installation, CLI usage, workflow integration and authoring or validating its inputs. Handwritten manifest-authoring skills belong here too.</li>
+<li><code>repo</code>: helps contributors maintain this particular source repository, such as changing generator internals, updating regression fixtures or writing repository code. Use this value for local contributor workflows.</li>
+</ul>
+<p>This is a project convention inside the Agent Skills specification's extensible, string-valued metadata map. It is not a new top-level frontmatter requirement. Existing or externally authored skills without it remain valid and appear as <code>unspecified</code> in the catalogue.</p>
+<p>Scope is informational for now: it does not filter discovery, installation, validation, embedding or packaging. DEB/RPM include every skill under <code>.agents/skills/</code>; APK uses the explicit file entries in <code>.goreleaser.yml</code>. A future distribution policy can use this classification without conflating handwritten tool guidance with contributor-only skills.</p>
+<h2>Validation and maintenance</h2>
+<p>The same deterministic checks run locally and through the shared <a href="https://github.com/ARM-software/go-sdk-generator/tree/latest/actions/validate-skills">validation action</a>. The action supports optional <code>path</code> (default <code>.</code>) and <code>install</code> (default <code>true</code>) inputs. It validates the caller's repository, including skills added by its maintainers.</p>
+<p>This repository maintains the <a href="https://github.com/ARM-software/go-sdk-generator/blob/main/actions/validate-skills/action.yml">validation action</a>, <a href="https://github.com/ARM-software/go-sdk-generator/blob/main/actions/validate-skills/validate_skills.py">Python script</a> and <a href="https://github.com/ARM-software/go-sdk-generator/blob/main/actions/validate-skills/requirements.txt">requirements</a> by hand. Its <a href="https://github.com/ARM-software/go-sdk-generator/blob/main/.github/workflows/skills.yml">skills workflow</a> is also handwritten to exercise the local action and generated-project fixtures. Shared templates always emit the remote action reference; they do not reproduce these repository-specific customizations.</p>
+<p>Install Python 3.11+, Go and Node.js 22.20+, then from the repository root:</p>
+<pre><code class="language-sh">go install github.com/coolapso/agent-skills-validator@v0.2.0
+python -m pip install -r actions/validate-skills/requirements.txt
+python actions/validate-skills/validate_skills.py
+python actions/validate-skills/validate_skills.py --install
+</code></pre>
+<p>A local skill collection can also be checked with <code>python actions/validate-skills/validate_skills.py /path/to/skills --install</code>.</p>
+<p>The release configuration in <code>pyproject.toml</code> has <code>TAG_LATEST = true</code>, sourced from <code>tag_latest: true</code> in <code>generate.yml</code>. CDS creates or moves <code>latest</code> when publishing a new stable release; beta and development releases do not advance it. Generated projects use <code>ARM-software/go-sdk-generator/actions/validate-skills@latest</code>, so the first release containing this action must be published before those remote references resolve.</p>
+<p>Ensure Go's binary directory is on <code>PATH</code>. The installation checks use a pinned Skills CLI, temporary homes and projects, and disable telemetry. They check the complete collection and each individual skill, compare all installed assets, and never execute skill scripts.</p>
+<p>The validator checks the <a href="https://agentskills.io/specification">Agent Skills specification</a>, including metadata types and names. The small orchestration script adds discovery, duplicate-name checks, local Markdown resource containment and installation fidelity because the validator does not cover these. It discovers additional maintainer-authored skills automatically. Specification errors, missing resources and installation failures block CI. Length recommendations remain warnings; no LLM scoring or external link availability check gates distribution. The project's existing secret detection remains responsible for credentials.</p>
+<p>Keep <code>SKILL.md</code> frontmatter first. Use <code>continuous-delivery-scripts&gt;=4.8.2</code> when updating copyright headers: this release excludes <code>SKILL.md</code>. Other bundled files retain their appropriate licence notices.</p>
+<p>Author descriptions that say <strong>what</strong> the skill does and <strong>when</strong> to use it. Keep the main instructions focused (under 500 lines and approximately 5,000 tokens is recommended); place details in <code>references/</code>, scripts in <code>scripts/</code>, and examples or templates in <code>assets/</code>. Bundle required resources within each skill and use relative links. Do not require sibling skills or files from the original checkout after installation. Commit scripts with executable permissions when they are meant to be run directly.</p>
+<p>Add handwritten skills and their supporting files under <code>.agents/skills/</code>; DEB/RPM pick up the whole collection. Maintain the APK skill-file list explicitly while its tree-packaging workaround is needed. Do not add package hooks that modify users' home directories.</p>
+<h2>Embedded skills in the generator</h2>
+<p>If you already have Go SDK Generator installed, run this from a target project:</p>
+<pre><code class="language-sh">go-sdk-generator agent --init
+</code></pre>
+<p>This installs its three embedded install, usage and GitHub Action skills into <code>.agents/skills/</code> without network access or Node.js. Re-running after upgrading the binary refreshes those files and overwrites matching local copies. For additional handwritten skills, including manifest authoring, use the full repository or DEB/RPM package collection. <code>metadata.scope</code> does not currently select which skills are embedded.</p>
+<p>See <a href="embedded-agent-skills.html">Embedded Agent Skills</a> for the source-to-binary lifecycle, the purpose of <code>generator/skills/</code>, overwrite rules, and how to rebuild and verify <code>agent --init</code> after changing a skill.</p>
+<h2>Discoverability and registries</h2>
+<p>Keep the Git repository canonical, with valid, uniquely named skills under <code>.agents/skills/</code>. Verify discovery using <code>npx skills add https://github.com/ARM-software/go-sdk-generator --list</code>. Public repositories can be installed through Skills CLI and discovered through <a href="https://skills.sh">Skills.sh</a>; indexing and ranking are platform-controlled and are not guaranteed by validation.</p>
+<p><a href="https://github.com/openclaw/clawhub">ClawHub</a>, <a href="https://skillsmp.com/">SkillsMP</a>, <a href="https://openclaw-skillshub.com/">OpenClaw Skills Hub</a>, <a href="https://skills-hub.ai/">Skills Hub</a>, and <a href="https://myclaw.ai/skills">MyClaw Skills</a> have their own submission, indexing and publishing policies. These portable directories provide a foundation for future publishing without marketplace-specific copies. No automatic marketplace publishing or synthetic installation telemetry is part of this project.</p></main>
+</body>
+</html>

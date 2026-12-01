@@ -15,6 +15,14 @@ go-sdk-generator generate -i generate.yml -o . --go-version 1.27.3
 
 Replace the Go version with the version your project uses. `-i`/`--input` selects the manifest, `-o`/`--output` selects the destination, and `-g`/`--go-version` selects the target Go version. Use `go-sdk-generator generate --help` for current options. The generator validates the manifest before producing files.
 
+The `generate` command writes a human-readable summary by default. Use `--summary=none` to suppress it while keeping normal logging and error reporting:
+
+```sh
+go-sdk-generator generate -i generate.yml -o . --go-version 1.27.3 --summary=none
+```
+
+Generated CLI commands that support summaries accept the same value. Summary output is separate from normal logging (`--logger`) and machine-readable result output. For workflow usage, see [GitHub Actions summary settings](use-github-actions.md#control-summary-output).
+
 After generation, run these commands from each directory containing a generated `go.mod`:
 
 ```sh
@@ -30,6 +38,8 @@ Also review generated repository automation files such as `pyproject.toml` and `
 For a multi-module workspace, repeat the commands in each generated module rather than running `go mod tidy` from the workspace root. See [what the generator produces](what-it-generates.md) for the distinction between generated scaffolding and handwritten logic.
 
 ## Change the contract later
+
+To refresh selected files or preserve customised scaffolding, use the overwrite selection flags described in [granular generation](granular-generation.md).
 
 1. Edit the manifest, checking [manifest authoring](write-a-manifest.md) for type and compatibility guidance.
 2. Re-run `go-sdk-generator generate` with the same input, output, and Go version.

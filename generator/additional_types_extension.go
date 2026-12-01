@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"text/template"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 
@@ -19,6 +20,11 @@ import (
 	"github.com/ARM-software/golang-utils/utils/reflection"
 	validationUtils "github.com/ARM-software/golang-utils/utils/validation"
 )
+
+var additionalTypesFuncMap = template.FuncMap{
+	"groupAdditionalTypesByPackage": groupAdditionalTypesByPackage,
+	"hasSingleDefaultTypesPackage":  hasSingleDefaultTypesPackage,
+}
 
 const (
 	defaultAdditionalTypePackage = "types"

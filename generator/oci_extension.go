@@ -122,19 +122,6 @@ func ghcrPackagePageURL(spec *SDKSpecification) string {
 	return fmt.Sprintf("https://github.com/orgs/%s/packages/container/package/%s", owner, packageName)
 }
 
-func toolSkillsInstallPath(spec *SDKSpecification) string {
-	if spec == nil || spec.CommandLineCommands == nil {
-		return ""
-	}
-
-	binary := strings.TrimSpace(field.OptionalString(spec.CommandLineCommands.Binary, ""))
-	if reflection.IsEmpty(binary) {
-		return ""
-	}
-
-	return fmt.Sprintf("/etc/%s/.agents/skills", binary)
-}
-
 func toolLicenceInstallPath(spec *SDKSpecification) string {
 	if spec == nil || spec.CommandLineCommands == nil {
 		return ""
@@ -153,7 +140,7 @@ func toolSBOMsInstallPath(spec *SDKSpecification) string {
 		return ""
 	}
 
-	packageName := strings.TrimSpace(spec.PackageName)
+	packageName := normalisePackageName(spec.PackageName)
 	if reflection.IsEmpty(packageName) {
 		return ""
 	}

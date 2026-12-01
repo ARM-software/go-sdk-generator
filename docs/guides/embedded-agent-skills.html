@@ -1,0 +1,79 @@
+<!--
+-- Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+-- SPDX-License-Identifier: Apache-2.0
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embedded Agent Skills</title>
+  <meta name="description" content="Embedded Agent Skills — SDK Generator.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Embedded Agent Skills", "description": "Embedded Agent Skills \u2014 SDK Generator.", "url": "https://ARM-software.github.io/go-sdk-generator/guides/embedded-agent-skills.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a> · <a href="../api.html">API reference</a></nav>
+  <main><!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Embedded Agent Skills</h1>
+<p>This guide explains how Go SDK Generator includes its product skills inside its own binary. For installing and using skills, see the <a href="agent-skills.html">Agent Skills guide</a> and <a href="https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md#agent-skills">product reference</a>.</p>
+<h2>Source, mirror and installed copies</h2>
+<pre><code class="language-text">generator/templates/*.skill.md.tmpl
+    | generate from generate.yml
+    v
+.agents/skills/&lt;product-skill&gt;/
+    | copy selected complete directories after rendering
+    v
+generator/skills/&lt;product-skill&gt;/
+    | go:embed at build time
+    v
+go-sdk-generator binary
+    | agent --init in a target repository
+    v
+&lt;target&gt;/.agents/skills/&lt;product-skill&gt;/
+</code></pre>
+<p>The templates are the source of the generated instructions. <code>.agents/skills/</code> is the repository's discovery location and also contains handwritten contributor skills. <code>generator/skills/</code> is a generated build input, not a second independently maintained implementation.</p>
+<p>The mirror exists because Go's <code>go:embed</code> paths are relative to the package directory and cannot reach a parent directory using <code>..</code>. Keeping the selected skills inside the <code>generator</code> package lets the binary provide them without downloading the source repository.</p>
+<h2>Generation responsibilities</h2>
+<p><a href="https://github.com/ARM-software/go-sdk-generator/blob/main/generator/generate.go"><code>Generate</code></a> coordinates the stages. Skill naming, metadata catalogues, installation paths and generation helpers live together in <a href="https://github.com/ARM-software/go-sdk-generator/blob/main/generator/skill_extension.go"><code>skill_extension.go</code></a>:</p>
+<ul>
+<li><code>addAgentFiles</code> selects agent instructions and product skills whenever a CLI is defined.</li>
+<li><code>addSkillQualityFiles</code> selects the generic guide and validation workflow. Generated workflows always call <code>ARM-software/go-sdk-generator/actions/validate-skills@latest</code>, including when command actions are disabled. The generator's own local workflow and action implementation are handwritten repository customizations, not template outputs.</li>
+<li><code>copyGoSDKGeneratorSkillsForEmbedding</code> coordinates the build-time mirror, after the product skill templates have been rendered.</li>
+<li><code>discoverEmbeddedSkillFiles</code> walks the selected directories and returns their regular files, including nested references, examples and scripts.</li>
+<li><code>copyEmbeddedSkillFile</code> creates parent directories and copies one resource with its source permission bits.</li>
+</ul>
+<p>The embedding step runs only when the manifest's <code>package_name</code> is <code>go-sdk-generator</code>. Ordinary generated CLI projects receive skills, documentation and a workflow referencing the shared validation action, but are not automatically given an embedded-skills API or an <code>agent --init</code> command.</p>
+<p><code>embeddedAgentSkillPaths</code> in <a href="https://github.com/ARM-software/go-sdk-generator/blob/main/generator/skills.go"><code>skills.go</code></a> selects the generator's three product directories: run, install and GitHub Action integration. Each listed <code>SKILL.md</code> identifies a directory; the mirror includes the whole directory, not just that file. Unregistered contributor skills are not copied. Missing source directories are skipped.</p>
+<h2>Overwrite rules and resource changes</h2>
+<p>Discovered mirror files are registered with the <code>agent</code> overwrite group before copying. Consequently, excluding that group also protects supporting resources. Exact file selectors still apply; when selecting individual outputs, include both the source and mirror paths if both should be refreshed.</p>
+<p>Copying is an overlay: it updates selected files and does not prune obsolete mirror files. When removing or renaming a resource, review and remove its obsolete mirror explicitly. Keep <code>generator/skills/</code> free of unrelated content: <code>//go:embed all:skills</code> includes the entire tree, including hidden files.</p>
+<p>When adding a new embedded product skill, update its template/generation wiring and the directory selection in <code>embeddedAgentSkillPaths</code>. Review the catalogue too. Adding a file inside an already selected directory does not require another registry entry. <code>metadata.scope</code> describes the audience but does not change this explicit embedding selection.</p>
+<h2>Building and installing</h2>
+<ol>
+<li>Change the appropriate skill template, or supporting resources in the selected source skill directory.</li>
+<li>Build the generator CLI and regenerate this repository from <code>generate.yml</code>, following <a href="generate-a-project.html">generate and regenerate a project</a>. Ensure the agent outputs and their mirror are included by any generation selectors.</li>
+<li>Review <code>.agents/skills/</code> and <code>generator/skills/</code> together.</li>
+<li><strong>Rebuild the CLI after refreshing the mirror.</strong> The binary used to perform regeneration contains the old embedded files; editing files on disk does not change an already-built binary.</li>
+<li>In a temporary target repository, run the rebuilt binary's <code>agent --init</code> command and inspect the installed skills.</li>
+</ol>
+<p><code>EmbeddedAgentSkills()</code> reads the compiled tree. <code>InitialiseAgentSkills()</code> writes those files under the target repository's <code>.agents/skills/</code>, creating nested directories as needed. New files are written with mode <code>0644</code>; scripts under a <code>scripts/</code> directory with a shebang use <code>0755</code> (subject to the operating system's permission handling). Existing matching target files are overwritten; unrelated files are not removed. This is an explicit command, not a package-install hook.</p>
+<p>DEB/RPM packages follow a separate, broader delivery path: GoReleaser packages the entire <code>.agents/skills/</code> collection into <code>/etc/&lt;package-name&gt;/.agents/skills/</code>, including handwritten manifest-authoring skills and contributor workflows. APK retains its original explicit entries for the three generated <code>SKILL.md</code> files because of the nfpm tree-packaging issue. Scope is informational and does not filter either delivery path.</p>
+<h2>Handwritten repository customizations</h2>
+<p>Shared templates contain no generator-specific package-name branches. This repository maintains its own <code>agent --init</code> documentation and local-action workflow in the files initially generated from those templates. The validation action and its Python support files are maintained directly under <code>actions/validate-skills/</code> and are never regenerated.</p>
+<p>When dogfooding, preserve the customized README, SDK/CLI reference, skills guide and workflow. Use exact file exclusions such as:</p>
+<pre><code class="language-sh">--exclude-files README.md,DOCUMENTATION.md,guides/agent-skills.md,.github/workflows/skills.yml
+</code></pre>
+<p>To refresh their generic sections, generate into a temporary directory, review the diff and apply the relevant changes by hand. Keep the generator-specific <code>agent --init</code>, local validation and release notes in this repository rather than adding conditions to shared templates.</p>
+<h2>Verification</h2>
+<p>Run the <a href="agent-skills.html#validation-and-maintenance">local validation commands</a>. Validation checks that the repository and embedded copies have matching complete file inventories and content, normalising text line endings. Those intentional mirrors are the only duplicate-name exception; other duplicate names fail validation.</p>
+<p>The Go tests in <a href="https://github.com/ARM-software/go-sdk-generator/blob/main/generator/skills_test.go"><code>skills_test.go</code></a> cover embedded loading, explicit installation, recursive resource copying and overwrite protection. The generation tests verify that CLI projects receive skill outputs and library-only projects do not. Regeneration changes should follow the <a href="https://github.com/ARM-software/go-sdk-generator/blob/main/.agents/skills/integration-regression-tests/SKILL.md">integration/regression workflow</a>.</p></main>
+</body>
+</html>

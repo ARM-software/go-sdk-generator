@@ -1,0 +1,440 @@
+<!--
+-- Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+-- SPDX-License-Identifier: Apache-2.0
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Define validation constraints on arguments and fields</title>
+  <meta name="description" content="Define validation constraints on arguments and fields — SDK Generator.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Define validation constraints on arguments and fields", "description": "Define validation constraints on arguments and fields \u2014 SDK Generator.", "url": "https://ARM-software.github.io/go-sdk-generator/guides/validation-constraints.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a> · <a href="../api.html">API reference</a></nav>
+  <main><!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<h1>Define validation constraints on arguments and fields</h1>
+<p>Use <code>constraints</code> in a <a href="write-a-manifest.html">generator manifest</a> to describe valid
+values and relationships between arguments or fields. Put rules alongside the
+value's <code>name</code>, <code>lang_type</code> and description so the contract carries its validation.</p>
+<p>The generator provides a wide range of validation rules so you can make the
+manifest as explicit as possible about valid inputs and their relationships.
+Prefer expressing every supported rule in the manifest over scattering ad-hoc
+checks through application code. This keeps validation discoverable alongside the
+contract and consistent across generated validation and documentation. Reserve
+handwritten checks for domain-specific requirements the manifest cannot express.</p>
+<p>The constraint vocabulary is <strong>inspired by JSON Schema and OpenAPI validation</strong>,
+adapted to the generator's parameter model, Go types and CLI behaviour. The
+<a href="https://github.com/ARM-software/go-sdk-generator/blob/main/generator/schema/schema.yml">manifest schema</a>
+defines the supported syntax; the mapping and references below explain its origins.</p>
+<p><strong>Generated CLI configuration is validated on load, so it fails fast.</strong> At the
+start of command execution, the loader resolves configuration sources and validates
+the effective values before invoking the command implementation or underlying
+manager logic. Invalid values supplied through flags, environment variables or
+configuration files are caught at that boundary, rather than during the operation.</p>
+<h2>Choose where the rule belongs</h2>
+<p>The shared parameter model supports constraints on:</p>
+<ul>
+<li>SDK method arguments under <code>specification.interface.methods[].args</code>;</li>
+<li>shared fields under <code>specification.global_configuration</code>;</li>
+<li>CLI fields under <code>specification.command_line_commands.functions[].configuration</code>;</li>
+<li>domain fields under <code>specification.additional_types[].fields</code>;</li>
+<li>option parameters under <code>specification.options[].functions[].parameters</code>.</li>
+</ul>
+<p>Define the rule on the field that owns the value. For structured CLI inputs, put
+the value's constraints on the underlying generated type or option parameter and
+use <code>bindings</code> to expose it. See <a href="configure-options.html">functional options</a>.</p>
+<p>There are two validation stages:</p>
+<ol>
+<li><strong>Manifest validation</strong> checks the definition: compatible types, valid regular
+   expressions, consistent bounds and references to existing parameters.</li>
+<li><strong>Runtime validation</strong> checks actual values. Generated configuration, domain
+   types and options expose <code>Validate()</code>. The CLI invokes configuration validation
+   through <code>configUtils.LoadUsing(...)</code> before running the operation. SDK application
+   code should validate its inputs and built options at the operation boundary;
+   declaring an interface argument does not itself intercept every Go call.</li>
+</ol>
+<h2>Start with scalar values</h2>
+<p>For example, these entries can live under a command's <code>configuration</code>:</p>
+<pre><code class="language-yaml">- name: ProjectName
+  lang_type: string
+  mapstructure_tag: project_name
+  description: Lowercase project identifier.
+  constraints:
+    required: true
+    min_length: 3
+    max_length: 40
+    pattern: '^[a-z][a-z0-9-]*$'
+
+- name: BatchSize
+  lang_type: int
+  mapstructure_tag: batch_size
+  description: Number of records processed in a batch.
+  default_value: &quot;20&quot;
+  constraints:
+    minimum: 10
+    maximum: 100
+    multiple_of: 10
+
+- name: Mode
+  lang_type: string
+  mapstructure_tag: mode
+  description: Validation mode.
+  default_value: strict
+  constraints:
+    enum: [strict, relaxed]
+</code></pre>
+<p>Here, <code>ProjectName</code> must be present and match the length and pattern rules;
+<code>BatchSize</code> must be a multiple of ten between 10 and 100 inclusive; <code>Mode</code> is a
+closed string choice. Scalar enums require a <code>default_value</code> from the enum.
+Manifest defaults are strings, including numeric defaults such as <code>"20"</code>.</p>
+<p>Top-level <code>required</code>, <code>enum</code> and <code>pattern</code> are also supported. Prefer one location
+for each rule. If both top-level and nested enum or pattern definitions are supplied,
+they must agree. <code>constraints.enum</code> can also drive a generated scalar enum type.</p>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Manifest constraint</th>
+<th>JSON Schema counterpart</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Required value</td>
+<td><code>required: true</code></td>
+<td>Property name in the containing object's <code>required</code> array</td>
+</tr>
+<tr>
+<td>Closed string choices</td>
+<td><code>enum: [strict, relaxed]</code></td>
+<td><code>enum</code></td>
+</tr>
+<tr>
+<td>String pattern</td>
+<td><code>pattern: '^[a-z]+$'</code></td>
+<td><code>pattern</code></td>
+</tr>
+<tr>
+<td>String length</td>
+<td><code>min_length</code>, <code>max_length</code></td>
+<td><code>minLength</code>, <code>maxLength</code></td>
+</tr>
+<tr>
+<td>Inclusive numeric bounds</td>
+<td><code>minimum</code>, <code>maximum</code></td>
+<td><code>minimum</code>, <code>maximum</code></td>
+</tr>
+<tr>
+<td>Exclusive numeric bounds</td>
+<td><code>exclusive_minimum</code>, <code>exclusive_maximum</code></td>
+<td><code>exclusiveMinimum</code>, <code>exclusiveMaximum</code></td>
+</tr>
+<tr>
+<td>Numeric step</td>
+<td><code>multiple_of</code> (positive)</td>
+<td><code>multipleOf</code></td>
+</tr>
+<tr>
+<td>Collection size</td>
+<td><code>min_items</code>, <code>max_items</code></td>
+<td><code>minItems</code>, <code>maxItems</code></td>
+</tr>
+<tr>
+<td>Unique collection items</td>
+<td><code>unique_items: true</code></td>
+<td><code>uniqueItems</code></td>
+</tr>
+<tr>
+<td>Presence dependency</td>
+<td><code>dependent_required: [OtherField]</code></td>
+<td><code>dependentRequired</code></td>
+</tr>
+</tbody>
+</table>
+<p>String lengths count Unicode code points. Patterns use Go regular expressions;
+anchor with <code>^</code> and <code>$</code> when the entire value must match. JSON Schema patterns use
+a different regular-expression dialect, so check patterns when translating them.</p>
+<p>Additional generator conveniences include:</p>
+<ul>
+<li><code>contains</code>, <code>not_contains</code>, <code>prefix</code>, <code>suffix</code>: string-content rules;</li>
+<li><code>not_empty: true</code>: require a non-empty value using the generator's validation
+  semantics;</li>
+<li><code>nullable: true</code>: allow omitted/null values through the wrapped constraint rules
+  while checking supplied values; this does not cancel a separate <code>required</code> rule;</li>
+<li><code>extension: [.json, .yaml]</code>: allowed filename extensions for a scalar
+  string-compatible path;</li>
+<li><code>at_least_one: true</code>: shorthand for <code>min_items: 1</code>;</li>
+<li><code>exactly_one: true</code>: shorthand for <code>min_items: 1</code> and <code>max_items: 1</code>.</li>
+</ul>
+<p>Choose a built-in <code>lang_type</code> such as <code>uuid</code>, <code>email</code>, <code>port</code> or <code>existingFilepath</code>
+when it already expresses a format requirement. See <a href="types-and-defaults.html">types and defaults</a>.</p>
+<h3>What counts as a supplied value?</h3>
+<p><code>required</code> and presence-based relationships check the <strong>value after configuration
+loading</strong>, once defaults and configured sources have been resolved. They do not
+simply check whether a key exists in a configuration file or whether the user
+typed a flag.</p>
+<p>For example, for a required string field named <code>ProjectName</code>:</p>
+<ul>
+<li>A configuration entry <code>project_name: ""</code> still fails the required check: the
+  key exists, but its value is an empty string.</li>
+<li>Passing <code>--project-name=""</code> also fails: explicitly passing the flag does not
+  make an empty string valid.</li>
+<li>Omitting the flag can still pass if an environment variable, configuration file
+  or <code>default_value</code> supplies a non-empty project name. <code>required: true</code> means
+  the resulting value must satisfy the required check, not that the user must
+  type the flag on every invocation.</li>
+</ul>
+<p>The same distinction matters for dependencies: if <code>ProjectName</code> declares
+<code>dependent_required: [Region]</code>, a non-empty default project name activates that
+dependency even when the user does not pass <code>--project-name</code>. <code>Region</code> must then
+have a value that satisfies its required check too.</p>
+<p>Other types have their own presence/emptiness rules. When <code>0</code>, <code>false</code>, <code>nil</code> or an
+empty collection is a valid input for your contract, verify that case against the
+generated validator rather than assuming that explicitly supplying it makes it
+"present". To require flags to be passed together, use the separate
+<a href="#requiring-flags-together"><code>require_together_as_cli_flags</code> setting</a>.</p>
+<h2>Separate collection rules from item rules</h2>
+<pre><code class="language-yaml">- name: Labels
+  lang_type: string
+  list: true
+  mapstructure_tag: labels
+  description: Labels used to select records.
+  constraints:
+    required: true
+    min_items: 1
+    max_items: 8
+    unique_items: true
+    min_length: 2
+    pattern: '^[a-z][a-z0-9-]*$'
+</code></pre>
+<p><code>min_items</code>, <code>max_items</code> and <code>unique_items</code> apply to the collection. String enum,
+pattern, length and substring rules, numeric bounds and <code>not_empty</code> apply to each
+item when <code>list: true</code> or <code>iterator: true</code> is used. Thus <code>min_length</code> measures each
+label, not the number of labels. <code>contains</code> tests string contents, unlike JSON
+Schema's array <code>contains</code> keyword. <code>extension</code> is scalar-only.</p>
+<p>Use a collection-size rule to require items; an item rule alone does not require
+a populated collection. Iterator validation can consume/materialise the sequence.
+See <a href="collections-and-streams.html">collections, lists and iterators</a> for replayability
+and CLI parsing details.</p>
+<h2>Express relationships between fields</h2>
+<p>Reference another field by its manifest <code>name</code>, with the same spelling and case,
+in the <strong>same parameter collection</strong>. Use <code>ReportPath</code>, for example, rather than
+its <code>mapstructure_tag</code> or CLI flag name.</p>
+<table>
+<thead>
+<tr>
+<th>Constraint</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dependent_required: [OtherField]</code></td>
+<td>When this value is present, the named values must also be present. This is directional.</td>
+</tr>
+<tr>
+<td><code>conflicts_with: [OtherField]</code></td>
+<td>This value and the named values cannot be present together.</td>
+</tr>
+<tr>
+<td><code>required_when</code></td>
+<td>Require this value when a condition on another parameter matches.</td>
+</tr>
+<tr>
+<td><code>forbidden_when</code></td>
+<td>Forbid this value when a condition on another parameter matches.</td>
+</tr>
+<tr>
+<td><code>required_values_when</code></td>
+<td>When a condition matches, restrict this value to <code>required_values</code>.</td>
+</tr>
+<tr>
+<td><code>forbidden_values_when</code></td>
+<td>When a condition matches, reject this value if it is in <code>forbidden_values</code>.</td>
+</tr>
+<tr>
+<td><code>parameter_value</code></td>
+<td>Compare this value with another parameter's value, for example using <code>equals</code> or <code>not_equals</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>For <code>required_when</code>, <code>forbidden_when</code> and the conditions in the <code>*_values_when</code>
+lists, provide <code>parameter</code> and an <code>operator</code>:</p>
+<ul>
+<li><code>present</code> (the default) or <code>absent</code>: test presence;</li>
+<li><code>equals</code> or <code>not_equals</code>: compare with one <code>value</code>;</li>
+<li><code>in</code> or <code>not_in</code>: compare with a <code>values</code> list.</li>
+</ul>
+<p>Use typed YAML values for comparisons, such as <code>true</code> for a boolean and <code>10</code> for
+a number. <code>required_when</code> and <code>forbidden_when</code> each take one condition object;
+<code>required_values_when</code> and <code>forbidden_values_when</code> take lists.</p>
+<p>For example, require a destination only when file reporting is selected:</p>
+<pre><code class="language-yaml">- name: ReportMode
+  lang_type: string
+  mapstructure_tag: report_mode
+  description: Where to send the report.
+  default_value: console
+  enum: [console, file]
+
+- name: ReportPath
+  lang_type: string
+  mapstructure_tag: report_path
+  description: Destination used for file reports.
+  constraints:
+    required_when:
+      parameter: ReportMode
+      operator: equals
+      value: file
+    forbidden_when:
+      parameter: ReportMode
+      operator: not_equals
+      value: file
+</code></pre>
+<p>Loading <code>ReportMode: file</code> without a non-empty <code>ReportPath</code> fails. Supplying a
+<code>ReportPath</code> with <code>ReportMode: console</code> also fails. These checks apply to the
+resolved configuration regardless of the source of either value.</p>
+<p>To restrict a value conditionally, add this to a string <code>Compression</code> field's
+<code>constraints</code> when a sibling <code>ReportMode</code> exists:</p>
+<pre><code class="language-yaml">required_values_when:
+  - parameter: ReportMode
+    operator: equals
+    value: console
+    required_values: [none]
+forbidden_values_when:
+  - parameter: ReportMode
+    operator: equals
+    value: file
+    forbidden_values: [legacy]
+</code></pre>
+<p>To keep a destination different from a sibling <code>SourcePath</code>, use:</p>
+<pre><code class="language-yaml">parameter_value:
+  parameter: SourcePath
+  operator: not_equals
+  when: not_empty
+</code></pre>
+<p>Here, <code>when</code> controls evaluation against the <strong>current</strong> value: <code>always</code> (default),
+<code>empty</code> or <code>not_empty</code>. Value comparisons and conditional value restrictions are
+different from requiring or forbidding the field's presence.</p>
+<p>Prefer structured constraints for new contracts. The older <code>condition</code> field is
+a legacy conditional-required expression referencing one other parameter.</p>
+<h3>Requiring flags together</h3>
+<p>There are two separate requirements you can express:</p>
+<ol>
+<li><strong>The values must be available together.</strong> With
+   <code>ProjectName.constraints.dependent_required: [Region]</code>, a non-empty project name
+   requires a region. The region can come from any supported configuration source.
+   For example, <code>--project-name=demo</code> passes this dependency check if a configuration
+   file already supplies <code>region: eu-west</code>, even without a <code>--region</code> flag.</li>
+<li><strong>The flags must be typed together.</strong> Add
+   <code>require_together_as_cli_flags: true</code> to both fields when supplying either flag
+   should require the user to supply the other flag in the same invocation.
+   A value from a configuration file, environment variable or default does not
+   count as typing that flag.</li>
+</ol>
+<p>For example, under a command's <code>configuration</code>:</p>
+<pre><code class="language-yaml">- name: ProjectName
+  lang_type: string
+  mapstructure_tag: project_name
+  arg: project-name
+  description: Project to deploy.
+  constraints:
+    dependent_required: [Region]
+    require_together_as_cli_flags: true
+
+- name: Region
+  lang_type: string
+  mapstructure_tag: region
+  arg: region
+  description: Deployment region.
+  constraints:
+    require_together_as_cli_flags: true
+</code></pre>
+<p>With this opt-in on <strong>both fields</strong>:</p>
+<ul>
+<li><code>--project-name=demo --region=eu-west</code> satisfies the flag-together requirement.</li>
+<li><code>--project-name=demo</code> fails that requirement, even if the region is configured
+  elsewhere.</li>
+<li><code>--region=eu-west</code> also fails that requirement: the flag grouping applies in
+  both directions, although <code>dependent_required</code> is directional.</li>
+<li>Passing neither flag does not trigger the flag-together requirement. The loaded
+  values must still pass runtime validation: a project name supplied by a default
+  or configuration file still requires a region.</li>
+</ul>
+<p>The flag grouping checks which flags were supplied; it does not validate their
+contents. Supplying both flags with empty values does not bypass any required or
+other value constraints. Set <code>require_together_as_cli_flags: true</code> on every field
+in the dependency group to enable this additional CLI check.</p>
+<h3>Functional options</h3>
+<p>An option stores both a value and an enabling state. These answer different
+questions: the value says <strong>what setting to use</strong>, whilst the enabling state says
+<strong>whether to apply that setting</strong>. Having a value stored in an option does not,
+by itself, mean the option is enabled.</p>
+<p>The <code>enable_mode</code> setting determines which options are enabled together:</p>
+<ul>
+<li><strong><code>independent</code> (the default):</strong> each option has its own wrapper with an
+  <code>Enabled</code> field. Enabling a page-size option does not enable a separate
+  page-token option. Each enabled option's value is validated separately.</li>
+<li><strong><code>together</code>:</strong> the whole options object has one shared <code>Enabled</code> field.
+  Enabling it activates the set, and validation checks the fields in that set.</li>
+</ul>
+<p>For example, suppose a page-size option has <code>minimum: 1</code> and <code>maximum: 100</code>.
+If it stores <code>200</code> but is disabled, its maximum-value check is skipped. Once the
+option is enabled, validating it rejects <code>200</code>. Disabling an option skips its
+field-level checks; relationships between options can still impose requirements
+on which options may be enabled together.</p>
+<p>Setting <code>default_value: "20"</code> initialises the stored page size to 20, but normally
+leaves the option disabled. Calling its generated <code>With…(...)</code> helper enables the
+option (or the whole set in together mode). The helper enables it even if the
+supplied value is empty; validation then determines whether that value is allowed.</p>
+<p>There is an explicit exception for together mode:
+<code>infer_enabled_from_non_empty_values: true</code>. With this setting, <code>Validate()</code>,
+<code>AsList()</code> and <code>AsIterator()</code> automatically set the shared <code>Enabled</code> field to
+<code>true</code> if any generated field has a non-empty value. A non-empty default counts
+too. Enable this behaviour only when a stored non-empty value should activate the
+whole set, including when that value came from a default.</p>
+<p>In SDK code, validate the final options object after applying the caller's
+options and before using its settings. <code>AsList()</code> and <code>AsIterator()</code> only convert
+an editable options object into functional options that can be passed to an SDK
+method; they do not check whether its values satisfy the constraints. For example,
+converting an enabled page-size option containing <code>200</code> does not reject it during
+conversion. The receiving operation must validate the options object it builds
+from those functional options before processing any records.</p>
+<p>See <a href="configure-options.html">configure functional options</a> for manifest examples,
+enabling flags and SDK conversion details.</p>
+<h2>Verify the contract</h2>
+<ol>
+<li>Check the manifest against the current schema and generator's semantic validation.</li>
+<li>Generate into a scratch project and inspect the emitted <code>Validate()</code> methods
+   and CLI flags. See <a href="generate-a-project.html">generate a project</a>.</li>
+<li>Check a valid value, each relevant boundary and an invalid combination. Include
+   empty/omitted values and defaults where presence matters.</li>
+<li>Exercise invalid CLI configuration through both flags and another source, such
+   as environment variables, and confirm it fails during loading before the
+   operation runs.</li>
+</ol>
+<p>The <a href="https://github.com/ARM-software/go-sdk-generator/blob/main/.agents/skills/manifest-validation/SKILL.md">Manifest Validation skill</a>
+provides an agent-oriented authoring checklist.</p>
+<h2>Inspiration and references</h2>
+<p>The generator uses its own snake_case constraint syntax and runtime semantics.
+Use these standards as design references rather than assuming arbitrary JSON
+Schema or OpenAPI keywords can be copied into <code>constraints</code>:</p>
+<ul>
+<li><a href="https://json-schema.org/understanding-json-schema/reference">JSON Schema validation overview</a>: value types and validation keywords.</li>
+<li><a href="https://json-schema.org/understanding-json-schema/reference/string">String validation</a>, <a href="https://json-schema.org/understanding-json-schema/reference/numeric">numeric validation</a>, and <a href="https://json-schema.org/understanding-json-schema/reference/array">array validation</a>: patterns, lengths, bounds and uniqueness.</li>
+<li><a href="https://json-schema.org/understanding-json-schema/reference/conditionals">Conditional validation</a>: <code>dependentRequired</code> and <code>if</code>/<code>then</code>/<code>else</code>, which inspire the explicit parameter-relationship rules.</li>
+<li><a href="https://spec.openapis.org/oas/v3.1.1.html#schema-object">OpenAPI 3.1 Schema Object</a>: JSON Schema-based validation of API data.</li>
+<li><a href="https://spec.openapis.org/oas/v3.1.1.html#parameter-object">OpenAPI 3.1 Parameter Object</a>: describing API parameters, including requiredness and their value schemas.</li>
+</ul></main>
+</body>
+</html>

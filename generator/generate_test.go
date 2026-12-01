@@ -17,11 +17,13 @@ import (
 	"strings"
 	"testing"
 	"text/template"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/ARM-software/go-sdk-generator/generator/config"
+	"github.com/ARM-software/go-sdk-generator/generator/options"
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/commonerrors/errortest"
@@ -29,7 +31,9 @@ import (
 	"github.com/ARM-software/golang-utils/utils/filesystem"
 	"github.com/ARM-software/golang-utils/utils/hashing"
 	"github.com/ARM-software/golang-utils/utils/logs"
+	"github.com/ARM-software/golang-utils/utils/logs/logstest"
 	"github.com/ARM-software/golang-utils/utils/reflection"
+	"github.com/ARM-software/golang-utils/utils/retry"
 )
 
 func generatedModuleDirectories(ctx context.Context, t *testing.T, localFs filesystem.FS, generatedDir string) []string {
@@ -185,6 +189,40 @@ func runGeneratedGoCommand(ctx context.Context, t *testing.T, workDir string, go
 
 }
 
+func retryGeneratedGoModTidy(ctx context.Context, t *testing.T, run func() (string, error)) (string, error) {
+	t.Helper()
+	policy := retry.WithOptions(
+		retry.WithAttempts(3),
+		retry.WithExponentialBackoff(time.Second, 2*time.Second),
+	)(nil)
+	var output string
+	err := retry.RetryIf(ctx, logstest.NewTestLogger(t), policy, func() error {
+		var commandErr error
+		output, commandErr = run()
+		return commandErr
+	}, "go mod tidy encountered a transient download failure", func(_ error) bool {
+		return isTransientDependencyDownloadFailure(output)
+	})
+	if err != nil && ctx.Err() != nil {
+		return output, ctx.Err()
+	}
+	return output, err
+}
+
+func isTransientDependencyDownloadFailure(output string) bool {
+	return collection.AnyFunc([]string{
+		"INTERNAL_ERROR; received from peer",
+		"connection reset by peer",
+		"TLS handshake timeout",
+		"i/o timeout",
+		"502 Bad Gateway",
+		"503 Service Unavailable",
+		"504 Gateway Timeout",
+	}, func(marker string) bool {
+		return strings.Contains(output, marker)
+	})
+}
+
 func buildGeneratedModules(ctx context.Context, localFs filesystem.FS, generatedDir string, t *testing.T) {
 
 	t.Helper()
@@ -203,7 +241,7 @@ func buildGeneratedModules(ctx context.Context, localFs filesystem.FS, generated
 
 		modulePattern := fmt.Sprintf("./%s/...", strings.ReplaceAll(moduleName, "\\", "/"))
 
-		t.Run(moduleName, func(t *testing.T) {
+		if !t.Run(moduleName, func(t *testing.T) {
 
 			t.Helper()
 
@@ -211,9 +249,11 @@ func buildGeneratedModules(ctx context.Context, localFs filesystem.FS, generated
 
 			skipReason := ""
 
-			t.Run("go mod tidy", func(t *testing.T) {
+			if !t.Run("go mod tidy", func(t *testing.T) {
 
-				output, err := runGeneratedGoCommand(ctx, t, moduleDir, "off", "mod", "tidy")
+				output, err := retryGeneratedGoModTidy(ctx, t, func() (string, error) {
+					return runGeneratedGoCommand(ctx, t, moduleDir, "off", "mod", "tidy")
+				})
 
 				if err != nil && isPrivateDependencyFailure(output) {
 
@@ -227,9 +267,11 @@ func buildGeneratedModules(ctx context.Context, localFs filesystem.FS, generated
 
 				require.NoError(t, err, "go %s failed in %s\n%s", strings.Join([]string{"mod", "tidy"}, " "), moduleDir, output)
 
-			})
+			}) {
+				return
+			}
 
-			t.Run("go generate", func(t *testing.T) {
+			if !t.Run("go generate", func(t *testing.T) {
 
 				if skipModuleVerification {
 
@@ -241,7 +283,9 @@ func buildGeneratedModules(ctx context.Context, localFs filesystem.FS, generated
 
 				require.NoError(t, err, "go %s failed in %s\n%s", strings.Join([]string{"generate", modulePattern}, " "), moduleDir, output)
 
-			})
+			}) {
+				return
+			}
 
 			for _, command := range []struct {
 				name string
@@ -254,7 +298,7 @@ func buildGeneratedModules(ctx context.Context, localFs filesystem.FS, generated
 				{name: "go test", args: []string{"test", "./..."}},
 			} {
 
-				t.Run(command.name, func(t *testing.T) {
+				if !t.Run(command.name, func(t *testing.T) {
 
 					if skipModuleVerification {
 
@@ -268,11 +312,17 @@ func buildGeneratedModules(ctx context.Context, localFs filesystem.FS, generated
 
 					require.NoError(t, err, "go %s failed in %s\n%s", strings.Join(args, " "), moduleDir, output)
 
-				})
+				}) {
+					return
+				}
 
 			}
 
-		})
+		}) {
+			// Abort this fixture: later modules can depend on the failed module,
+			// and fixture updates must not archive an unverified project.
+			t.FailNow()
+		}
 
 	}
 
@@ -438,7 +488,7 @@ func TestPopulateTemplate(t *testing.T) {
 
 		ctx := context.Background()
 
-		err = populateTemplate(ctx, &DataModel{}, filesystem.FilePathJoin(testFs, "templates", "test.go.tmpl"), out)
+		err = populateTemplate(ctx, &DataModel{}, filesystem.FilePathJoin(testFs, "templates", "test.go.tmpl"), out, nil)
 
 		assert.NoError(t, err)
 
@@ -464,7 +514,7 @@ func TestPopulateTemplate(t *testing.T) {
 
 		ctx := context.Background()
 
-		err = populateTemplate(ctx, &DataModel{}, filesystem.FilePathJoin(testFs, "templates", "test.go.tmpl"), out)
+		err = populateTemplate(ctx, &DataModel{}, filesystem.FilePathJoin(testFs, "templates", "test.go.tmpl"), out, nil)
 
 		assert.NoError(t, err)
 
@@ -485,7 +535,7 @@ func TestPopulateTemplate(t *testing.T) {
 
 		ctx := context.Background()
 
-		err := populateTemplate(ctx, &DataModel{}, path.Join("templates", "test-not-exist.go.tmpl"), out)
+		err := populateTemplate(ctx, &DataModel{}, path.Join("templates", "test-not-exist.go.tmpl"), out, nil)
 
 		errortest.AssertError(t, err, commonerrors.ErrUnexpected)
 
@@ -503,7 +553,7 @@ func TestPopulateTemplate(t *testing.T) {
 
 		cancel()
 
-		err := populateTemplate(ctx, &DataModel{}, path.Join("templates", "test.go.tmpl"), out)
+		err := populateTemplate(ctx, &DataModel{}, path.Join("templates", "test.go.tmpl"), out, nil)
 
 		errortest.AssertError(t, err, commonerrors.ErrCancelled)
 
@@ -700,7 +750,7 @@ func TestGenerate(t *testing.T) {
 
 		{
 
-			title: "No CLI (generated option helpers can be passed as variadic interface arguments)",
+			title: "Yes CLI (generated option helpers cover variadic arguments, together-mode validation, inferred enabling, and collection defaults)",
 
 			recipe: "options-variadic.yml",
 
@@ -946,6 +996,8 @@ func TestGenerate(t *testing.T) {
 		require.NoError(t, err)
 
 		assert.NoDirExists(t, filesystem.FilePathJoin(localFs, tmpDir, "actions"))
+		// The skills workflow uses the shared action even without command wrappers.
+		assert.FileExists(t, filesystem.FilePathJoin(localFs, tmpDir, ".github", "workflows", "skills.yml"))
 
 		assert.NoFileExists(t, filesystem.FilePathJoin(localFs, tmpDir, ".agents", "skills", "using-fpga-service-agent-in-a-github-action", "SKILL.md"))
 
@@ -996,10 +1048,22 @@ func TestGenerateQltyConfigIgnoresGeneratedFiles(t *testing.T) {
 	qltyConfig, err := localFs.ReadFile(filesystem.FilePathJoin(localFs, tmpDir, ".qlty", "qlty.toml"))
 	require.NoError(t, err)
 
-	content := string(qltyConfig)
+	content := strings.ReplaceAll(string(qltyConfig), "\r\n", "\n")
 	assert.Contains(t, content, "\".qlty/qlty.toml\"")
 	assert.Contains(t, content, "\"cli/cmd/verify.go\"")
 	assert.NotContains(t, content, "\"cli/cmd/verify/implementations.go\"")
+	assert.NotContains(t, content, "\"verify/go.mod\"", "generated dependency manifests must remain eligible for OSV scanning")
+	assert.NotContains(t, content, "\"cli/go.mod\"")
+	assert.Contains(t, content, "name = \"osv-scanner\"\nversion = \"2.7.0\"")
+	assert.Contains(t, content, "config_files = [\"Dockerfile.verify\"]")
+	assert.Contains(t, content, "affects_cache = [\"Dockerfile.verify\", \".qlty/scripts/osv-scanner.sh\"]")
+	assert.Contains(t, content, `script = 'sh .qlty/scripts/osv-scanner.sh "${target}"'`)
+	scanner, err := localFs.ReadFile(filesystem.FilePathJoin(localFs, tmpDir, ".qlty", "scripts", "osv-scanner.sh"))
+	require.NoError(t, err)
+	assert.Contains(t, string(scanner), `dockerfile="Dockerfile.verify"`)
+	trivyConfig, err := localFs.ReadFile(filesystem.FilePathJoin(localFs, tmpDir, ".qlty", "configs", "trivy.yaml"))
+	require.NoError(t, err)
+	assert.Contains(t, string(trivyConfig), "detection-priority: precise")
 	assert.Contains(t, content, "match.rules = [\"yamllint:line-length\"]")
 	assert.Contains(t, content, "match.rules = [\"markdownlint:fmt\"]")
 	assert.Contains(t, content, "match.plugins = [\"prettier\"]")
@@ -1087,7 +1151,6 @@ func TestGeneratePreservesExistingModulePropertiesOnOverwrite(t *testing.T) {
 	cfg := config.DefaultSDKGeneratorManagerConfiguration()
 	cfg.Input = filesystem.FilePathJoin(localFs, "testdata", "verify.yml")
 	cfg.Output = tmpDir
-	cfg.Overwrite = true
 	logger, err := logs.NewPlainStringLogger()
 	require.NoError(t, err)
 
@@ -1095,7 +1158,7 @@ func TestGeneratePreservesExistingModulePropertiesOnOverwrite(t *testing.T) {
 	require.NoError(t, localFs.MkDir(filesystem.FilePathDir(localFs, modulePropertiesPath)))
 	require.NoError(t, localFs.WriteFile(modulePropertiesPath, []byte("Version=9.9.9\nCommitHash=keepme\n"), 0644))
 
-	require.NoError(t, Generate(ctx, logger, cfg))
+	require.NoError(t, Generate(ctx, logger, cfg, options.WithOverwriteEnabled(true)))
 
 	content, err := localFs.ReadFile(modulePropertiesPath)
 	require.NoError(t, err)
@@ -1143,6 +1206,65 @@ func TestValidateManifest(t *testing.T) {
 `
 
 		manifestPath := filesystem.FilePathJoin(localFs, t.TempDir(), "invalid-main-module.yml")
+
+		require.NoError(t, filesystem.WriteFile(manifestPath, []byte(manifest), 0600))
+
+		validationErr, err := Validate(context.Background(), manifestPath)
+		require.NoError(t, err)
+		require.Error(t, validationErr)
+		errortest.AssertError(t, validationErr, commonerrors.ErrInvalid)
+	})
+
+	t.Run("infer enabled from non-empty values accepts together mode", func(t *testing.T) {
+
+		manifest := `specification:
+  package_name: example-sdk
+  main_module: example
+  global_configuration: []
+  options:
+    - name: Build
+      description: Build settings.
+      enable_mode: together
+      infer_enabled_from_non_empty_values: true
+      functions:
+        - parameters:
+            - name: Labels
+              lang_type: string
+              list: true
+              description: Build labels.
+  interface:
+    methods: []
+`
+
+		manifestPath := filesystem.FilePathJoin(localFs, t.TempDir(), "valid-infer-enabled-mode.yml")
+
+		require.NoError(t, filesystem.WriteFile(manifestPath, []byte(manifest), 0600))
+
+		validationErr, err := Validate(context.Background(), manifestPath)
+		require.NoError(t, err)
+		assert.NoError(t, validationErr)
+	})
+
+	t.Run("infer enabled from non-empty values requires together mode", func(t *testing.T) {
+
+		manifest := `specification:
+  package_name: example-sdk
+  main_module: example
+  global_configuration: []
+  options:
+    - name: Build
+      description: Build settings.
+      infer_enabled_from_non_empty_values: true
+      functions:
+        - parameters:
+            - name: Label
+              lang_type: string
+              description: Build label.
+  interface:
+    methods: []
+`
+
+		manifestPath := filesystem.FilePathJoin(localFs, t.TempDir(), "invalid-infer-enabled-mode.yml")
 
 		require.NoError(t, filesystem.WriteFile(manifestPath, []byte(manifest), 0600))
 

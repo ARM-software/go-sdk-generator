@@ -2,6 +2,122 @@
 Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
 SPDX-License-Identifier: Apache-2.0
 -->
+# 0.58.0 (2026-12-01)
+
+## Features
+
+- :sparkles: Add a shared Agent Skills validation action and generated GitHub workflows for CLI projects, with specification checks and isolated Skills CLI discovery and installation tests. (#20261127192309472547200)
+- :sparkles: Add informational tool/repo skill scopes and preserve supporting files when embedding skills and installing them with `go-sdk-generator agent --init`. (#20261128125712882138700)
+
+## Bugfixes
+
+- :bug: Generate compliant skill names and YAML frontmatter, correct Copilot skill links, and require `continuous-delivery-scripts>=4.8.2` so licence-header updates preserve skill discovery. (#20261127193443646059400)
+- :bug: Install packaged skills under `/etc/<package-name>/.agents/skills/`, using the Linux package name rather than the CLI binary name when they differ. (#20261130095253827173400)
+
+## Improved Documentation
+
+- :book: Add a validation constraints guide and companion skill covering explicit manifest rules, JSON Schema and OpenAPI inspiration, fail-fast CLI loading, value dependencies, flag grouping and functional option validation. (#202611261840)
+- :book: Add a local action to generate Markdown guides from YAML or JSON Schema, and refresh the generator's schema reference before release tagging so it is included in the normal release commit. (#202611261900)
+- :book: Add Agent Skills catalogues and guides for discovery, installation, updates and offline use, document embedded-skill maintenance, and fix links in published guides and installed skills. (#20261128123301900088000)
+
+## Misc
+
+- #20261130210813403212900
+
+
+<!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+# 0.57.0 (2026-11-26)
+
+## Features
+
+- Add `infer_enabled_from_non_empty_values` for `enable_mode: together` option sets so manifests can opt into syncing `Enabled` from non-empty option values during validation and `AsList`/`AsIterator`, with the generator's overwrite options enabling it by default. (#202611251726)
+
+
+<!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+# 0.56.0 (2026-11-25)
+
+## Features
+
+- :sparkles: Add `enable_mode: independent` (default) or `together` when defining option sets, allowing parameters to be enabled separately or as a group to suit their intended use. (#202611231200)
+- :sparkles: Generate named enums and enumer directives for option collection items, providing reusable values and parsing helpers while retaining string-based inputs, and document the purpose of enum files. (#202611231302)
+- :sparkles: Add `--exclude-groups` and `--exclude-files` for granular overwrite regeneration, including separate `sdk`, `cli` and `cli-implementation` groups to preserve customised files. (#202611231304)
+- :sparkles: Add `--only-files` and `--only-groups` for targeted overwrite regeneration, limiting changes to selected outputs while exclusions retain priority. (#202611231305)
+- :boom: Move SDK overwrite control from global configuration to per-call OverwriteOptions.Enabled. Replace SDKGeneratorManagerConfiguration.Overwrite with options.WithOverwriteEnabled(true) or selection helpers when calling Generate. (#20261125094146109082000)
+- :boom: Generate AsList and AsIterator conversions for options objects. Interface arguments declared as options objects now consume functional-option collections, while CLI configuration keeps editable objects and their constructor defaults. (#20261125103311176822300)
+
+## Bugfixes
+
+- :bug: Generate skill documentation from individual CLI bindings so flags use their own names and descriptions rather than those of the containing option set. (#202611231300)
+- :bug: Generate StringSlice CLI flags for manifest fields and bindings declared with `lang_type: string` and `list: true`, allowing comma-separated and repeated flag values. (#202611231301)
+- :bug: Preserve whole-field collection defaults in generated CLI validation tests instead of wrapping them as individual items, including referenced slices. (#202611251100)
+- :bug: Keep together-mode option enum-list defaults literal, including semantic keywords such as `home`, escaped strings, and referenced lists. (#202611251101)
+- :bug: Enforce explicit conditional requirements for together-mode options even when the set is disabled, while keeping ordinary field validation enabled-gated. (#202611251102)
+- :bug: Generate valid CLI logger and summary test configurations by evaluating `forbidden_when` after initialising field values, preserving conditionally required fields when they are allowed. (#202611251103)
+
+## Misc
+
+- #202611231303
+
+
+<!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+# 0.55.0 (2026-11-24)
+
+## Features
+
+- :sparkles: Generated CLIs now accept `--summary=none` to suppress summary output entirely. (#202611191124)
+- :sparkles: Add disable_dependabot_generator_workflow (default false) to opt out of generator upgrades on Dependabot pull requests, and enable it for this generator to support unreleased features. (#20261124175020833107100)
+
+## Bugfixes
+
+- Dependency upgrade: golang-utils-37b317588a (#20261124171707819041562)
+- :construction: Set `GOPROXY=https://proxy.golang.org|direct` in Go-running workflows and their templates so proxy errors can fall back to source repositories, reducing CI failures from transient HTTP/2 and proxy outages ([golang/go#51323](https://github.com/golang/go/issues/51323), [golang/go#55162](https://github.com/golang/go/issues/55162)). The pipe separator permits fallback on any error, whereas the default comma permits it only for HTTP 404/410 ([Go documentation](https://go.dev/doc/go1.15#go-command)). (#20261124182444762929300)
+- Dependency upgrade: golang-utils-5d747c77e4 (#20261124184446206706933)
+- :bug: Register string-valued CLI fields and bindings marked `list: true` as `StringSlice` flags, preserving comma-separated and repeated flag values instead of treating them as scalar strings. (#20261124231028837506000)
+
+## Improved Documentation
+
+- :book: Add a collections guide and `manifest-collections` skill covering lists, iterators, item enums, validation, examples, defaults and CLI input. (#20261124231028099687600)
+
+
+<!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+# 0.54.0 (2026-11-24)
+
+## Features
+
+- :sparkles: Generated CLIs now support `plain`, `json`, and `quiet` logger modes with clearer logger option help text. (#202611191149)
+- :sparkles: Allow generated enum validation for list and iterator manifest fields by validating each collection item against the allowed enum values. (#202611191702)
+- :sparkles: Allow collection-shaped manifest fields to apply `pattern` validation to each generated list or iterator item. (#202611191843)
+- :sparkles: Allow collection-shaped manifest fields to apply string item constraints such as `contains`, `not_contains`, `prefix`, `suffix`, `min_length`, and `max_length` to each generated list or iterator item. (#202611191844)
+- :sparkles: Allow collection-shaped manifest fields to apply numeric item constraints such as `minimum`, `maximum`, `exclusive_minimum`, `exclusive_maximum`, and `multiple_of` to each generated list or iterator item. (#202611191845)
+- :sparkles: Treat `not_empty` on collection-shaped manifest fields as an item-level rule so each generated list or iterator item must be non-empty. (#202611191846)
+- :sparkles: Group Dependabot version updates for golang-utils and embedded-development-services-client-utils per Go module, and group GitHub Actions security updates in generated repositories. (#202611241500)
+- :sparkles: Generate a Qlty OSV Scanner 2.7.0 wrapper that scans the Docker-pinned Go version and keeps generated Go dependency manifests eligible for scanning. (#202611241501)
+- :sparkles: Generate Qlty Trivy configuration with precise vulnerability detection. (#202611241502)
+- :sparkles: Update CODE_OF_CONDUCT template to align with markdownlint rule MD034 forbidding raw URLS (#20261119144445)
+
+## Bugfixes
+
+- :bug: Generate valid code for parameter patterns that contain a backtick (#102)
+- :bug: Escape `json` and `validJSON` defaults correctly when generating Go string literals, preserving special characters and empty JSON strings. (#202611241200)
+- :bug: Allow generated Qlty configuration and scripts to be tracked in Git while ignoring local Qlty caches and output. (#202611241503)
+
+
+<!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
 # 0.53.6 (2026-11-17)
 
 ## Bugfixes
