@@ -101,7 +101,7 @@ func TestGenerateConfigurationValidateSummaryRules(t *testing.T) {
 	})
 
 	t.Run("new logger values are accepted", func(t *testing.T) {
-		for _, logger := range []string{GenerateLoggerPlain.String(), GenerateLoggerJSON.String(), GenerateLoggerQuiet.String()} {
+		for _, logger := range []string{GenerateLoggerPlain.String(), GenerateLoggerJSON.String(), GenerateLoggerQuiet.String(), GenerateLoggerSTDERR.String()} {
 			cfg := validGenerateConfiguration()
 			cfg.Logger = logger
 

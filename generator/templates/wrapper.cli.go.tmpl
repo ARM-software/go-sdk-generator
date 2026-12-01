@@ -8,9 +8,10 @@ package {{ $packageName }}
 import (
 	"context"
 	"fmt"
+	"log"
+	"os"
 	{{ if .Specification.CommandLineCommands.UsesResult -}}
 	"io"
-	"os"
 	{{ end -}}
 	"maps"
 	"reflect"
@@ -303,6 +304,11 @@ func resolveBaseLogger(loggerType string, loggerFile string, loggerSource string
 	switch selectedLogger {
 	case config.{{ $runtimeEnumPrefix }}LoggerConsole.String():
 		return logs.NewStdLogger(loggerSource)
+	case config.{{ $runtimeEnumPrefix }}LoggerSTDERR.String():
+		return &logs.GenericLoggers{
+			Output: log.New(os.Stderr, fmt.Sprintf("[%s] Output: ", loggerSource), log.LstdFlags),
+			Error: log.New(os.Stderr, fmt.Sprintf("[%s] Error: ", loggerSource), log.LstdFlags),
+		}, nil
 	case config.{{ $runtimeEnumPrefix }}LoggerPlain.String():
 		return logs.NewPipeLogger()
 	case config.{{ $runtimeEnumPrefix }}LoggerRich.String():
@@ -393,7 +399,7 @@ func usesMachineReadableResultOutput(option any) bool {
 
 func resolveRuntimeLoggerTypeForResultOutput(option any, outputFile string, loggerType string, defaultLoggerType string, fileLoggerType string, customLoggerType string, noneLoggerType string) string {
 	selectedLogger := normaliseRuntimeOption(loggerType, defaultLoggerType)
-	if usesResultStandardOutput(outputFile) && usesMachineReadableResultOutput(option) && selectedLogger != fileLoggerType && selectedLogger != customLoggerType {
+	if usesResultStandardOutput(outputFile) && usesMachineReadableResultOutput(option) && selectedLogger != fileLoggerType && selectedLogger != customLoggerType && selectedLogger != config.{{ $runtimeEnumPrefix }}LoggerSTDERR.String() {
 		return noneLoggerType
 	}
 	return selectedLogger

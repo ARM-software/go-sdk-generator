@@ -475,7 +475,7 @@ func TestCLIConfigTemplateIncludesSummaryRuntimeValidationRules(t *testing.T) {
 								Name:            loggerArgument,
 								LangType:        stringLangType,
 								DefaultValue:    field.ToOptionalString(defaultCLILoggerMode),
-								Enum:            []string{runtimeLoggerModeConsole.String(), runtimeLoggerModePlain.String(), runtimeLoggerModeRich.String(), runtimeLoggerModeJSON.String(), runtimeLoggerModeQuiet.String(), runtimeLoggerModeFile.String(), runtimeLoggerModeNone.String(), runtimeLoggerModeCustom.String()},
+								Enum:            []string{runtimeLoggerModeConsole.String(), runtimeLoggerModePlain.String(), runtimeLoggerModeRich.String(), runtimeLoggerModeJSON.String(), runtimeLoggerModeQuiet.String(), runtimeLoggerModeFile.String(), runtimeLoggerModeNone.String(), runtimeLoggerModeCustom.String(), runtimeLoggerModeStderr.String()},
 								MapstructureTag: loggerMapstructureTag,
 								Description:     "Select the implementation used for normal runtime logs. `console` writes standard human-readable logs. `plain` writes plain log lines without prefixes. `rich` writes styled human-readable logs with timestamps. `json` writes structured JSON logs. `quiet` only writes errors while otherwise behaving like the console logger. `file` writes logs to `logger_file`. `none` disables normal runtime logs. `custom` uses the application-registered logger.",
 							},
@@ -544,7 +544,7 @@ func TestCLIConfigTemplateIncludesSummaryRuntimeValidationRules(t *testing.T) {
 	assert.Contains(t, output, "validation.When(reflection.IsNotEmpty(cfg.Mode), validationUtils.Enum(GenerateModeFast.String(), GenerateModeSlow.String()))")
 	assert.Contains(t, output, "Mode: GenerateModeFast.String(),")
 	assert.Contains(t, output, "validation.Field(&cfg.SummaryFile, validation.When(reflection.IsNotEmpty(cfg.SummaryFile), filesystem.NewOSPathValidationRule(true)))")
-	assert.Contains(t, output, "validation.Field(&cfg.Logger, validation.When(reflection.IsNotEmpty(cfg.Logger), validationUtils.Enum(GenerateLoggerConsole.String(), GenerateLoggerPlain.String(), GenerateLoggerRich.String(), GenerateLoggerJSON.String(), GenerateLoggerQuiet.String(), GenerateLoggerFile.String(), GenerateLoggerNone.String(), GenerateLoggerCustom.String())))")
+	assert.Contains(t, output, "validation.Field(&cfg.Logger, validation.When(reflection.IsNotEmpty(cfg.Logger), validationUtils.Enum(GenerateLoggerConsole.String(), GenerateLoggerPlain.String(), GenerateLoggerRich.String(), GenerateLoggerJSON.String(), GenerateLoggerQuiet.String(), GenerateLoggerFile.String(), GenerateLoggerNone.String(), GenerateLoggerCustom.String(), GenerateLoggerSTDERR.String())))")
 	assert.Contains(t, output, "validation.Field(&cfg.Annotation, validation.When(reflection.IsNotEmpty(cfg.Annotation), validationUtils.Enum(GenerateAnnotationGithub.String(), GenerateAnnotationNone.String())))")
 	assert.Contains(t, output, "validationUtils.WhenFieldEqualsValue(&cfg.Logger, GenerateLoggerFile.String(), validationUtils.RequiredFieldsBy(&cfg.LoggerFile))")
 	assert.Contains(t, output, "validationUtils.WhenFieldNotEqualsValue(&cfg.Logger, GenerateLoggerFile.String(), validationUtils.ForbiddenFieldsBy(&cfg.LoggerFile))")
@@ -615,7 +615,7 @@ func TestCLIConfigTemplateIncludesResultOutputRuntimeValidationRules(t *testing.
 								Name:            loggerArgument,
 								LangType:        stringLangType,
 								DefaultValue:    field.ToOptionalString(defaultCLILoggerMode),
-								Enum:            []string{runtimeLoggerModeConsole.String(), runtimeLoggerModePlain.String(), runtimeLoggerModeRich.String(), runtimeLoggerModeJSON.String(), runtimeLoggerModeQuiet.String(), runtimeLoggerModeFile.String(), runtimeLoggerModeNone.String(), runtimeLoggerModeCustom.String()},
+								Enum:            []string{runtimeLoggerModeConsole.String(), runtimeLoggerModePlain.String(), runtimeLoggerModeRich.String(), runtimeLoggerModeJSON.String(), runtimeLoggerModeQuiet.String(), runtimeLoggerModeFile.String(), runtimeLoggerModeNone.String(), runtimeLoggerModeCustom.String(), runtimeLoggerModeStderr.String()},
 								MapstructureTag: loggerMapstructureTag,
 								Description:     "logger",
 								Constraints: &ParameterConstraints{
@@ -623,13 +623,13 @@ func TestCLIConfigTemplateIncludesResultOutputRuntimeValidationRules(t *testing.
 										{
 											Parameter:      resultOutputFileArgument,
 											Operator:       ParameterRequiredValuesConstraintOperatorAbsent,
-											RequiredValues: []any{runtimeLoggerModeConsole.String(), runtimeLoggerModePlain.String(), runtimeLoggerModeRich.String(), runtimeLoggerModeJSON.String(), runtimeLoggerModeQuiet.String(), runtimeLoggerModeFile.String(), runtimeLoggerModeNone.String(), runtimeLoggerModeCustom.String()},
+											RequiredValues: []any{runtimeLoggerModeConsole.String(), runtimeLoggerModePlain.String(), runtimeLoggerModeRich.String(), runtimeLoggerModeJSON.String(), runtimeLoggerModeQuiet.String(), runtimeLoggerModeFile.String(), runtimeLoggerModeNone.String(), runtimeLoggerModeCustom.String(), runtimeLoggerModeStderr.String()},
 										},
 										{
 											Parameter:      resultOutputFileArgument,
 											Operator:       ParameterRequiredValuesConstraintOperatorEquals,
 											Value:          stdoutArgumentValue,
-											RequiredValues: []any{runtimeLoggerModeConsole.String(), runtimeLoggerModePlain.String(), runtimeLoggerModeRich.String(), runtimeLoggerModeJSON.String(), runtimeLoggerModeQuiet.String(), runtimeLoggerModeFile.String(), runtimeLoggerModeNone.String(), runtimeLoggerModeCustom.String()},
+											RequiredValues: []any{runtimeLoggerModeConsole.String(), runtimeLoggerModePlain.String(), runtimeLoggerModeRich.String(), runtimeLoggerModeJSON.String(), runtimeLoggerModeQuiet.String(), runtimeLoggerModeFile.String(), runtimeLoggerModeNone.String(), runtimeLoggerModeCustom.String(), runtimeLoggerModeStderr.String()},
 										},
 									},
 								},
@@ -683,7 +683,7 @@ func TestWrapperTemplateIncludesResultOutputHelpers(t *testing.T) {
 						Configuration: []FunctionConfigFields{
 							{Name: resultOutputArgument, LangType: stringLangType, MapstructureTag: resultOutputMapstructureTag, Enum: []string{resultOutputModeHuman.String(), resultOutputModeJSON.String(), resultOutputModeYAML.String()}, DefaultValue: field.ToOptionalString(resultOutputModeHuman.String()), Description: "output format"},
 							{Name: resultOutputFileArgument, LangType: string(BuiltInLangTypeFilepath), MapstructureTag: resultOutputFileMapstructureTag, Description: "Write machine-readable result output to the selected destination. Use `-` to write to standard output explicitly. This is only valid when output format is json or yaml. When a file path is used, the destination file is created or truncated immediately before writing the result, so an existing file is reset even if the later write fails.", Constraints: &ParameterConstraints{ParameterValue: &ParameterValueComparisonConstraint{Parameter: loggerFileArg, Operator: ParameterValueComparisonConstraintOperatorNotEquals, When: ParameterValueComparisonConstraintWhenNotEmpty}}},
-							{Name: loggerArgument, LangType: stringLangType, MapstructureTag: loggerMapstructureTag, Enum: []string{runtimeLoggerModeConsole.String(), runtimeLoggerModePlain.String(), runtimeLoggerModeRich.String(), runtimeLoggerModeJSON.String(), runtimeLoggerModeQuiet.String(), runtimeLoggerModeFile.String(), runtimeLoggerModeNone.String(), runtimeLoggerModeCustom.String()}, DefaultValue: field.ToOptionalString(defaultCLILoggerMode), Description: "logger"},
+							{Name: loggerArgument, LangType: stringLangType, MapstructureTag: loggerMapstructureTag, Enum: []string{runtimeLoggerModeConsole.String(), runtimeLoggerModePlain.String(), runtimeLoggerModeRich.String(), runtimeLoggerModeJSON.String(), runtimeLoggerModeQuiet.String(), runtimeLoggerModeFile.String(), runtimeLoggerModeNone.String(), runtimeLoggerModeCustom.String(), runtimeLoggerModeStderr.String()}, DefaultValue: field.ToOptionalString(defaultCLILoggerMode), Description: "logger"},
 							{Name: loggerFileArg, LangType: string(BuiltInLangTypeFilepath), MapstructureTag: loggerFileMapstructureTag, Description: "logger file"},
 							{Name: annotationArgument, LangType: stringLangType, MapstructureTag: syntheticCLIMapstructureTagAnnotation.String(), Enum: []string{runtimeAnnotationModeGithub.String(), runtimeAnnotationModeNone.String()}, DefaultValue: field.ToOptionalString(defaultCLIAnnotationMode), Description: "annotation"},
 						},
@@ -705,9 +705,12 @@ func TestWrapperTemplateIncludesResultOutputHelpers(t *testing.T) {
 	assert.Contains(t, output, "type YAMLWriter struct {")
 	assert.Contains(t, output, "closeStore *parallelisation.CloserStore")
 	assert.Contains(t, output, "defer func() { _ = writer.closeStore.Close() }()")
-	assert.Contains(t, output, "func resolveRuntimeLoggerTypeForResultOutput(option any, outputFile string, loggerType string, defaultLoggerType string, fileLoggerType string, customLoggerType string, noneLoggerType string) string {")
+	assert.Contains(t, output, "func resolveRuntimeLoggerTypeForResultOutput(")
 	assert.Contains(t, output, "func ResolveRuntimeLoggerAndAnnotationsForResultOutput(option any, outputFile string, loggerType string, loggerFile string, annotationType string, loggerSource string) (logs.Loggers, annotations.IAnnotationLogger, error) {")
-	assert.Contains(t, output, "selectedLogger := resolveRuntimeLoggerTypeForResultOutput(option, outputFile, loggerType, config.InspectLoggerConsole.String(), config.InspectLoggerFile.String(), config.InspectLoggerCustom.String(), config.InspectLoggerNone.String())")
+	assert.Contains(t, output, "return ResolveRuntimeLoggerAndAnnotations(selectedLogger, loggerFile, annotationType, loggerSource)")
+	assert.Contains(t, output, `Output: log.New(os.Stderr, fmt.Sprintf("[%s] Output: ", loggerSource), log.LstdFlags)`)
+	assert.Contains(t, output, "selectedLogger != config.InspectLoggerSTDERR.String()")
+	assert.Contains(t, output, "return logs.NewStdLogger(loggerSource)")
 	assert.Contains(t, output, "func writeResultFactory(ctx context.Context, output string, outputFile string) (IResultWriter, error) {")
 	assert.Contains(t, output, "converted, err := valueUtils.StringConverter.ConvertValue(writer.ctx, result)")
 	assert.Contains(t, output, "case config.InspectOutputFormatHuman.String():")
@@ -758,8 +761,8 @@ func TestDocumentationTemplateIncludesResultOutputCombinationTable(t *testing.T)
 	output := b.String()
 	assert.Contains(t, output, "Result output and logging combinations:")
 	assert.Contains(t, output, "| `output_format` | `output_file` | Allowed `logger` values | Behaviour | Allowed |")
-	assert.Contains(t, output, "| `human` | empty or `-` | `console`, `plain`, `rich`, `json`, `quiet`, `file`, `none`, `custom` |")
-	assert.Contains(t, output, "| `json` or `yaml` | empty or `-` | `console`, `plain`, `rich`, `json`, `quiet`, `file`, `none`, `custom` |")
+	assert.Contains(t, output, "| `human` | empty or `-` | `console`, `plain`, `rich`, `json`, `quiet`, `file`, `none`, `custom`, `stderr` |")
+	assert.Contains(t, output, "| `json` or `yaml` | empty or `-` | `console`, `plain`, `rich`, `json`, `quiet`, `file`, `none`, `custom`, `stderr` |")
 	assert.Contains(t, output, "`logger=file` still requires `logger_file` in every allowed combination.")
 	assert.NotContains(t, output, "Every generated CLI command exposes the shared logging and annotation options.")
 }
