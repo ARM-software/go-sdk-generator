@@ -1,0 +1,1 @@
+:bug: Generate compliant skill names and YAML frontmatter, correct Copilot skill links, and require `continuous-delivery-scripts>=4.8.2` so licence-header updates preserve skill discovery.

@@ -6,7 +6,9 @@ package generator
 
 import (
 	"fmt"
+	"strings"
 	"testing"
+	"text/template"
 
 	"github.com/go-faker/faker/v4"
 	"github.com/stretchr/testify/assert"
@@ -14,6 +16,43 @@ import (
 
 	"github.com/ARM-software/golang-utils/utils/field"
 )
+
+func TestTemplateFunctionMapsDoNotOverlap(t *testing.T) {
+	owners := map[string]int{}
+	for index, functions := range []template.FuncMap{
+		sharedFuncMap, additionalTypesFuncMap, configurationFuncMap,
+		documentationFuncMap, enumFuncMap, gitHubFuncMap, importFuncMap,
+		optionsFuncMap, secretFuncMap, skillFuncMap, validationFuncMap,
+	} {
+		for name := range functions {
+			previous, exists := owners[name]
+			require.False(t, exists, "template helper %q is registered in maps %d and %d", name, previous, index)
+			owners[name] = index
+			assert.Contains(t, templateFuncMap, name, "extension helper must be included in the merged map")
+		}
+	}
+	assert.Len(t, templateFuncMap, len(owners), "all registrations must come from the declared maps")
+}
+
+func TestActiveTemplatesParseWithMergedFunctionMap(t *testing.T) {
+	entries, err := fs.ReadDir("templates")
+	require.NoError(t, err)
+	require.NotEmpty(t, entries)
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".tmpl") {
+			continue
+		}
+		// This legacy template is not registered in generate.go and already
+		// references undefined showConfig marker helpers before this refactor.
+		if entry.Name() == "wrapper.cli_test.go.tmpl" {
+			continue
+		}
+		t.Run(entry.Name(), func(t *testing.T) {
+			_, err := template.New("test").Funcs(templateFuncMap).ParseFS(fs, "templates/"+entry.Name())
+			require.NoError(t, err)
+		})
+	}
+}
 
 func TestLangTypeValidationRule(t *testing.T) {
 	assert.Equal(t, ", validationUtils.IsPort", argValidationRule("port"))

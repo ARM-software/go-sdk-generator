@@ -8,11 +8,19 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"text/template"
 
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/field"
 	"github.com/ARM-software/golang-utils/utils/reflection"
 )
+
+var enumFuncMap = template.FuncMap{
+	"cliConfigFieldDefaultValue":    cliConfigFieldDefaultValue,
+	"cliConfigEnumGetterValueExpr":  cliConfigEnumGetterValueExpr,
+	"fieldEnumStringValidationRule": fieldEnumStringValidationRule,
+	"hasGeneratedEnumType":          hasGeneratedEnumType,
+}
 
 func hasEnum(enum []string) bool {
 	return reflection.IsNotEmpty(enum)

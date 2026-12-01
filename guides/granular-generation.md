@@ -144,7 +144,7 @@ The entire manifest is still validated, even when only a subset of outputs is se
 
 Review the resulting diff and run the appropriate checks in the affected Go modules. Commands such as `go generate ./...` and `go mod tidy` are separate operations: these selection flags do not control their writes, including generated enum parsers, mocks or checksum files.
 
-For the current flag descriptions, run `go-sdk-generator generate --help` or consult the [command reference](../DOCUMENTATION.md).
+For the current flag descriptions, run `go-sdk-generator generate --help` or consult the [command reference](https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md).
 
 ## SDK callers: overwrite is a per-call option
 

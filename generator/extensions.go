@@ -79,15 +79,16 @@ func argFlagType(s string) string {
 	}
 }
 
-var templateFuncMap = maps.Merge(template.FuncMap{
+// Shared adapters and helpers used across Go extension implementations stay
+// here; extension-specific registrations live alongside their implementations.
+var sharedFuncMap = template.FuncMap{
 	"title": func(s string) string {
 		if len(s) == 1 {
 			return strings.ToUpper(s)
 		}
 		return fmt.Sprintf("%s%s", strings.ToUpper(string(s[0])), s[1:])
 	},
-	"lower":      strings.ToLower,
-	"lowerFirst": lowerFirstDescription,
+	"lower": strings.ToLower,
 	"uuid": func() string {
 		uuid, err := idgen.GenerateUUID4()
 		for err != nil {
@@ -99,16 +100,10 @@ var templateFuncMap = maps.Merge(template.FuncMap{
 		validArgTypes = append(validArgTypes, extraType)
 		return "" // a return value is required
 	},
-	"isVariadicArg":                isVariadicLangType,
-	"validationLangType":           argValidationRule,
-	"defaultValue":                 defaultValue,
-	"defaultFieldValue":            defaultFieldValue,
-	"cliConfigFieldDefaultValue":   cliConfigFieldDefaultValue,
-	"cliConfigEnumGetterValueExpr": cliConfigEnumGetterValueExpr,
-	"cliConfigFieldType":           cliConfigFieldType,
-	"configFieldDefaultValue":      configFieldDefaultValue,
-	"configFieldTestValue":         configFieldTestValue,
-	"configFieldMarkerTestValue":   configFieldMarkerTestValue,
+	"isVariadicArg":        isVariadicLangType,
+	"defaultValue":         defaultValue,
+	"defaultFieldValue":    defaultFieldValue,
+	"configFieldTestValue": configFieldTestValue,
 	"usesSummary": func(fct CliFunction, cmds *CommandLineCommands) bool {
 		return (&fct).UsesSummary(cmds)
 	},
@@ -118,109 +113,60 @@ var templateFuncMap = maps.Merge(template.FuncMap{
 	"canGenerateSummaryValidationTest": func(fct CliFunction, cmds *CommandLineCommands) bool {
 		return (&fct).CanGenerateSummaryValidationTest(cmds)
 	},
-	"suppressesRequiredValidation":   suppressesRequiredValidation,
-	"enumTypeName":                   enumTypeName,
-	"enumValueType":                  enumValueType,
-	"enumConstName":                  enumConstName,
-	"fieldEnumValidationRule":        fieldEnumValidationRule,
-	"fieldEnumStringValidationRule":  fieldEnumStringValidationRule,
-	"patternValidationRule":          patternValidationRule,
-	"constraintValidationRule":       constraintValidationRule,
-	"usesPresenceGuardForValidation": usesPresenceGuardForValidation,
-	"effectivePatternString":         effectivePatternStringTemplateValue,
-	"descriptionWithExamples":        descriptionWithExamples,
-	"descriptionWithMetadata":        descriptionWithMetadata,
-	"descriptionWithDeprecation":     descriptionWithDeprecation,
-	"deprecationNoticeDetails":       deprecationNoticeDetails,
-	"cobraDeprecationMessage":        cobraDeprecationMessage,
-	"hasEnum":                        hasEnum,
-	"hasGeneratedEnumType":           hasGeneratedEnumType,
-	"parameterType":                  parameterType,
-	"documentedAdditionalTypeFieldType": func(typeName string, fieldDef EntityField) string {
-		return documentedAdditionalTypeFieldType(typeName, &fieldDef)
-	},
-	"documentedConfigFieldType": func(specName string, cfg ConfigurationOption) string {
-		return documentedConfigFieldType(specName, &cfg)
-	},
-	"cliConfigTestImports":                     cliConfigTestImports,
-	"shouldAssignCLIConfigTestValue":           shouldAssignCLIConfigTestValue,
-	"cliConfigTestForbiddenRule":               cliConfigTestForbiddenRule,
-	"firstVisibleCLICommand":                   firstVisibleCLICommand,
-	"firstVisibleResultCLICommand":             firstVisibleResultCLICommand,
-	"documentedInterfaceMethodSignature":       documentedInterfaceMethodSignature,
-	"documentedCLIOptions":                     documentedCLIOptions,
-	"documentedCLIOptionsFromConfig":           documentedCLIOptionsFromConfig,
-	"parameterTypeFromBase":                    parameterTypeFromBase,
-	"methodArgumentType":                       methodArgumentType,
-	"methodArgumentTypeFromBase":               methodArgumentTypeFromBase,
-	"isVariadicParameter":                      isVariadicParameter,
-	"isLastIndex":                              func(index, total int) bool { return total > 0 && index == total-1 },
-	"toCamel":                                  toCamelCase,
-	"toSnake":                                  toSnakeCase,
-	"toKebab":                                  toKebabCase,
-	"toPascal":                                 toPascalCase,
-	"quote":                                    withQuote,
-	"quoteDescription":                         quoteDescription,
-	"renderImport":                             renderImport,
-	"toPackageName":                            toPackageName,
-	"additionalTypeImports":                    additionalTypeImports,
-	"optionImports":                            optionImports,
-	"configExtraImports":                       configExtraImports,
-	"cliConfigExtraImports":                    cliConfigExtraImports,
-	"cliImplementationExtraImports":            cliImplementationExtraImports,
-	"cliWrapperExtraImports":                   cliWrapperExtraImports,
-	"interfaceExtraImports":                    interfaceExtraImports,
-	"typesExtraImports":                        typesExtraImports,
-	"groupAdditionalTypesByPackage":            groupAdditionalTypesByPackage,
-	"hasSingleDefaultTypesPackage":             hasSingleDefaultTypesPackage,
-	"sortedAdditionalTypePackages":             sortedAdditionalTypePackages,
-	"optionSetStructName":                      optionSetStructName,
-	"optionSetOptionTypeName":                  optionSetOptionTypeName,
-	"optionSetBuilderFunctionName":             optionSetBuilderFunctionName,
-	"optionFunctionUsesBooleanShortcut":        optionFunctionUsesBooleanShortcut,
-	"optionFunctionSingleParameter":            optionFunctionSingleParameter,
-	"optionFunctionName":                       optionFunctionName,
-	"optionWithoutFunctionName":                optionWithoutFunctionName,
-	"optionParameterType":                      optionParameterType,
-	"optionFieldEnumValidationRule":            optionFieldEnumValidationRule,
-	"optionParameterWrapperTypeName":           optionParameterWrapperTypeName,
-	"optionParameterValueFieldName":            optionParameterValueFieldName,
-	"optionParameterMapstructureTag":           optionParameterMapstructureTag,
-	"optionParameterValueFieldMapstructureTag": optionParameterValueFieldMapstructureTag,
-	"optionParameterValueSelector":             optionParameterValueSelector,
-	"optionParameterEnabledSelector":           optionParameterEnabledSelector,
-	"optionParameterConditionExpression":       optionParameterConditionExpression,
-	"optionEnabledFieldName":                   func() string { return optionEnabledFieldName },
-	"optionAsListMethodName":                   func() string { return optionAsListMethodName },
-	"optionAsIteratorMethodName":               func() string { return optionAsIteratorMethodName },
-	"optionSetHasConditionalValidationRules":   optionSetHasConditionalValidationRules,
-	"optionSetConstraintValidationRules":       optionSetConstraintValidationRules,
-	"optionFunctionSignature":                  optionFunctionSignature,
-	"optionBooleanParameterValueExpression":    optionBooleanParameterValueExpression,
-	"optionSetParameterValueSelector":          optionSetParameterValueSelector,
-	"optionSetParameterEnabledSelector":        optionSetParameterEnabledSelector,
-	"optionSetParameterCloneStatements":        optionSetParameterCloneStatements,
-	"optionSetFunctionAssignments":             optionSetFunctionAssignments,
-	"togetherOptionParameterDefaultValue":      togetherOptionParameterDefaultValue,
-	"goComment":                                goComment,
-	"nowYear":                                  nowYear,
-	"toURIEncoded":                             toURIEncoded,
-	"linkToManifest":                           linkToManifest,
-	"runSkillName":                             runSkillName,
-	"installSkillName":                         installSkillName,
-	"githubActionSkillName":                    githubActionSkillName,
-	"hasCloudCommands":                         isCallCloudTrue,
+	"suppressesRequiredValidation": suppressesRequiredValidation,
+	"enumTypeName":                 enumTypeName,
+	"enumValueType":                enumValueType,
+	"enumConstName":                enumConstName,
+	"fieldEnumValidationRule":      fieldEnumValidationRule,
+	"descriptionWithExamples":      descriptionWithExamples,
+	"descriptionWithMetadata":      descriptionWithMetadata,
+	"hasEnum":                      hasEnum,
+	"parameterType":                parameterType,
+	"parameterTypeFromBase":        parameterTypeFromBase,
+	"methodArgumentType":           methodArgumentType,
+	"methodArgumentTypeFromBase":   methodArgumentTypeFromBase,
+	"isVariadicParameter":          isVariadicParameter,
+	"isLastIndex":                  func(index, total int) bool { return total > 0 && index == total-1 },
+	"toCamel":                      toCamelCase,
+	"toSnake":                      toSnakeCase,
+	"toKebab":                      toKebabCase,
+	"toPascal":                     toPascalCase,
+	"quote":                        withQuote,
+	"quoteDescription":             quoteDescription,
+	"toPackageName":                toPackageName,
+	"sortedAdditionalTypePackages": sortedAdditionalTypePackages,
+	"goComment":                    goComment,
+	"nowYear":                      nowYear,
+	"toURIEncoded":                 toURIEncoded,
+	"linkToManifest":               linkToManifest,
+	"hasCloudCommands":             isCallCloudTrue,
 	"toCLIArgNameConstantRef": func(cliFuncName, arg string, isRoot bool) string {
 		return getArgName(cliFuncName, arg, "", isRoot)
 	},
-	"dereferenceString":         ptr.Deref[string],
-	"moduleRoot":                moduleRoot,
-	"sdkModuleRoot":             sdkModuleRoot,
-	"cliModuleRoot":             cliModuleRoot,
-	"importPrefix":              importPrefix,
-	"repositoryURL":             repositoryURL,
-	"hasSecretStringParameters": hasSecretStringParameters,
-}, gitHubFuncMap)
+	"dereferenceString":          ptr.Deref[string],
+	"moduleRoot":                 moduleRoot,
+	"sdkModuleRoot":              sdkModuleRoot,
+	"cliModuleRoot":              cliModuleRoot,
+	"importPrefix":               importPrefix,
+	"repositoryURL":              repositoryURL,
+	"isHostedOnGitHub":           isHostedOnGitHub,
+	"linkToFileOnGitHub":         linkToFileOnGitHub,
+	"repositoryLocationOnGitHub": repositoryLocationOnGitHub,
+}
+
+var templateFuncMap = maps.Merge(
+	sharedFuncMap,
+	additionalTypesFuncMap,
+	configurationFuncMap,
+	documentationFuncMap,
+	enumFuncMap,
+	gitHubFuncMap,
+	importFuncMap,
+	optionsFuncMap,
+	secretFuncMap,
+	skillFuncMap,
+	validationFuncMap,
+)
 
 func stripHTTPScheme(value string) string {
 	value = strings.TrimSpace(value)
@@ -273,6 +219,11 @@ func cliModuleRoot(spec *SDKSpecification) string {
 
 func importPrefix(spec *SDKSpecification) string {
 	return strings.TrimSuffix(interfaceNamespace(spec), urlPathSeparator)
+}
+
+// normalisePackageName trims surrounding whitespace from a distribution package name.
+func normalisePackageName(value string) string {
+	return strings.TrimSpace(value)
 }
 
 func defaultRepositoryURL(packageName string) string {

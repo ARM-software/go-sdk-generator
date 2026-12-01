@@ -11,11 +11,44 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"text/template"
 
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/field"
 	"github.com/ARM-software/golang-utils/utils/reflection"
 )
+
+var optionsFuncMap = template.FuncMap{
+	"optionImports":                            optionImports,
+	"optionSetStructName":                      optionSetStructName,
+	"optionSetOptionTypeName":                  optionSetOptionTypeName,
+	"optionSetBuilderFunctionName":             optionSetBuilderFunctionName,
+	"optionFunctionUsesBooleanShortcut":        optionFunctionUsesBooleanShortcut,
+	"optionFunctionSingleParameter":            optionFunctionSingleParameter,
+	"optionFunctionName":                       optionFunctionName,
+	"optionWithoutFunctionName":                optionWithoutFunctionName,
+	"optionParameterType":                      optionParameterType,
+	"optionFieldEnumValidationRule":            optionFieldEnumValidationRule,
+	"optionParameterWrapperTypeName":           optionParameterWrapperTypeName,
+	"optionParameterValueFieldName":            optionParameterValueFieldName,
+	"optionParameterMapstructureTag":           optionParameterMapstructureTag,
+	"optionParameterValueFieldMapstructureTag": optionParameterValueFieldMapstructureTag,
+	"optionParameterValueSelector":             optionParameterValueSelector,
+	"optionParameterEnabledSelector":           optionParameterEnabledSelector,
+	"optionParameterConditionExpression":       optionParameterConditionExpression,
+	"optionEnabledFieldName":                   func() string { return optionEnabledFieldName },
+	"optionAsListMethodName":                   func() string { return optionAsListMethodName },
+	"optionAsIteratorMethodName":               func() string { return optionAsIteratorMethodName },
+	"optionSetHasConditionalValidationRules":   optionSetHasConditionalValidationRules,
+	"optionSetConstraintValidationRules":       optionSetConstraintValidationRules,
+	"optionFunctionSignature":                  optionFunctionSignature,
+	"optionBooleanParameterValueExpression":    optionBooleanParameterValueExpression,
+	"optionSetParameterValueSelector":          optionSetParameterValueSelector,
+	"optionSetParameterEnabledSelector":        optionSetParameterEnabledSelector,
+	"optionSetParameterCloneStatements":        optionSetParameterCloneStatements,
+	"optionSetFunctionAssignments":             optionSetFunctionAssignments,
+	"togetherOptionParameterDefaultValue":      togetherOptionParameterDefaultValue,
+}
 
 const (
 	defaultOptionPackage       = "options"

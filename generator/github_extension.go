@@ -23,8 +23,6 @@ import (
 )
 
 var gitHubFuncMap = template.FuncMap{
-	"isHostedOnGitHub":                             isHostedOnGitHub,
-	"repositoryLocationOnGitHub":                   repositoryLocationOnGitHub,
 	"githubPagesURL":                               githubPagesURL,
 	"githubPagesThirdPartyIPReportURL":             githubPagesThirdPartyIPReportURL,
 	"projectOwnGitHubActionsLocation":              projectOwnGitHubActionsLocation,
