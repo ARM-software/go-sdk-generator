@@ -31,76 +31,78 @@ import (
 //go:generate go tool go-jsonschema -p generator ../generator/schema/schema.yml -o ../generator/types.gen.go --struct-name-from-title --capitalization SDK
 
 const (
-	copilotFile                  = "templates/copilot-instructions.md.tmpl"
-	agentFile                    = "templates/agent.md.tmpl"
-	cliSkillFile                 = "templates/cli.skill.md.tmpl"
-	githubActionSkillFile        = "templates/github-action.skill.md.tmpl"
-	installSkillFile             = "templates/install.skill.md.tmpl"
-	skillsGuideFile              = "templates/agent-skills.md.tmpl"
-	skillsWorkflowFile           = "templates/skills.yml.tmpl"
-	actionDefinitionFile         = "templates/action.yml.tmpl"
-	actionSharedScriptFile       = "templates/install-and-run.sh.tmpl"
-	precommitConfigFile          = "templates/preconfig.yaml.tmpl"
-	editorConfigFile             = "templates/editorconfig.tmpl"
-	implementationFile           = "templates/implementation.go.tmpl"
-	implementationCLIFile        = "templates/implementation.cli.go.tmpl"
-	implementationWrapperCLIFile = "templates/wrapper.cli.go.tmpl"
-	secretUtilCLIFile            = "templates/secretutil.go.tmpl"
-	interfaceFile                = "templates/interface.go.tmpl"
-	interfaceEnumFile            = "templates/interface.enums.go.tmpl"
-	configCLIFile                = "templates/config.cli.go.tmpl"
-	configCLITestFile            = "templates/config.cli_test.go.tmpl"
-	configCLIEnumFile            = "templates/config.cli.enums.go.tmpl"
-	configFile                   = "templates/config.go.tmpl"
-	configEnumFile               = "templates/config.enums.go.tmpl"
-	cliFile                      = "templates/cli.go.tmpl"
-	readmeFile                   = "templates/readme.md.tmpl"
-	documentationFile            = "templates/documentation.md.tmpl"
-	rootCliFile                  = "templates/root.go.tmpl"
-	mainCliFile                  = "templates/main.go.tmpl"
-	typesFile                    = "templates/types.go.tmpl"
-	typesEnumFile                = "templates/types.enums.go.tmpl"
-	optionsFile                  = "templates/options.go.tmpl"
-	optionsEnumFile              = "templates/options.enums.go.tmpl"
-	goWorkFile                   = "templates/go.work.tmpl"
-	goModSdkFile                 = "templates/go.mod.sdk.tmpl"
-	goModCliFile                 = "templates/go.mod.cli.tmpl"
-	codeOfConductFile            = "templates/CODE_OF_CONDUCT.md.tmpl"
-	securityFile                 = "templates/SECURITY.md.tmpl"
-	dockerFile                   = "templates/Dockerfile.tmpl"
-	ociDockerfileAlpineFile      = "templates/Dockerfile.oci.alpine.tmpl"
-	ociDockerfileUbuntuFile      = "templates/Dockerfile.oci.ubuntu.tmpl"
-	pyprojectFile                = "templates/pyproject.toml.tmpl"
-	modulePropertiesFile         = "templates/module.properties.tmpl"
-	knownIssuesFile              = "templates/KNOWN_ISSUES.md.tmpl"
-	developmentFile              = "templates/DEVELOPMENT.md.tmpl"
-	contribFile                  = "templates/CONTRIBUTING.md.tmpl"
-	codeOwnersFile               = "templates/CODEOWNERS.tmpl"
-	dependabotFile               = "templates/dependabot.yml.tmpl"
-	dependabotPublicFile         = "templates/dependabot.public.yml.tmpl"
-	prTemplateFile               = "templates/PULL_REQUEST_TEMPLATE.md.tmpl"
-	qltyTemplateFile             = "templates/qlty.toml.tmpl"
-	qltyTrivyFile                = "templates/qlty.trivy.yaml.tmpl"
-	qltyOSVScannerFile           = "templates/qlty.osv-scanner.sh.tmpl"
-	ciWorkflowFile               = "templates/ci.yml.tmpl"
-	ciWorkflowPublicFile         = "templates/ci.public.yml.tmpl"
-	lintActionsWorkflowFile      = "templates/lint-actions.yml.tmpl"
-	upgradeGeneratorWorkflowFile = "templates/upgrade-generator.yml.tmpl"
-	dependabotWorkflowFile       = "templates/dependabot.workflow.yml.tmpl"
-	dependabotWorkflowPublicFile = "templates/dependabot.public.workflow.yml.tmpl"
-	sbomWorkflowPublicFile       = "templates/sbom.public.yml.tmpl"
-	licensingWorkflowFile        = "templates/licensing.yml.tmpl"
-	releaseWorkflowFile          = "templates/release.yml.tmpl"
-	releaseWorkflowPublicFile    = "templates/release.public.yml.tmpl"
-	goreleaserFile               = "templates/goreleaser.yaml.tmpl"
-	goreleaserLibraryFile        = "templates/goreleaser-library.yaml.tmpl"
-	golangciFile                 = "templates/golangci.yaml.tmpl"
-	golangciPrecommitFile        = "templates/golangci.pre-commit.yaml.tmpl"
-	preinstallFile               = "templates/pre.sh.tmpl"
-	gitignoreFile                = "templates/gitignore.tmpl"
-	gitAttributesFile            = "templates/gitattributes.tmpl"
-	checkovFile                  = "templates/checkov.yaml.tmpl"
-	yamlLintFile                 = "templates/yamllint.tmpl"
+	copilotFile                     = "templates/copilot-instructions.md.tmpl"
+	agentFile                       = "templates/agent.md.tmpl"
+	cliSkillFile                    = "templates/cli.skill.md.tmpl"
+	githubActionSkillFile           = "templates/github-action.skill.md.tmpl"
+	installSkillFile                = "templates/install.skill.md.tmpl"
+	skillsGuideFile                 = "templates/agent-skills.md.tmpl"
+	skillsWorkflowFile              = "templates/skills.yml.tmpl"
+	actionDefinitionFile            = "templates/action.yml.tmpl"
+	actionSharedScriptFile          = "templates/install-and-run.sh.tmpl"
+	precommitConfigFile             = "templates/preconfig.yaml.tmpl"
+	editorConfigFile                = "templates/editorconfig.tmpl"
+	implementationFile              = "templates/implementation.go.tmpl"
+	implementationCLIFile           = "templates/implementation.cli.go.tmpl"
+	implementationWrapperCLIFile    = "templates/wrapper.cli.go.tmpl"
+	secretUtilCLIFile               = "templates/secretutil.go.tmpl"
+	interfaceFile                   = "templates/interface.go.tmpl"
+	interfaceEnumFile               = "templates/interface.enums.go.tmpl"
+	configCLIFile                   = "templates/config.cli.go.tmpl"
+	configCLITestFile               = "templates/config.cli_test.go.tmpl"
+	configCLIEnumFile               = "templates/config.cli.enums.go.tmpl"
+	configFile                      = "templates/config.go.tmpl"
+	configEnumFile                  = "templates/config.enums.go.tmpl"
+	cliFile                         = "templates/cli.go.tmpl"
+	readmeFile                      = "templates/readme.md.tmpl"
+	documentationFile               = "templates/documentation.md.tmpl"
+	rootCliFile                     = "templates/root.go.tmpl"
+	mainCliFile                     = "templates/main.go.tmpl"
+	typesFile                       = "templates/types.go.tmpl"
+	typesEnumFile                   = "templates/types.enums.go.tmpl"
+	optionsFile                     = "templates/options.go.tmpl"
+	optionsEnumFile                 = "templates/options.enums.go.tmpl"
+	goWorkFile                      = "templates/go.work.tmpl"
+	goModSdkFile                    = "templates/go.mod.sdk.tmpl"
+	goModCliFile                    = "templates/go.mod.cli.tmpl"
+	codeOfConductFile               = "templates/CODE_OF_CONDUCT.md.tmpl"
+	securityFile                    = "templates/SECURITY.md.tmpl"
+	dockerFile                      = "templates/Dockerfile.tmpl"
+	ociDockerfileAlpineFile         = "templates/Dockerfile.oci.alpine.tmpl"
+	ociDockerfileUbuntuFile         = "templates/Dockerfile.oci.ubuntu.tmpl"
+	pyprojectFile                   = "templates/pyproject.toml.tmpl"
+	modulePropertiesFile            = "templates/module.properties.tmpl"
+	knownIssuesFile                 = "templates/KNOWN_ISSUES.md.tmpl"
+	developmentFile                 = "templates/DEVELOPMENT.md.tmpl"
+	contribFile                     = "templates/CONTRIBUTING.md.tmpl"
+	codeOwnersFile                  = "templates/CODEOWNERS.tmpl"
+	dependabotFile                  = "templates/dependabot.yml.tmpl"
+	dependabotPublicFile            = "templates/dependabot.public.yml.tmpl"
+	prTemplateFile                  = "templates/PULL_REQUEST_TEMPLATE.md.tmpl"
+	qltyTemplateFile                = "templates/qlty.toml.tmpl"
+	qltyTrivyFile                   = "templates/qlty.trivy.yaml.tmpl"
+	qltyOSVScannerFile              = "templates/qlty.osv-scanner.sh.tmpl"
+	ciWorkflowFile                  = "templates/ci.yml.tmpl"
+	ciWorkflowPublicFile            = "templates/ci.public.yml.tmpl"
+	lintActionsWorkflowFile         = "templates/lint-actions.yml.tmpl"
+	upgradeGeneratorWorkflowFile    = "templates/upgrade-generator.yml.tmpl"
+	dependabotWorkflowFile          = "templates/dependabot.workflow.yml.tmpl"
+	dependabotWorkflowPublicFile    = "templates/dependabot.public.workflow.yml.tmpl"
+	sbomWorkflowPublicFile          = "templates/sbom.public.yml.tmpl"
+	licensingWorkflowFile           = "templates/licensing.yml.tmpl"
+	releaseWorkflowFile             = "templates/release.yml.tmpl"
+	releaseWorkflowPublicFile       = "templates/release.public.yml.tmpl"
+	goreleaserFile                  = "templates/goreleaser.yaml.tmpl"
+	goreleaserLibraryFile           = "templates/goreleaser-library.yaml.tmpl"
+	golangciFile                    = "templates/golangci.yaml.tmpl"
+	golangciPrecommitFile           = "templates/golangci.pre-commit.yaml.tmpl"
+	preinstallFile                  = "templates/pre.sh.tmpl"
+	gitignoreFile                   = "templates/gitignore.tmpl"
+	gitAttributesFile               = "templates/gitattributes.tmpl"
+	checkovFile                     = "templates/checkov.yaml.tmpl"
+	yamlLintFile                    = "templates/yamllint.tmpl"
+	defaultAutomationCommitterName  = "Arm Online Services"
+	defaultAutomationCommitterEmail = "monty-bot@arm.com"
 )
 
 type generatedFileGroupDefinition struct {
@@ -322,6 +324,28 @@ type DataModel struct {
 	RootArgConsts                 []ArgDefinition
 	RootFlagRegistrations         []FlagRegistration
 	RootEnvVarBindings            []ArgFlagBindingInfo
+}
+
+func (d *DataModel) AutomationCommitterName() string {
+	if d != nil && d.Specification.AutomationCommitter != nil {
+		if name := strings.TrimSpace(d.Specification.AutomationCommitter.Name); name != "" {
+			return name
+		}
+	}
+	return defaultAutomationCommitterName
+}
+
+func (d *DataModel) AutomationCommitterEmail() string {
+	if d != nil && d.Specification.AutomationCommitter != nil {
+		if email := strings.TrimSpace(d.Specification.AutomationCommitter.Email); email != "" {
+			return email
+		}
+	}
+	return defaultAutomationCommitterEmail
+}
+
+func (d *DataModel) AutomationCommitterIdentity() string {
+	return fmt.Sprintf("%s <%s>", d.AutomationCommitterName(), d.AutomationCommitterEmail())
 }
 
 type GenerationOutput struct {
@@ -567,9 +591,7 @@ func Generate(ctx context.Context, logger logs.Loggers, cfg *config.SDKGenerator
 	if onGithub {
 		templatesToPopulate.addStateFile(selectedDependabotFile, filesystem.FilePathJoin(localFs, cfg.Output, ".github", "dependabot.yml"), overwriteRules.enabled, true)
 		templatesToPopulate.addStateFile(prTemplateFile, filesystem.FilePathJoin(localFs, cfg.Output, ".github", "PULL_REQUEST_TEMPLATE.md"), overwriteRules.enabled, true)
-		if !sdk.Specification.Public {
-			templatesToPopulate.addStateFile(codeOwnersFile, filesystem.FilePathJoin(localFs, cfg.Output, ".github", "CODEOWNERS"), overwriteRules.enabled, true)
-		}
+		templatesToPopulate.addStateFile(codeOwnersFile, filesystem.FilePathJoin(localFs, cfg.Output, ".github", "CODEOWNERS"), overwriteRules.enabled && !sdk.Specification.Public, true)
 		templatesToPopulate.addStateFile(selectedCIWorkflowFile, filesystem.FilePathJoin(localFs, cfg.Output, ".github", "workflows", "ci.yml"), overwriteRules.enabled, true)
 		templatesToPopulate.addStateFile(upgradeGeneratorWorkflowFile, filesystem.FilePathJoin(localFs, cfg.Output, ".github", "workflows", "upgrade-generator.yml"), overwriteRules.enabled, true)
 		templatesToPopulate.addStateFile(selectedDependabotWorkflowFile, filesystem.FilePathJoin(localFs, cfg.Output, ".github", "workflows", "dependabot.yml"), overwriteRules.enabled, true)

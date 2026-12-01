@@ -165,6 +165,8 @@ properties:
         description: |
           Whether the project is public.
           Public projects are expected not to rely on private dependencies or need access to private resources.
+      automation_committer:
+        $ref: "#/$defs/automation_committer"
       tag_latest:
         type: boolean
         default: false
@@ -818,6 +820,24 @@ $defs:
       registry:
         type: string
         description: The registry within Artifactory used for the public release upload job.
+    additionalProperties: false
+  automation_committer:
+    type: object
+    description: |
+      Git committer identity to use for workflow-generated commits and pull requests.
+      When omitted, generated GitHub automation defaults to Arm Online Services <monty-bot@arm.com>.
+    required:
+      - name
+      - email
+    properties:
+      name:
+        type: string
+        minLength: 1
+        description: The Git committer name for workflow-generated changes.
+      email:
+        type: string
+        minLength: 1
+        description: The Git committer email for workflow-generated changes.
     additionalProperties: false
   # Copied from https://github.com/opencontainers/image-spec/blob/main/schema/defs.json
   # (`#/definitions/mapStringString`) so this schema stays self-contained.
