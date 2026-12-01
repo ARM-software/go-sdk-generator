@@ -2,7 +2,7 @@
 
 module github.com/ARM-software/go-sdk-generator/generator
 
-go 1.27.3
+go 1.27
 
 tool (
 	github.com/atombender/go-jsonschema
