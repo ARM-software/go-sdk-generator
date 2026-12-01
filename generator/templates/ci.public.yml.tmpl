@@ -163,10 +163,17 @@ jobs:
       - name: Update copyright headers after generation
         run: cd-license-files
 {{ end }}
+      - name: Update Go version references
+        uses: ARM-software/update-go-action@v1
+        with:
+          dockerfile: Dockerfile.{{ .Specification.MainModule }}
+          no-commit: true
       - name: Commit generated changes
-        uses: stefanzweifel/git-auto-commit-action@v5
+        uses: stefanzweifel/git-auto-commit-action@v7
         with:
           commit_message: "chore: regenerate generated files"
+          commit_user_name: "{{ .AuthoringBotName }}"
+          commit_user_email: "{{ .AuthoringBotEmail }}"
       - name: Report failure if needed
         if: ${{ "{{" }} failure() }}
         run: |

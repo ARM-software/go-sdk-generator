@@ -22,6 +22,7 @@ SDK definition
 | specification.description | `string` |  | string |  | A human-readable description.<br />Multiline YAML descriptions using `\|` are supported. |
 | specification.repository_url | `string` |  | string |  | The URL where the project's repository is hosted.<br />Defaults to https://github.com/Arm-Debug/{package_name} when omitted.<br />GitHub-specific links are generated only when this is a GitHub repository URL.<br />Other forges are not currently supported for GitHub-specific outputs. |
 | specification.public | `boolean` |  | boolean | `false` | Whether the project is public.<br />Public projects are expected not to rely on private dependencies or need access to private resources. |
+| specification.authoring | `object` |  | [authoring](#authoring) |  |  |
 | specification.tag_latest | `boolean` |  | boolean | `false` | Automatically maintain a `latest` tag pointing to the most recent stable release.<br />Consumers can follow published releases without changing their references, rather than tracking a development branch.<br />This convenience sacrifices reproducibility and may introduce breaking changes. |
 | specification.update_copyright_headers | `boolean` |  | boolean | `true` | Automatically maintain source-file copyright headers, which identify copyright holders,<br />applicable years and SPDX licence identifiers. These headers establish attribution,<br />clarify licensing terms and support automated licence checks.<br />On GitHub, enabling this adds a workflow that updates headers on pull requests and<br />periodically proposes maintenance changes; generator upgrades also refresh headers. |
 | specification.disable_dependabot_generator_workflow | `boolean` |  | boolean | `false` | Disable automatic Upgrade Generator workflow runs on Dependabot pull requests.<br />Scheduled and manually triggered generator upgrades remain enabled.<br />Set this to true when the repository uses unreleased generator features that<br />the released generator action cannot yet handle. |
@@ -356,6 +357,43 @@ release workflow to a public Artifactory registry.
 | -------- | ---- | -------- | --------------- | ----------- |
 | artifactory_host | `string` | ✅ | string | The public Artifactory host used for the follow-up release upload job. |
 | registry | `string` | ✅ | string | The registry within Artifactory used for the public release upload job. |
+
+## authoring
+
+Repository authoring and maintainer metadata used in generated project files.
+
+#### Type: `object`
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| codeowners | `array` |  | string | `[]` | Default CODEOWNERS entries for the repository-wide `*` pattern.<br />When omitted, public repositories default to no explicit owners and non-public repositories default to `@Arm-Debug/services`. |
+| support_contacts | `array` |  | string | `["support@arm.com"]` | Private maintainer contact paths to mention in generated policy and support files.<br />Entries may be email addresses, URLs, team aliases, or other repository-specific contact strings. |
+| maintainers | `array` |  | [authoring_maintainer](#authoring_maintainer) |  | Maintainers to use in generated package metadata.<br />The first maintainer is used where a target format supports only one maintainer field. |
+| bot | `object` |  | [authoring_bot](#authoring_bot) | `{"name": "Arm Online Services", "email": "monty-bot@arm.com"}` |  |
+
+## authoring_maintainer
+
+Maintainer identity used in generated package metadata.
+
+#### Type: `object`
+
+> ⚠️ Additional properties are not allowed.
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| name | `string` | ✅ | Length: `string >= 1` | `"Arm Online Services"` | The maintainer display name. |
+| email | `string` | ✅ | Length: `string >= 1` | `"monty-bot@arm.com"` | The maintainer email address. |
+
+## authoring_bot
+
+Bot or automation identity used in generated workflow metadata.
+
+#### Type: `object`
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| name | `string` | ✅ | Length: `string >= 1` | `"Arm Online Services"` | The bot or automation display name. |
+| email | `string` | ✅ | Length: `string >= 1` | `"monty-bot@arm.com"` | The bot or automation email address. |
 
 ## oci_map_string_string
 

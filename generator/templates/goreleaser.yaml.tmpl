@@ -52,7 +52,7 @@ nfpms:
       - rpm
     id: linux-packages
     license: {{ .Specification.Licence }}
-    maintainer: Arm Online Services <monty-bot@arm.com>
+    maintainer: {{ .PrimaryMaintainerName }} <{{ .PrimaryMaintainerEmail }}>
     description: |-
       {{ .Specification.Description }}
     contents:
@@ -73,7 +73,7 @@ nfpms:
       - apk
     id: alpine-package
     license: {{ .Specification.Licence }}
-    maintainer: Arm Online Services <monty-bot@arm.com>
+    maintainer: {{ .PrimaryMaintainerName }} <{{ .PrimaryMaintainerEmail }}>
     description: |-
       {{ .Specification.Description }}
     contents:

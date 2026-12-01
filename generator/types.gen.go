@@ -14,6 +14,165 @@ import "reflect"
 import "regexp"
 import "strings"
 import "time"
+import "unicode/utf8"
+
+// Repository authoring and maintainer metadata used in generated project files.
+type Authoring struct {
+	// Bot corresponds to the JSON schema field "bot".
+	Bot AuthoringBot `json:"bot,omitempty,omitzero" yaml:"bot,omitempty" mapstructure:"bot,omitempty"`
+
+	// Default CODEOWNERS entries for the repository-wide `*` pattern.
+	// When omitted, public repositories default to no explicit owners and non-public
+	// repositories default to `@Arm-Debug/services`.
+	//
+	Codeowners []string `json:"codeowners,omitempty,omitzero" yaml:"codeowners,omitempty" mapstructure:"codeowners,omitempty"`
+
+	// Maintainers to use in generated package metadata.
+	// The first maintainer is used where a target format supports only one maintainer
+	// field.
+	//
+	Maintainers []AuthoringMaintainer `json:"maintainers,omitempty,omitzero" yaml:"maintainers,omitempty" mapstructure:"maintainers,omitempty"`
+
+	// Private maintainer contact paths to mention in generated policy and support
+	// files.
+	// Entries may be email addresses, URLs, team aliases, or other
+	// repository-specific contact strings.
+	//
+	SupportContacts []string `json:"support_contacts,omitempty,omitzero" yaml:"support_contacts,omitempty" mapstructure:"support_contacts,omitempty"`
+
+	AdditionalProperties interface{} `mapstructure:",remain"`
+}
+
+// Bot or automation identity used in generated workflow metadata.
+type AuthoringBot struct {
+	// The bot or automation email address.
+	Email string `json:"email" yaml:"email" mapstructure:"email"`
+
+	// The bot or automation display name.
+	Name string `json:"name" yaml:"name" mapstructure:"name"`
+
+	AdditionalProperties interface{} `mapstructure:",remain"`
+}
+
+// UnmarshalJSON implements json.Unmarshaler.
+func (j *AuthoringBot) UnmarshalJSON(value []byte) error {
+	var raw map[string]interface{}
+	if err := json.Unmarshal(value, &raw); err != nil {
+		return err
+	}
+	if _, ok := raw["email"]; raw != nil && !ok {
+		return fmt.Errorf("field email in AuthoringBot: required")
+	}
+	if _, ok := raw["name"]; raw != nil && !ok {
+		return fmt.Errorf("field name in AuthoringBot: required")
+	}
+	type Plain AuthoringBot
+	var plain Plain
+	if err := json.Unmarshal(value, &plain); err != nil {
+		return err
+	}
+	if v, ok := raw["email"]; !ok || v == nil {
+		plain.Email = "monty-bot@arm.com"
+	}
+	if utf8.RuneCountInString(string(plain.Email)) < 1 {
+		return fmt.Errorf("field %s length: must be >= %d", "email", 1)
+	}
+	if v, ok := raw["name"]; !ok || v == nil {
+		plain.Name = "Arm Online Services"
+	}
+	if utf8.RuneCountInString(string(plain.Name)) < 1 {
+		return fmt.Errorf("field %s length: must be >= %d", "name", 1)
+	}
+	st := reflect.TypeOf(Plain{})
+	for i := range st.NumField() {
+		delete(raw, st.Field(i).Name)
+		delete(raw, strings.Split(st.Field(i).Tag.Get("json"), ",")[0])
+	}
+	if err := mapstructure.Decode(raw, &plain.AdditionalProperties); err != nil {
+		return err
+	}
+	*j = AuthoringBot(plain)
+	return nil
+}
+
+// Maintainer identity used in generated package metadata.
+type AuthoringMaintainer struct {
+	// The maintainer email address.
+	Email string `json:"email" yaml:"email" mapstructure:"email"`
+
+	// The maintainer display name.
+	Name string `json:"name" yaml:"name" mapstructure:"name"`
+}
+
+// UnmarshalJSON implements json.Unmarshaler.
+func (j *AuthoringMaintainer) UnmarshalJSON(value []byte) error {
+	var raw map[string]interface{}
+	if err := json.Unmarshal(value, &raw); err != nil {
+		return err
+	}
+	if _, ok := raw["email"]; raw != nil && !ok {
+		return fmt.Errorf("field email in AuthoringMaintainer: required")
+	}
+	if _, ok := raw["name"]; raw != nil && !ok {
+		return fmt.Errorf("field name in AuthoringMaintainer: required")
+	}
+	type Plain AuthoringMaintainer
+	var plain Plain
+	if err := json.Unmarshal(value, &plain); err != nil {
+		return err
+	}
+	if v, ok := raw["email"]; !ok || v == nil {
+		plain.Email = "monty-bot@arm.com"
+	}
+	if utf8.RuneCountInString(string(plain.Email)) < 1 {
+		return fmt.Errorf("field %s length: must be >= %d", "email", 1)
+	}
+	if v, ok := raw["name"]; !ok || v == nil {
+		plain.Name = "Arm Online Services"
+	}
+	if utf8.RuneCountInString(string(plain.Name)) < 1 {
+		return fmt.Errorf("field %s length: must be >= %d", "name", 1)
+	}
+	*j = AuthoringMaintainer(plain)
+	return nil
+}
+
+// UnmarshalJSON implements json.Unmarshaler.
+func (j *Authoring) UnmarshalJSON(value []byte) error {
+	var raw map[string]interface{}
+	if err := json.Unmarshal(value, &raw); err != nil {
+		return err
+	}
+	type Plain Authoring
+	var plain Plain
+	if err := json.Unmarshal(value, &plain); err != nil {
+		return err
+	}
+	if v, ok := raw["bot"]; !ok || v == nil {
+		plain.Bot = AuthoringBot{
+			Email: "monty-bot@arm.com",
+			Name:  "Arm Online Services",
+		}
+	}
+	if v, ok := raw["codeowners"]; !ok || v == nil {
+		plain.Codeowners = []string{}
+	}
+	if v, ok := raw["support_contacts"]; !ok || v == nil {
+		plain.SupportContacts = []string{
+			"support@arm.com",
+		}
+	}
+	st := reflect.TypeOf(Plain{})
+	for i := range st.NumField() {
+		delete(raw, st.Field(i).Name)
+		delete(raw, strings.Split(st.Field(i).Tag.Get("json"), ",")[0])
+	}
+	if err := mapstructure.Decode(raw, &plain.AdditionalProperties); err != nil {
+		return err
+	}
+	*j = Authoring(plain)
+	return nil
+}
 
 // A variable binding to a parameter
 type Binding struct {
@@ -2166,6 +2325,9 @@ type SDK struct {
 type SDKSpecification struct {
 	// AdditionalTypes corresponds to the JSON schema field "additional_types".
 	AdditionalTypes Types `json:"additional_types,omitempty,omitzero" yaml:"additional_types,omitempty" mapstructure:"additional_types,omitempty"`
+
+	// Authoring corresponds to the JSON schema field "authoring".
+	Authoring *Authoring `json:"authoring,omitempty,omitzero" yaml:"authoring,omitempty" mapstructure:"authoring,omitempty"`
 
 	// CiExtraPackages corresponds to the JSON schema field "ci_extra_packages".
 	CiExtraPackages CiExtraPackages `json:"ci_extra_packages,omitempty,omitzero" yaml:"ci_extra_packages,omitempty" mapstructure:"ci_extra_packages,omitempty"`

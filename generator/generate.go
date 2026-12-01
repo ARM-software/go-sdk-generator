@@ -101,6 +101,12 @@ const (
 	gitAttributesFile            = "templates/gitattributes.tmpl"
 	checkovFile                  = "templates/checkov.yaml.tmpl"
 	yamlLintFile                 = "templates/yamllint.tmpl"
+	defaultAuthoringBotName      = "Arm Online Services"
+	defaultAuthoringBotEmail     = "monty-bot@arm.com"
+	defaultMaintainerName        = "Arm Online Services"
+	defaultMaintainerEmail       = "monty-bot@arm.com"
+	defaultSupportContact        = "support@arm.com"
+	defaultNonPublicCodeOwner    = "@Arm-Debug/services"
 )
 
 type generatedFileGroupDefinition struct {
@@ -322,6 +328,85 @@ type DataModel struct {
 	RootArgConsts                 []ArgDefinition
 	RootFlagRegistrations         []FlagRegistration
 	RootEnvVarBindings            []ArgFlagBindingInfo
+}
+
+func trimNonEmptyStrings(values []string) []string {
+	return collection.Filter(collection.Map(values, strings.TrimSpace), func(value string) bool {
+		return !reflection.IsEmpty(value)
+	})
+}
+
+func (d *DataModel) CodeOwners() []string {
+	if d != nil && !reflection.IsEmpty(d.Specification.Authoring) {
+		if owners := trimNonEmptyStrings(d.Specification.Authoring.Codeowners); !reflection.IsEmpty(owners) {
+			return owners
+		}
+	}
+	if d != nil && d.Specification.Public {
+		return nil
+	}
+	return []string{defaultNonPublicCodeOwner}
+}
+
+func (d *DataModel) HasCodeOwners() bool {
+	return !reflection.IsEmpty(d.CodeOwners())
+}
+
+func (d *DataModel) SupportContacts() []string {
+	if d != nil && !reflection.IsEmpty(d.Specification.Authoring) {
+		if contacts := trimNonEmptyStrings(d.Specification.Authoring.SupportContacts); !reflection.IsEmpty(contacts) {
+			return contacts
+		}
+	}
+	return []string{defaultSupportContact}
+}
+
+func (d *DataModel) Maintainers() []AuthoringMaintainer {
+	if d != nil && !reflection.IsEmpty(d.Specification.Authoring) {
+		maintainers := collection.Filter(collection.Map(d.Specification.Authoring.Maintainers, func(maintainer AuthoringMaintainer) AuthoringMaintainer {
+			maintainer.Name = strings.TrimSpace(maintainer.Name)
+			maintainer.Email = strings.TrimSpace(maintainer.Email)
+			return maintainer
+		}), func(maintainer AuthoringMaintainer) bool {
+			return !collection.AnyTrue(reflection.IsEmpty(maintainer.Name), reflection.IsEmpty(maintainer.Email))
+		})
+		if !reflection.IsEmpty(maintainers) {
+			return maintainers
+		}
+	}
+	return []AuthoringMaintainer{{Name: defaultMaintainerName, Email: defaultMaintainerEmail}}
+}
+
+func (d *DataModel) PrimaryMaintainerName() string {
+	if maintainer, found := collection.First(d.Maintainers()); found {
+		return maintainer.Name
+	}
+	return defaultMaintainerName
+}
+
+func (d *DataModel) PrimaryMaintainerEmail() string {
+	if maintainer, found := collection.First(d.Maintainers()); found {
+		return maintainer.Email
+	}
+	return defaultMaintainerEmail
+}
+
+func (d *DataModel) AuthoringBotName() string {
+	if d != nil && !reflection.IsEmpty(d.Specification.Authoring) {
+		if name := strings.TrimSpace(d.Specification.Authoring.Bot.Name); !reflection.IsEmpty(name) {
+			return name
+		}
+	}
+	return defaultAuthoringBotName
+}
+
+func (d *DataModel) AuthoringBotEmail() string {
+	if d != nil && !reflection.IsEmpty(d.Specification.Authoring) {
+		if email := strings.TrimSpace(d.Specification.Authoring.Bot.Email); !reflection.IsEmpty(email) {
+			return email
+		}
+	}
+	return defaultAuthoringBotEmail
 }
 
 type GenerationOutput struct {
@@ -567,9 +652,7 @@ func Generate(ctx context.Context, logger logs.Loggers, cfg *config.SDKGenerator
 	if onGithub {
 		templatesToPopulate.addStateFile(selectedDependabotFile, filesystem.FilePathJoin(localFs, cfg.Output, ".github", "dependabot.yml"), overwriteRules.enabled, true)
 		templatesToPopulate.addStateFile(prTemplateFile, filesystem.FilePathJoin(localFs, cfg.Output, ".github", "PULL_REQUEST_TEMPLATE.md"), overwriteRules.enabled, true)
-		if !sdk.Specification.Public {
-			templatesToPopulate.addStateFile(codeOwnersFile, filesystem.FilePathJoin(localFs, cfg.Output, ".github", "CODEOWNERS"), overwriteRules.enabled, true)
-		}
+		templatesToPopulate.addStateFile(codeOwnersFile, filesystem.FilePathJoin(localFs, cfg.Output, ".github", "CODEOWNERS"), overwriteRules.enabled && !sdk.Specification.Public, true)
 		templatesToPopulate.addStateFile(selectedCIWorkflowFile, filesystem.FilePathJoin(localFs, cfg.Output, ".github", "workflows", "ci.yml"), overwriteRules.enabled, true)
 		templatesToPopulate.addStateFile(upgradeGeneratorWorkflowFile, filesystem.FilePathJoin(localFs, cfg.Output, ".github", "workflows", "upgrade-generator.yml"), overwriteRules.enabled, true)
 		templatesToPopulate.addStateFile(selectedDependabotWorkflowFile, filesystem.FilePathJoin(localFs, cfg.Output, ".github", "workflows", "dependabot.yml"), overwriteRules.enabled, true)

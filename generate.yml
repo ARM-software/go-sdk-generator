@@ -4,6 +4,14 @@ specification:
   name: SDK Generator
   description: SDK/CLI generator from a specification following [schema](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/schema/schema.yml)
   public: true
+  authoring:
+    codeowners:
+      - "@ARM-software/golang-utils-admin"
+    support_contacts:
+      - support@arm.com
+    bot:
+      name: Arm Online Services
+      email: monty-bot@arm.com
   tag_latest: true
   update_copyright_headers: true
   disable_dependabot_generator_workflow: true

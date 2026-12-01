@@ -165,6 +165,8 @@ properties:
         description: |
           Whether the project is public.
           Public projects are expected not to rely on private dependencies or need access to private resources.
+      authoring:
+        $ref: "#/$defs/authoring"
       tag_latest:
         type: boolean
         default: false
@@ -819,6 +821,78 @@ $defs:
         type: string
         description: The registry within Artifactory used for the public release upload job.
     additionalProperties: false
+  authoring:
+    type: object
+    description: |
+      Repository authoring and maintainer metadata used in generated project files.
+    properties:
+      codeowners:
+        type: array
+        default: []
+        description: |
+          Default CODEOWNERS entries for the repository-wide `*` pattern.
+          When omitted, public repositories default to no explicit owners and non-public repositories default to `@Arm-Debug/services`.
+        items:
+          type: string
+      support_contacts:
+        type: array
+        default:
+          - support@arm.com
+        description: |
+          Private maintainer contact paths to mention in generated policy and support files.
+          Entries may be email addresses, URLs, team aliases, or other repository-specific contact strings.
+        items:
+          type: string
+      maintainers:
+        type: array
+        description: |
+          Maintainers to use in generated package metadata.
+          The first maintainer is used where a target format supports only one maintainer field.
+        items:
+          $ref: "#/$defs/authoring_maintainer"
+      bot:
+        $ref: "#/$defs/authoring_bot"
+        default:
+          name: Arm Online Services
+          email: monty-bot@arm.com
+    additionalProperties: true
+  authoring_maintainer:
+    type: object
+    description: Maintainer identity used in generated package metadata.
+    required:
+      - name
+      - email
+    properties:
+      name:
+        type: string
+        minLength: 1
+        default: Arm Online Services
+        description: The maintainer display name.
+      email:
+        type: string
+        minLength: 1
+        default: monty-bot@arm.com
+        description: The maintainer email address.
+    additionalProperties: false
+  authoring_bot:
+    type: object
+    description: |
+      Bot or automation identity used in generated workflow metadata.
+    required:
+      - name
+      - email
+    properties:
+      name:
+        type: string
+        minLength: 1
+        default: Arm Online Services
+        description: The bot or automation display name.
+      email:
+        type: string
+        minLength: 1
+        default: monty-bot@arm.com
+        description: The bot or automation email address.
+    additionalProperties: true
   # Copied from https://github.com/opencontainers/image-spec/blob/main/schema/defs.json
   # (`#/definitions/mapStringString`) so this schema stays self-contained.
   oci_map_string_string:

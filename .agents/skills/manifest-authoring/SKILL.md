@@ -52,6 +52,13 @@ Before finalising a manifest, check:
 - Does the manifest express validation as thoroughly as the real project contract allows?
 - Does it validate against the current schema, and does a generation run produce the intended SDK and CLI surface?
 
+For repository metadata under `specification.authoring`, also check:
+
+- Does the repository need explicit default `CODEOWNERS`, or should a public repository stay ownerless at the top level?
+- Are the private support contacts the right ones to publish into generated policy files?
+- Should generated maintenance workflows use the default bot identity or a repository-specific one?
+- If package metadata is generated, should package maintainer identities differ from the workflow bot identity?
+
 When a manifest definition needs to be more thorough, prefer using richer manifest features where they naturally fit, such as:
 
 - several commands with different operational modes
@@ -61,6 +68,26 @@ When a manifest definition needs to be more thorough, prefer using richer manife
 - representative defaults, enums, and examples
 
 ## Core Guidance
+
+### Keep repository authoring metadata together
+
+Use `specification.authoring` for maintainer-owned repository metadata that is meant to appear in generated support files, workflows, or package configuration.
+
+Typical examples are:
+
+- default `CODEOWNERS` entries
+- private support or reporting contacts referenced by generated policy files
+- the bot identity used by generated repository-maintenance workflows
+- package maintainer metadata emitted into generated release/package configuration
+
+Why this section exists:
+
+- it keeps repository ownership and contact details in one place
+- it avoids hardcoding maintainer-specific values across several templates
+- it makes regeneration safer when a repository changes team ownership or automation identities
+- it separates repository-maintenance metadata from the user-facing SDK or CLI contract
+
+Use this section for stable maintainer metadata, not arbitrary notes or runtime application configuration.
 
 ### Prefer built-in types where they already match the intent
 
