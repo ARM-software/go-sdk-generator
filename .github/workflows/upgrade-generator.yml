@@ -32,13 +32,13 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ github.head_ref || github.ref_name }}
-          token: ${{ secrets.GIT_SECRET || github.token }}
+          token: ${{ github.token }}
 
       - name: Run go-sdk-generator generate action
         id: generate-action
         uses: ARM-software/go-sdk-generator/actions/generate@v0.58.0
         with:
-          github-token: ${{ secrets.GIT_SECRET || github.token }}
+          github-token: ${{ github.token }}
           input: generate.yml
           output: .
           overwrite: ${{ github.event.inputs.overwrite || 'false' }}
@@ -98,7 +98,7 @@ jobs:
         if: steps.generated-changes.outputs.changed == 'true' && (github.head_ref || github.ref_name) == github.event.repository.default_branch
         uses: peter-evans/create-pull-request@v8
         with:
-          token: ${{ secrets.GIT_SECRET || github.token }}
+          token: ${{ github.token }}
           commit-message: ":robot: chore: upgrade generator outputs"
           committer: "Arm Online Services <monty-bot@arm.com>"
           author: "Arm Online Services <monty-bot@arm.com>"

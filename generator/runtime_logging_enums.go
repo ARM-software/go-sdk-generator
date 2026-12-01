@@ -31,6 +31,7 @@ const (
 	runtimeLoggerModeFile                             // file
 	runtimeLoggerModeNone                             // none
 	runtimeLoggerModeCustom                           // custom
+	runtimeLoggerModeStderr                           // stderr
 )
 
 //go:generate go tool enumer -type=runtimeAnnotationMode -linecomment -text

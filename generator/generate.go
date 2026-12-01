@@ -378,11 +378,17 @@ func (d *DataModel) Maintainers() []AuthoringMaintainer {
 }
 
 func (d *DataModel) PrimaryMaintainerName() string {
-	return d.Maintainers()[0].Name
+	if maintainer, found := collection.First(d.Maintainers()); found {
+		return maintainer.Name
+	}
+	return defaultMaintainerName
 }
 
 func (d *DataModel) PrimaryMaintainerEmail() string {
-	return d.Maintainers()[0].Email
+	if maintainer, found := collection.First(d.Maintainers()); found {
+		return maintainer.Email
+	}
+	return defaultMaintainerEmail
 }
 
 func (d *DataModel) AuthoringBotName() string {
@@ -693,6 +699,9 @@ func Generate(ctx context.Context, logger logs.Loggers, cfg *config.SDKGenerator
 			templatesToPopulate.addStateFile(configCLIEnumFile, filesystem.FilePathJoin(localFs, cfg.Output, cliDir, "cmd", "config", "enums.go"), true, true)
 		}
 		templatesToPopulate.addStateFile(implementationWrapperCLIFile, filesystem.FilePathJoin(localFs, cfg.Output, cliDir, "cmd", sdk.Specification.MainModule, "wrappers.go"), true, true)
+		if sdk.Specification.CommandLineCommands.UsesResult() {
+			templatesToPopulate.addStateFile("templates/runtime_logging.cli_test.go.tmpl", filesystem.FilePathJoin(localFs, cfg.Output, cliDir, "cmd", sdk.Specification.MainModule, "runtime_logging_test.go"), true, true)
+		}
 		templatesToPopulate.addStateFile(preinstallFile, filesystem.FilePathJoin(localFs, cfg.Output, "scripts", "pre.sh"), overwriteRules.enabled, true)
 		if hasSecretStringParameters(sdk.Specification.CommandLineCommands) {
 			templatesToPopulate.addStateFile(secretUtilCLIFile, filesystem.FilePathJoin(localFs, cfg.Output, cliDir, "internal", "secretutil", "secret.go"), true, true)
