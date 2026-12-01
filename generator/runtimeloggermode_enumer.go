@@ -12,11 +12,11 @@ import (
 	"strings"
 )
 
-const _runtimeLoggerModeName = "consoleplainrichjsonquietfilenonecustom"
+const _runtimeLoggerModeName = "consoleplainrichjsonquietfilenonecustomstderr"
 
-var _runtimeLoggerModeIndex = [...]uint8{0, 7, 12, 16, 20, 25, 29, 33, 39}
+var _runtimeLoggerModeIndex = [...]uint8{0, 7, 12, 16, 20, 25, 29, 33, 39, 45}
 
-const _runtimeLoggerModeLowerName = "consoleplainrichjsonquietfilenonecustom"
+const _runtimeLoggerModeLowerName = "consoleplainrichjsonquietfilenonecustomstderr"
 
 func (i runtimeLoggerMode) String() string {
 	if i < 0 || i >= runtimeLoggerMode(len(_runtimeLoggerModeIndex)-1) {
@@ -37,9 +37,10 @@ func _runtimeLoggerModeNoOp() {
 	_ = x[runtimeLoggerModeFile-(5)]
 	_ = x[runtimeLoggerModeNone-(6)]
 	_ = x[runtimeLoggerModeCustom-(7)]
+	_ = x[runtimeLoggerModeStderr-(8)]
 }
 
-var _runtimeLoggerModeValues = []runtimeLoggerMode{runtimeLoggerModeConsole, runtimeLoggerModePlain, runtimeLoggerModeRich, runtimeLoggerModeJSON, runtimeLoggerModeQuiet, runtimeLoggerModeFile, runtimeLoggerModeNone, runtimeLoggerModeCustom}
+var _runtimeLoggerModeValues = []runtimeLoggerMode{runtimeLoggerModeConsole, runtimeLoggerModePlain, runtimeLoggerModeRich, runtimeLoggerModeJSON, runtimeLoggerModeQuiet, runtimeLoggerModeFile, runtimeLoggerModeNone, runtimeLoggerModeCustom, runtimeLoggerModeStderr}
 
 var _runtimeLoggerModeNameToValueMap = map[string]runtimeLoggerMode{
 	_runtimeLoggerModeName[0:7]:        runtimeLoggerModeConsole,
@@ -58,6 +59,8 @@ var _runtimeLoggerModeNameToValueMap = map[string]runtimeLoggerMode{
 	_runtimeLoggerModeLowerName[29:33]: runtimeLoggerModeNone,
 	_runtimeLoggerModeName[33:39]:      runtimeLoggerModeCustom,
 	_runtimeLoggerModeLowerName[33:39]: runtimeLoggerModeCustom,
+	_runtimeLoggerModeName[39:45]:      runtimeLoggerModeStderr,
+	_runtimeLoggerModeLowerName[39:45]: runtimeLoggerModeStderr,
 }
 
 var _runtimeLoggerModeNames = []string{
@@ -69,6 +72,7 @@ var _runtimeLoggerModeNames = []string{
 	_runtimeLoggerModeName[25:29],
 	_runtimeLoggerModeName[29:33],
 	_runtimeLoggerModeName[33:39],
+	_runtimeLoggerModeName[39:45],
 }
 
 // runtimeLoggerModeString retrieves an enum value from the enum constants string name.

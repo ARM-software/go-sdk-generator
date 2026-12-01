@@ -193,6 +193,7 @@ Logger modes:
 - `rich`: use a richer terminal logger built with [Charmbracelet Log](https://github.com/charmbracelet/log).
 - `file`: write normal logs to the path selected by `logger_file`.
 - `none`: disable normal log output.
+- `stderr`: write normal and error logs to standard error (stderr), keeping formatted results such as JSON or YAML on stdout free of log messages.
 - `custom`: use the logger implementation registered by the application during initialisation.
 
 Annotation modes:
@@ -287,10 +288,10 @@ Result output and logging combinations:
 
 | `output_format` | `output_file` | Allowed `logger` values | Behaviour | Allowed |
 | --- | --- | --- | --- | --- |
-| `human` | empty or `-` | `console`, `plain`, `rich`, `json`, `quiet`, `file`, `none`, `custom` | The result is rendered through the configured logger on the normal logger stream. | yes |
+| `human` | empty or `-` | `console`, `plain`, `rich`, `json`, `quiet`, `file`, `none`, `custom`, `stderr` | The result is rendered through the configured logger on the normal logger stream. | yes |
 | `human` | any file path | none | `output_file` is rejected because human output does not use the machine-readable file/output stream. | no |
-| `json` or `yaml` | empty or `-` | `console`, `plain`, `rich`, `json`, `quiet`, `file`, `none`, `custom` | The machine-readable result is written to standard output. `logger=console`, `logger=plain`, `logger=rich`, `logger=json`, and `logger=quiet` are accepted but normal logging is routed away from stdout so the result stream stays clean. | yes |
-| `json` or `yaml` | any file path | `console`, `plain`, `rich`, `json`, `quiet`, `file`, `none`, `custom` | The machine-readable result is written to the selected file and normal logging follows the configured logger mode. | yes |
+| `json` or `yaml` | empty or `-` | `console`, `plain`, `rich`, `json`, `quiet`, `file`, `none`, `custom`, `stderr` | The machine-readable result is written to standard output. `logger=console`, `logger=plain`, `logger=rich`, `logger=json`, and `logger=quiet` are accepted but suppressed to keep stdout clean. Select `logger=stderr` to retain console logs on stderr while the result is written to stdout. | yes |
+| `json` or `yaml` | any file path | `console`, `plain`, `rich`, `json`, `quiet`, `file`, `none`, `custom`, `stderr` | The machine-readable result is written to the selected file and normal logging follows the configured logger mode. | yes |
 
 `logger=file` still requires `logger_file` in every allowed combination.
 
@@ -300,7 +301,11 @@ When `--output-file=-` is used, the command writes to standard output.
 
 When `--output-format=json` or `--output-format=yaml` is selected without `--output-file`, stdout is reserved for the machine-readable result. Normal logging and annotations are routed away from stdout so shell composition remains reliable.
 
-When machine-readable result output is written to standard output, the command accepts `logger=file`, `logger=custom`, or `logger=none`. This prevents standard console logging from colliding with the machine-readable result stream.
+When a JSON or YAML result uses stdout, `logger=console`, `logger=plain`, `logger=rich`, `logger=json`, and `logger=quiet` are suppressed: their runtime log messages, including logged errors, are discarded rather than delayed until the command finishes. This prevents log messages from being mixed into the result and breaking tools such as `jq`.
+
+Select `--logger=stderr` to keep progress and error logs visible as they are emitted on stderr. The command result is written separately to stdout after the implementation returns. A pipe or stdout redirection receives only the JSON or YAML result; runtime logs remain on stderr. `--logger=json` formats runtime logs as JSON and does not select the command result format or enable logging alongside a result on stdout.
+
+`logger=file` writes runtime logs to `logger_file`. `logger=custom` uses the application-registered logger, which must avoid stdout when it carries a machine-readable result. `logger=none` discards runtime logs. When `--output-file` selects a file path, the result is written to that file and runtime logging follows the selected logger mode without automatic suppression.
 
 When `--output-format=human` is selected, the result is rendered through the logger and there is no dedicated machine-readable stdout stream.
 
@@ -309,6 +314,12 @@ Examples:
 
 ```sh
 {{ $.Specification.CommandLineCommands.Binary }} {{ $primaryResultCommand.Name | lower }} --output-format=json | jq .
+```
+
+Keep runtime logs visible on stderr while piping only the JSON result to `jq`:
+
+```sh
+{{ $.Specification.CommandLineCommands.Binary }} {{ $primaryResultCommand.Name | lower }} --output-format=json --logger=stderr | jq .
 ```
 
 ```sh
