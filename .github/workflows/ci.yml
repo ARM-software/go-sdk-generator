@@ -24,7 +24,7 @@ jobs:
     name: Assert news files (See CONTRIBUTING.md)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
       - uses: actions/setup-python@v6
@@ -46,7 +46,7 @@ jobs:
     name: Check for secrets
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
       - uses: actions/setup-python@v6
@@ -65,7 +65,7 @@ jobs:
     name: Check third-party IP
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
       - name: Set up Go
@@ -100,7 +100,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           token: ${{ github.token }}
@@ -186,7 +186,7 @@ jobs:
     outputs:
       go-modules: ${{ steps.discover.outputs.modules-json }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
@@ -203,7 +203,7 @@ jobs:
       checks: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
@@ -237,7 +237,7 @@ jobs:
     name: Build all modules
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
@@ -261,7 +261,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
