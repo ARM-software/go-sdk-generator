@@ -31,7 +31,7 @@ require (
 	github.com/ARM-software/golang-utils/utils/strings/casing v1.173.0
 	github.com/ARM-software/golang-utils/utils/validation v1.173.0
 	github.com/deckarep/golang-set/v2 v2.9.0
-	github.com/go-faker/faker/v4 v4.12.0
+	github.com/go-faker/faker/v4 v4.12.1
 	github.com/go-ozzo/ozzo-validation/v4 v4.5.0
 	github.com/go-viper/mapstructure/v2 v2.5.0
 	github.com/opencontainers/image-spec v1.1.1
