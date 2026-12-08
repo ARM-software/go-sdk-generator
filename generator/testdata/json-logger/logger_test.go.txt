@@ -1,0 +1,56 @@
+/*
+ * Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+package jsonlogger
+
+import (
+	"encoding/json"
+	"io"
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func TestJSONLoggerEmitsOnlyJSON(t *testing.T) {
+	reader, writer, err := os.Pipe()
+	require.NoError(t, err)
+	stdout := os.Stdout
+	os.Stdout = writer
+	t.Cleanup(func() {
+		os.Stdout = stdout
+		_ = writer.Close()
+		_ = reader.Close()
+	})
+
+	logger, err := newJSONLogger("Validate")
+	require.NoError(t, err)
+	logger.Log("first record")
+	require.NoError(t, logger.SetLogSource("Publish"))
+	logger.LogError("second record")
+	require.NoError(t, logger.Close())
+
+	_, err = writer.Write(nil)
+	require.NoError(t, err, "closing the logger must leave stdout open")
+	require.NoError(t, writer.Close())
+	payload, err := io.ReadAll(reader)
+	require.NoError(t, err)
+
+	lines := strings.Split(strings.TrimSpace(string(payload)), "\n")
+	require.Len(t, lines, 2)
+	for i, message := range []string{"first record", "second record"} {
+		var envelope struct {
+			Source  string         `json:"source"`
+			Content map[string]any `json:"content"`
+		}
+		require.NoError(t, json.Unmarshal([]byte(lines[i]), &envelope))
+		assert.Equal(t, []string{"Validate", "Publish"}[i], envelope.Source)
+		record := envelope.Content
+		require.NotEmpty(t, record)
+		assert.Equal(t, message, record["message"])
+		assert.Equal(t, "Validate", record["source"])
+	}
+}

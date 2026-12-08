@@ -16,6 +16,7 @@ import (
 
 	richlog "github.com/charmbracelet/log"
 
+	"github.com/ARM-software/go-sdk-generator/cli/cmd/config"
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	configUtils "github.com/ARM-software/golang-utils/utils/config"
@@ -27,7 +28,6 @@ import (
 	"github.com/ARM-software/golang-utils/utils/parallelisation"
 	"github.com/ARM-software/golang-utils/utils/reflection"
 	valueUtils "github.com/ARM-software/golang-utils/utils/value"
-	"github.com/ARM-software/go-sdk-generator/cli/cmd/config"
 )
 
 func DetermineCommandConfigurationEnvironmentVariablesForPrinting(ctx context.Context, envVarPrefix string, cfg any) (envVars []environmentUtils.IEnvironmentVariable, err error) {
@@ -222,7 +222,7 @@ func newRichLogger(loggerSource string) (logs.Loggers, error) {
 }
 
 func newJSONLogger(loggerSource string) (logs.Loggers, error) {
-	return logs.NewJSONLogger(logs.NewStdWriterWithSource(), loggerSource, loggerSource)
+	return logs.NewStructuredJSONLogger(logs.NewStructuredStdWriter(), loggerSource, loggerSource)
 }
 
 func newQuietLogger(loggerSource string) (logs.Loggers, error) {
