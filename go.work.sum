@@ -16,6 +16,7 @@ github.com/ARM-software/golang-utils/utils/subprocess v1.172.0 h1:nW+3CQUq6u3nqd
 github.com/ARM-software/golang-utils/utils/subprocess v1.172.0/go.mod h1:JwWnG+VX8D23sD0Fmqccwmw3ZghAfwYsacO2vm7eydQ=
 github.com/ARM-software/golang-utils/utils/subprocess v1.173.0 h1:JyaJXGPZmjXp3ypRp+MEqqbQWZ3ABdQ6Rl06jOaWRBk=
 github.com/ARM-software/golang-utils/utils/subprocess v1.173.0/go.mod h1:tYTusgUiue2r/ij44Y8SqJ8VJjwQnxmegoo87ib/zWQ=
+github.com/ARM-software/golang-utils/utils/subprocess v1.175.0 h1:7clCzi+Zc+t6vpCp2FCtmGszFT147duP6Aca2kzaTPw=
 github.com/BurntSushi/toml v0.3.1 h1:WXkYYl6Yr3qBf1K79EBnL4mak0OimBfB0XUf9Vl28OQ=
 github.com/Microsoft/go-winio v0.5.2/go.mod h1:WpS1mjBmmwHBEWmogvA2mj8546UReBk4v8QkMxJ6pZY=
 github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY=
