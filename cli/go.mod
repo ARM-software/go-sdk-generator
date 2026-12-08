@@ -21,7 +21,7 @@ require (
 	github.com/ARM-software/golang-utils/utils/logs/summary v1.173.0
 	github.com/ARM-software/golang-utils/utils/parallelisation v1.175.1
 	github.com/ARM-software/golang-utils/utils/reflection v1.175.1
-	github.com/ARM-software/golang-utils/utils/semver v1.173.0
+	github.com/ARM-software/golang-utils/utils/semver v1.175.0
 	github.com/ARM-software/golang-utils/utils/serialisation v1.175.1
 	github.com/ARM-software/golang-utils/utils/validation v1.175.1
 	github.com/ARM-software/golang-utils/utils/value v1.175.1
@@ -50,7 +50,7 @@ require (
 	github.com/ARM-software/golang-utils/utils/safecast v1.175.1 // indirect
 	github.com/ARM-software/golang-utils/utils/safeio v1.175.1 // indirect
 	github.com/ARM-software/golang-utils/utils/strings v1.175.1 // indirect
-	github.com/ARM-software/golang-utils/utils/strings/casing v1.173.0 // indirect
+	github.com/ARM-software/golang-utils/utils/strings/casing v1.175.0 // indirect
 	github.com/ARM-software/golang-utils/utils/subprocess/command v1.175.1 // indirect
 	github.com/ARM-software/golang-utils/utils/units/multiplication v1.175.1 // indirect
 	github.com/ARM-software/golang-utils/utils/units/size v1.175.1 // indirect
