@@ -134,13 +134,14 @@ func cloudCredentialHost(cmds *CommandLineCommands) (FunctionConfigFields, bool)
 		if fct.Name == credentialsCommandName || !shouldInjectCallCloudArgs(fct, rootCallCloud) {
 			continue
 		}
-		for _, cfg := range fct.Configuration {
-			if cfg.Name == "Host" && cfg.MapstructureTag == "host" && len(cfg.Bindings) == 0 {
-				// Store a host only when supplied; the service default belongs to cloud commands.
-				cfg.DefaultValue = nil
-				cfg.Required = false
-				return cfg, true
-			}
+		host, ok := collection.FirstBy(fct.Configuration, func(cfg FunctionConfigFields) bool {
+			return cfg.Name == "Host" && cfg.MapstructureTag == "host" && len(cfg.Bindings) == 0
+		})
+		if ok {
+			// Store a host only when supplied; the service default belongs to cloud commands.
+			host.DefaultValue = nil
+			host.Required = false
+			return host, true
 		}
 	}
 	return FunctionConfigFields{}, false
@@ -169,11 +170,8 @@ func collectSecretConfiguration(functions []CliFunction) []FunctionConfigFields 
 }
 
 func secretConfiguration(cfg FunctionConfigFields) (FunctionConfigFields, bool) {
-	secretBindings := make([]Binding, 0, len(cfg.Bindings))
-	collection.ForEach(cfg.Bindings, func(binding Binding) {
-		if binding.Secret {
-			secretBindings = append(secretBindings, binding)
-		}
+	secretBindings := collection.Filter(cfg.Bindings, func(binding Binding) bool {
+		return binding.Secret
 	})
 
 	if !cfg.Secret && len(secretBindings) == 0 {
