@@ -1,0 +1,1 @@
+🐛 Fix generated cloud credentials commands so they accept the shared API key flag and remember an explicitly supplied service host.
