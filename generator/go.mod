@@ -25,10 +25,10 @@ require (
 	github.com/ARM-software/golang-utils/utils/parallelisation v1.175.1
 	github.com/ARM-software/golang-utils/utils/ptr v1.175.1
 	github.com/ARM-software/golang-utils/utils/reflection v1.175.1
-	github.com/ARM-software/golang-utils/utils/retry v1.175.0
-	github.com/ARM-software/golang-utils/utils/semver v1.175.0
+	github.com/ARM-software/golang-utils/utils/retry v1.175.1
+	github.com/ARM-software/golang-utils/utils/semver v1.175.1
 	github.com/ARM-software/golang-utils/utils/serialisation v1.175.1
-	github.com/ARM-software/golang-utils/utils/strings/casing v1.175.0
+	github.com/ARM-software/golang-utils/utils/strings/casing v1.175.1
 	github.com/ARM-software/golang-utils/utils/validation v1.175.1
 	github.com/deckarep/golang-set/v2 v2.9.0
 	github.com/go-faker/faker/v4 v4.12.1
