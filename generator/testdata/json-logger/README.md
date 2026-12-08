@@ -1,3 +1,7 @@
+<!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
 # Generated JSON logger regression fixture
 
 `generator/json_logger_test.go` tests the JSON logger emitted by
