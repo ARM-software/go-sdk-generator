@@ -16,6 +16,7 @@ import (
 
 	"github.com/ARM-software/golang-utils/utils/field"
 	"github.com/ARM-software/golang-utils/utils/filesystem"
+	"github.com/ARM-software/golang-utils/utils/reflection"
 )
 
 func TestEmbeddedDocumentationTemplate(t *testing.T) {
@@ -473,16 +474,69 @@ func TestConfigTemplateUsesArrayItemsForIteratorPatternStringAndNumericConstrain
 	assert.Contains(t, output, `validationUtils.ArrayItems(validationUtils.MultipleOf(1))`)
 }
 
+func TestCLIConfigTestBuiltInImports(t *testing.T) {
+	for _, tc := range []struct {
+		langType     string
+		defaultValue string
+		qualifier    string
+	}{
+		{langType: "time.Duration", defaultValue: "1m", qualifier: "time"},
+		{langType: "datetime", defaultValue: "2026-01-01T00:00:00Z", qualifier: "time"},
+		{langType: "hex", defaultValue: "a0", qualifier: "hex"},
+		{langType: "connection", defaultValue: "https://example.com", qualifier: "httpUtils"},
+		{langType: "string", defaultValue: "cache", qualifier: "xdg"},
+		{langType: "string", defaultValue: "someone's home", qualifier: "platform"},
+		{langType: "json", defaultValue: `{"text":"time.Duration"}`},
+		{langType: "bool", defaultValue: "true"},
+		{langType: "decimal", defaultValue: "1.5"},
+	} {
+		t.Run(tc.langType+"/"+tc.defaultValue, func(t *testing.T) {
+			spec := &SDKSpecification{
+				CommandLineCommands: &CommandLineCommands{Functions: []CliFunction{{
+					Name: "Run", WithSummary: field.ToOptional(true),
+					Configuration: []FunctionConfigFields{{
+						Name: "Value", LangType: tc.langType, DefaultValue: field.ToOptional(tc.defaultValue),
+					}},
+				}}},
+			}
+			imports := cliConfigTestQualifiers(spec, "", nil)
+			if reflection.IsEmpty(tc.qualifier) {
+				assert.True(t, imports.IsEmpty())
+			} else {
+				assert.True(t, imports.Contains(tc.qualifier), "found qualifiers: %v", imports)
+			}
+		})
+	}
+}
+
 func TestCLIConfigGeneratedSummaryValidation(t *testing.T) {
 	tests := []struct {
 		name          string
 		configuration []FunctionConfigFields
 	}{
 		{
+			name: "duration default",
+			configuration: []FunctionConfigFields{{
+				Name: "Timeout", LangType: "duration", MapstructureTag: "timeout",
+				DefaultValue: field.ToOptional("5m"),
+			}},
+		},
+		{
+			name: "built-in defaults with standard-library and utility imports",
+			configuration: []FunctionConfigFields{
+				// The CLI validates the decoded bytes as hexadecimal text.
+				{Name: "Digest", LangType: "hex", MapstructureTag: "digest", DefaultValue: field.ToOptional("6162")},
+				{Name: "Hostname", LangType: "string", MapstructureTag: "hostname", DefaultValue: field.ToOptional("hostname")},
+				{Name: "RandomValue", LangType: "string", MapstructureTag: "random_value", DefaultValue: field.ToOptional("random")},
+				{Name: "Directory", LangType: "filepath", MapstructureTag: "directory", DefaultValue: field.ToOptional("tempdir")},
+				{Name: "Identifier", LangType: "string", MapstructureTag: "identifier", DefaultValue: field.ToOptional("uuid")},
+			},
+		},
+		{
 			name: "whole-field slice default",
 			configuration: []FunctionConfigFields{{
 				Name: "Modes", LangType: "string", List: true, MapstructureTag: "modes",
-				DefaultValue: field.ToOptional(`func() []string { return []string{"fast", "safe"} }()`),
+				DefaultValue: field.ToOptional(`func() []string { return []string{"time.Duration", "hex.DecodeString"} }()`),
 			}},
 		},
 		{
@@ -576,11 +630,19 @@ func TestCLIConfigGeneratedSummaryValidation(t *testing.T) {
 			localFs := filesystem.GetGlobalFileSystem()
 			dir := t.TempDir()
 			args := []string{"test", "-count=1", "-v"}
-			for _, name := range []string{"config.cli.go", "config.cli.enums.go", "config.cli_test.go"} {
+			for _, name := range []string{"config.cli.go", "config.cli.enums.go"} {
 				outputPath := filesystem.FilePathJoin(localFs, dir, name)
 				require.NoError(t, populateTemplate(t.Context(), data, fmt.Sprintf("templates/%s.tmpl", name), outputPath, nil))
 				args = append(args, outputPath)
 			}
+			// Compile the raw test template so import cleanup cannot hide missing or unused imports.
+			tmpl, err := template.New("config-test").Funcs(templateFuncMap).ParseFS(fs, configCLITestFile)
+			require.NoError(t, err)
+			var testSource strings.Builder
+			require.NoError(t, tmpl.ExecuteTemplate(&testSource, "config.cli_test.go.tmpl", data))
+			testPath := filesystem.FilePathJoin(localFs, dir, "config.cli_test.go")
+			require.NoError(t, localFs.WriteFile(testPath, []byte(testSource.String()), 0644))
+			args = append(args, testPath)
 
 			var enumTypes []string
 			for _, cfg := range data.Specification.CommandLineCommands.Functions[0].Configuration {

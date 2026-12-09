@@ -2359,6 +2359,35 @@ func TestCliRootLevelCallCloud(t *testing.T) {
 
 	})
 
+	t.Run("credentials reuse the shared cloud flags", func(t *testing.T) {
+		sdk := &SDK{
+			Specification: SDKSpecification{
+				CommandLineCommands: &CommandLineCommands{
+					CallCloud: field.ToOptionalBool(true),
+					Functions: []CliFunction{{Name: testVerifyFunctionName, Description: "verify"}},
+				},
+			},
+		}
+		require.NoError(t, ProcessArguments(t.Context(), sdk))
+		cmds := sdk.Specification.CommandLineCommands
+		require.Len(t, cmds.Functions, 2)
+		credentials := cmds.Functions[1]
+		require.Equal(t, credentialsCommandName, credentials.Name)
+		byName := credentials.ConfigurationByName()
+		require.Contains(t, byName, "APIKey")
+		assert.True(t, byName["APIKey"].IsRoot)
+		require.Contains(t, byName, "Host")
+		assert.True(t, byName["Host"].IsRoot)
+		assert.False(t, byName["Host"].Required)
+		assert.Nil(t, byName["Host"].DefaultValue)
+
+		_, localBindings, err := PreComputeFlagsAndBindings(cmds)
+		require.NoError(t, err)
+		for _, binding := range localBindings {
+			assert.NotContains(t, []string{"api_key", "host"}, binding.EnvVar)
+		}
+	})
+
 	t.Run("creates credentials command from secret fields and secret bindings", func(t *testing.T) {
 
 		sdk := &SDK{

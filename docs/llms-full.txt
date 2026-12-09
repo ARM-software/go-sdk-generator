@@ -1207,6 +1207,7 @@ SDK definition
 | specification.description | `string` |  | string |  | A human-readable description.<br />Multiline YAML descriptions using `\|` are supported. |
 | specification.repository_url | `string` |  | string |  | The URL where the project's repository is hosted.<br />Defaults to https://github.com/Arm-Debug/{package_name} when omitted.<br />GitHub-specific links are generated only when this is a GitHub repository URL.<br />Other forges are not currently supported for GitHub-specific outputs. |
 | specification.public | `boolean` |  | boolean | `false` | Whether the project is public.<br />Public projects are expected not to rely on private dependencies or need access to private resources. |
+| specification.authoring | `object` |  | [authoring](#authoring) |  |  |
 | specification.tag_latest | `boolean` |  | boolean | `false` | Automatically maintain a `latest` tag pointing to the most recent stable release.<br />Consumers can follow published releases without changing their references, rather than tracking a development branch.<br />This convenience sacrifices reproducibility and may introduce breaking changes. |
 | specification.update_copyright_headers | `boolean` |  | boolean | `true` | Automatically maintain source-file copyright headers, which identify copyright holders,<br />applicable years and SPDX licence identifiers. These headers establish attribution,<br />clarify licensing terms and support automated licence checks.<br />On GitHub, enabling this adds a workflow that updates headers on pull requests and<br />periodically proposes maintenance changes; generator upgrades also refresh headers. |
 | specification.disable_dependabot_generator_workflow | `boolean` |  | boolean | `false` | Disable automatic Upgrade Generator workflow runs on Dependabot pull requests.<br />Scheduled and manually triggered generator upgrades remain enabled.<br />Set this to true when the repository uses unreleased generator features that<br />the released generator action cannot yet handle. |
@@ -1541,6 +1542,43 @@ release workflow to a public Artifactory registry.
 | -------- | ---- | -------- | --------------- | ----------- |
 | artifactory_host | `string` | ✅ | string | The public Artifactory host used for the follow-up release upload job. |
 | registry | `string` | ✅ | string | The registry within Artifactory used for the public release upload job. |
+
+### authoring
+
+Repository authoring and maintainer metadata used in generated project files.
+
+##### Type: `object`
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| codeowners | `array` |  | string | `[]` | Default CODEOWNERS entries for the repository-wide `*` pattern.<br />When omitted, public repositories default to no explicit owners and non-public repositories default to `@Arm-Debug/services`. |
+| support_contacts | `array` |  | string | `["support@arm.com"]` | Private maintainer contact paths to mention in generated policy and support files.<br />Entries may be email addresses, URLs, team aliases, or other repository-specific contact strings. |
+| maintainers | `array` |  | [authoring_maintainer](#authoring_maintainer) |  | Maintainers to use in generated package metadata.<br />The first maintainer is used where a target format supports only one maintainer field. |
+| bot | `object` |  | [authoring_bot](#authoring_bot) | `{"name": "Arm Online Services", "email": "monty-bot@arm.com"}` |  |
+
+### authoring_maintainer
+
+Maintainer identity used in generated package metadata.
+
+##### Type: `object`
+
+> ⚠️ Additional properties are not allowed.
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| name | `string` | ✅ | Length: `string >= 1` | `"Arm Online Services"` | The maintainer display name. |
+| email | `string` | ✅ | Length: `string >= 1` | `"monty-bot@arm.com"` | The maintainer email address. |
+
+### authoring_bot
+
+Bot or automation identity used in generated workflow metadata.
+
+##### Type: `object`
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| name | `string` | ✅ | Length: `string >= 1` | `"Arm Online Services"` | The bot or automation display name. |
+| email | `string` | ✅ | Length: `string >= 1` | `"monty-bot@arm.com"` | The bot or automation email address. |
 
 ### oci_map_string_string
 
@@ -2480,7 +2518,7 @@ Use [`generator/schema/schema.yml`](https://github.com/ARM-software/go-sdk-gener
 | `global_configuration` | Values shared across the SDK and CLI. |
 | `command_line_commands` | Optional binary and commands exposing those operations. |
 | `additional_types` | Optional domain types used by the contract. |
-| `tag_latest`, `update_copyright_headers` | Optional release tagging and copyright-header maintenance settings. |
+| `tag_latest`, `update_copyright_headers`, `authoring` | Optional release tagging and repository authoring/automation settings. |
 | `disable_dependabot_generator_workflow` | Opt out of automatic generator upgrades on Dependabot pull requests. |
 
 When operations accept functional options, use `specification.options`; see [configure functional options](https://ARM-software.github.io/go-sdk-generator/guides/configure-options.html) for option wrappers, `value_field` and CLI bindings.
@@ -2513,7 +2551,21 @@ Repository-level automation can also be controlled from the top level of `specif
 
 - `tag_latest` defaults to `false`. Set it to `true` to keep a `latest` tag pointing to the most recent stable release. Consumers can follow published releases without updating their references or tracking a development branch. Because the tag moves, builds that use it are not reproducible and can pick up breaking changes; pin a version when that matters. See [Docker's guidance on tags and aliases](https://github.com/docker-library/official-images#tags-and-aliases) and [pinning image versions](https://docs.docker.com/build/building/best-practices/#pin-base-image-versions), and [GitHub's guidance on managing action versions](https://docs.github.com/en/actions/how-tos/create-and-publish-actions/manage-custom-actions).
 - `update_copyright_headers` defaults to `true`. Copyright headers identify the copyright holders and ownership of source files, often with applicable years and an SPDX licence identifier. They support attribution, clear licensing terms, and automated licence checks. For GitHub-hosted projects, enabling this setting generates a workflow that updates headers on pull requests and proposes a maintenance pull request on scheduled or manual runs. Generator upgrades refresh headers too. Set it to `false` to opt out. See the [REUSE specification](https://reuse.software/spec-3.3/) and [GNU copyright notice guidance](https://www.gnu.org/prep/maintain/html_node/Copyright-Notices.html).
+- `authoring` is optional. Use it to control repository-facing metadata such as default `CODEOWNERS`, private support contacts mentioned in generated policy files, generated workflow bot identity, and generated package maintainer metadata. When omitted, generated outputs use built-in defaults such as ownerless public `CODEOWNERS`, `support@arm.com`, and `Arm Online Services <monty-bot@arm.com>`.
 - `disable_dependabot_generator_workflow` defaults to `false`. Set it to `true` to stop the **Upgrade Generator** workflow from running on Dependabot pull requests. This is useful when a repository uses unreleased generator features that the released generator action cannot handle. Scheduled and manual upgrades remain available, as do the regular CI checks. This generator's own manifest enables the flag. Regenerate with `--overwrite` to apply the setting to an existing workflow.
+
+#### Authoring metadata
+
+Use `specification.authoring` for repository-maintainer metadata that should flow into generated support files, workflows, and package configuration rather than being hardcoded in templates.
+
+This section is intended to keep maintainer-owned repository policy in one place:
+
+- `codeowners` controls the default top-level owner entries in generated `CODEOWNERS`
+- `support_contacts` controls the private maintainer contact paths emitted into generated policy files such as `SECURITY.md` and `CODE_OF_CONDUCT.md`
+- `bot` controls the generated workflow automation identity used for maintenance commits and pull requests
+- `maintainers` controls generated package maintainer metadata such as GoReleaser package maintainer fields
+
+The rationale is consistency and safe regeneration: a repository should not need to update the same ownership or contact information across several templates and checked-in generated files. Keeping that metadata under one manifest section makes ownership changes easier and reduces accidental drift between workflows, package metadata, and support documentation.
 
 ### Model values deliberately
 

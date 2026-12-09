@@ -96,9 +96,12 @@ func processCredentialsCommand(cmds *CommandLineCommands) error {
 		return nil
 	}
 
-	secrets := collectSecretConfiguration(cmds.Functions)
-	if len(secrets) == 0 {
+	configuration := collectSecretConfiguration(cmds.Functions)
+	if len(configuration) == 0 {
 		return nil
+	}
+	if host, ok := cloudCredentialHost(cmds); ok {
+		configuration = mergeCredentialConfiguration(configuration, []FunctionConfigFields{host})
 	}
 
 	credentialsIndex := slices.IndexFunc(cmds.Functions, func(fct CliFunction) bool {
@@ -109,7 +112,7 @@ func processCredentialsCommand(cmds *CommandLineCommands) error {
 		cmds.Functions = append(cmds.Functions, CliFunction{
 			Name:           credentialsCommandName,
 			Description:    credentialsCommandDescription,
-			Configuration:  secrets,
+			Configuration:  configuration,
 			StoreToKeyring: true,
 			NoAction:       true,
 		})
@@ -120,9 +123,28 @@ func processCredentialsCommand(cmds *CommandLineCommands) error {
 	credentials.StoreToKeyring = true
 	credentials.LoadFromKeyring = false
 	credentials.NoAction = true
-	credentials.Configuration = mergeCredentialConfiguration(credentials.Configuration, secrets)
+	credentials.Configuration = mergeCredentialConfiguration(credentials.Configuration, configuration)
 	cmds.Functions[credentialsIndex] = credentials
 	return nil
+}
+
+func cloudCredentialHost(cmds *CommandLineCommands) (FunctionConfigFields, bool) {
+	rootCallCloud := field.Optional(cmds.CallCloud, false)
+	for _, fct := range cmds.Functions {
+		if fct.Name == credentialsCommandName || !shouldInjectCallCloudArgs(fct, rootCallCloud) {
+			continue
+		}
+		host, ok := collection.FirstBy(fct.Configuration, func(cfg FunctionConfigFields) bool {
+			return cfg.Name == "Host" && cfg.MapstructureTag == "host" && len(cfg.Bindings) == 0
+		})
+		if ok {
+			// Store a host only when supplied; the service default belongs to cloud commands.
+			host.DefaultValue = nil
+			host.Required = false
+			return host, true
+		}
+	}
+	return FunctionConfigFields{}, false
 }
 
 func collectSecretConfiguration(functions []CliFunction) []FunctionConfigFields {
@@ -148,19 +170,16 @@ func collectSecretConfiguration(functions []CliFunction) []FunctionConfigFields 
 }
 
 func secretConfiguration(cfg FunctionConfigFields) (FunctionConfigFields, bool) {
-	secretBindings := make([]Binding, 0, len(cfg.Bindings))
-	collection.ForEach(cfg.Bindings, func(binding Binding) {
-		if binding.Secret {
-			secretBindings = append(secretBindings, binding)
-		}
+	secretBindings := collection.Filter(cfg.Bindings, func(binding Binding) bool {
+		return binding.Secret
 	})
 
 	if !cfg.Secret && len(secretBindings) == 0 {
 		return FunctionConfigFields{}, false
 	}
 
+	// Reuse the persistent flag for shared secrets instead of shadowing it.
 	secretCfg := cfg
-	secretCfg.IsRoot = false
 	if len(secretBindings) > 0 && !cfg.Secret {
 		secretCfg.Bindings = secretBindings
 	}
@@ -184,7 +203,7 @@ func mergeCredentialConfiguration(existing []FunctionConfigFields, additional []
 
 func mergeCredentialField(existing FunctionConfigFields, additional FunctionConfigFields) FunctionConfigFields {
 	merged := existing
-	merged.IsRoot = false
+	merged.IsRoot = existing.IsRoot || additional.IsRoot
 	merged.Secret = existing.Secret || additional.Secret
 	if len(existing.Bindings) == 0 {
 		merged.Bindings = additional.Bindings
