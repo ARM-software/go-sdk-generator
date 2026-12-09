@@ -2473,6 +2473,11 @@ func TestCliRootLevelCallCloud(t *testing.T) {
 		require.GreaterOrEqual(t, credentialsIndex, 0)
 
 		credentials := sdk.Specification.CommandLineCommands.Functions[credentialsIndex]
+		verifyOptions := sdk.Specification.CommandLineCommands.Functions[0].ConfigurationByName()
+		for _, name := range []string{showConfigArgument, loggerArgument, loggerFileArg, annotationArgument} {
+			require.Contains(t, verifyOptions, name)
+			assert.False(t, verifyOptions[name].IsRoot, "%s must be local to the execution command", name)
+		}
 
 		assert.True(t, credentials.StoreToKeyring)
 

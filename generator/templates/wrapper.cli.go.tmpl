@@ -67,8 +67,12 @@ func DetermineCommandConfigurationEnvironmentVariablesForPrinting(ctx context.Co
 	{{ if hasSecretConfiguration .Specification.CommandLineCommands -}}
 	for _, suffix := range secretConfigurationKeys(serviceCfg) {
 		key := strings.ToUpper(envVarPrefix) + "_" + suffix
-		if _, exists := flattenedCfg[key]; exists {
-			flattenedCfg[key] = "***"
+		if value, exists := flattenedCfg[key]; exists {
+			redacted, err := redactManifestSecret(ctx, value)
+			if err != nil {
+				return nil, commonerrors.WrapErrorf(commonerrors.ErrUnexpected, err, "failed to redact configuration value for %q", key)
+			}
+			flattenedCfg[key] = redacted
 		}
 	}
 	{{ end -}}
@@ -89,6 +93,20 @@ func DetermineCommandConfigurationEnvironmentVariablesForPrinting(ctx context.Co
 }
 
 {{ if hasSecretConfiguration .Specification.CommandLineCommands -}}
+func redactManifestSecret(ctx context.Context, value any) (string, error) {
+	masked, err := configUtils.SecretConverter.ConvertValue(ctx, value)
+	if err != nil {
+		return "", err
+	}
+	// SecretConverter preserves the first and last rune. Omit both for fields
+	// explicitly marked as secrets, including single-character values.
+	runes := []rune(fmt.Sprint(masked))
+	if len(runes) < 2 {
+		return "", nil
+	}
+	return string(runes[1 : len(runes)-1]), nil
+}
+
 // secretConfigurationKeys identifies fields marked as secret in the manifest.
 func secretConfigurationKeys(cfg configUtils.IServiceConfiguration) []string {
 	switch cfg.(type) {

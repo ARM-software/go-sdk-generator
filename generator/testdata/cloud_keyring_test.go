@@ -64,8 +64,8 @@ func TestCloudKeyring(t *testing.T) {
 	assert.Contains(t, text, "command configuration:\n")
 	assert.Contains(t, text, "CLOUD_KEYRING_TEST_SHOW_CONFIG=true")
 	assert.Contains(t, text, "CLOUD_KEYRING_TEST_LOGGER=plain")
-	assert.Contains(t, text, "CLOUD_KEYRING_TEST_API_KEY=***\n")
-	assert.Contains(t, text, "CLOUD_KEYRING_TEST_SERVICE_TOKEN=***\n")
+	assert.Contains(t, text, "CLOUD_KEYRING_TEST_API_KEY=*****\n")
+	assert.Contains(t, text, "CLOUD_KEYRING_TEST_SERVICE_TOKEN=*****\n")
 	assert.Contains(t, text, "handler called\n")
 	assert.NotContains(t, text, credentials.APIKey)
 	assert.NotContains(t, text, "binding-fixture-value")
@@ -78,7 +78,7 @@ func TestShowConfigMasksShortAPIKey(t *testing.T) {
 	require.NoError(t, err)
 	for _, entry := range output {
 		if entry.GetKey() == config.App+"_API_KEY" {
-			require.Equal(t, "***", entry.GetValue())
+			require.Equal(t, "*****", entry.GetValue())
 			return
 		}
 	}
