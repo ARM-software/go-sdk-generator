@@ -2,6 +2,17 @@
 Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
 SPDX-License-Identifier: Apache-2.0
 -->
+# 0.59.1 (2026-12-09)
+
+## Bugfixes
+
+- :bug: Ensure that JSON logger emits only valid JSON (#20261208145336)
+
+
+<!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
 # 0.59.0 (2026-12-09)
 
 ## Features
