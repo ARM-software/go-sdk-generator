@@ -252,6 +252,7 @@ func cliConfigTestImports(spec *SDKSpecification, toolVersion string, additional
 			}
 			return qualifiers.Contains(qualifier)
 		})
+		slices.Sort(used)
 		return collection.Map(used, func(importPath string) string {
 			return renderImport(aliases[importPath], importPath, false)
 		})
