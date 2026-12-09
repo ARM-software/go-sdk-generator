@@ -2,6 +2,18 @@
 Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
 SPDX-License-Identifier: Apache-2.0
 -->
+# 0.59.2 (2026-12-09)
+
+## Bugfixes
+
+- :bug: Omit execution options such as `--show-config`, logging, annotations and summaries from generated credentials commands so they cannot be saved in the keyring. (#202612090001)
+- :bug: Fully mask manifest-declared secrets, including nested bindings, in the generated CLI's `--show-config` output. (#202612090003)
+
+
+<!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
 # 0.59.1 (2026-12-09)
 
 ## Bugfixes

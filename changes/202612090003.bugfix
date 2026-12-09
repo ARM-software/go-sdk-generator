@@ -1,1 +1,0 @@
-:bug: Fully mask manifest-declared secrets, including nested bindings, in the generated CLI's `--show-config` output.
