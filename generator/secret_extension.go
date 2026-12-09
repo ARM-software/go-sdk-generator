@@ -31,21 +31,19 @@ func hasSecretConfiguration(cmds *CommandLineCommands) bool {
 // secretConfigurationKeys returns the flattened suffixes used by show-config.
 // A binding is nested under its configuration field even for persistent flags.
 func secretConfigurationKeys(fct CliFunction) []string {
-	var keys []string
-	for _, cfg := range fct.Configuration {
+	return collection.FlatMap(fct.Configuration, func(cfg FunctionConfigFields) []string {
 		tag := strings.ToUpper(toSnakeCase(cfg.MapstructureTag))
 		if cfg.Secret {
-			keys = append(keys, tag)
-			continue
+			return []string{tag}
 		}
-		for _, binding := range cfg.Bindings {
-			if binding.Secret {
-				bindingTag := field.OptionalString(binding.MapstructureTag, "")
-				keys = append(keys, tag+"_"+strings.ToUpper(strings.ReplaceAll(bindingTag, ".", "_")))
-			}
-		}
-	}
-	return keys
+		secrets := collection.Filter(cfg.Bindings, func(binding Binding) bool {
+			return binding.Secret
+		})
+		return collection.Map(secrets, func(binding Binding) string {
+			bindingTag := field.OptionalString(binding.MapstructureTag, "")
+			return tag + "_" + strings.ToUpper(strings.ReplaceAll(bindingTag, ".", "_"))
+		})
+	})
 }
 
 // keyringConfiguration excludes generated execution settings from the
