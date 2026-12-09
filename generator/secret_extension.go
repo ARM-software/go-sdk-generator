@@ -13,6 +13,7 @@ import (
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/field"
+	"github.com/ARM-software/golang-utils/utils/reflection"
 )
 
 var secretFuncMap = template.FuncMap{
@@ -24,7 +25,7 @@ var secretFuncMap = template.FuncMap{
 
 func hasSecretConfiguration(cmds *CommandLineCommands) bool {
 	return cmds != nil && collection.AnyFunc(cmds.Functions, func(fct CliFunction) bool {
-		return len(secretConfigurationKeys(fct)) != 0
+		return reflection.IsNotEmpty(secretConfigurationKeys(fct))
 	})
 }
 
