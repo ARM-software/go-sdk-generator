@@ -298,6 +298,7 @@ func (logger *AnnotationAwareLogger) WriteNotice(message string, options ...anno
 	return logger.annotationLogger.WriteNotice(message, options...)
 }
 
+{{ if $runtimeEnumPrefix -}}
 func normaliseRuntimeOption(value string, defaultValue string) string {
 	value = strings.ToLower(strings.TrimSpace(value))
 	if value == "" {
@@ -323,30 +324,32 @@ func newQuietLogger(loggerSource string) (logs.Loggers, error) {
 	return logs.NewQuietLogger(baseLogger)
 }
 
+{{ end -}}
 func resolveBaseLogger(loggerType string, loggerFile string, loggerSource string) (logs.Loggers, error) {
-	selectedLogger := normaliseRuntimeOption(loggerType, {{ runtimeMode $runtimeEnumPrefix "Logger" "Console" }})
+	{{ if $runtimeEnumPrefix -}}
+	selectedLogger := normaliseRuntimeOption(loggerType, config.{{ $runtimeEnumPrefix }}LoggerConsole.String())
 
 	switch selectedLogger {
-	case {{ runtimeMode $runtimeEnumPrefix "Logger" "Console" }}:
+	case config.{{ $runtimeEnumPrefix }}LoggerConsole.String():
 		return logs.NewStdLogger(loggerSource)
-	case {{ runtimeMode $runtimeEnumPrefix "Logger" "STDERR" }}:
+	case config.{{ $runtimeEnumPrefix }}LoggerSTDERR.String():
 		return &logs.GenericLoggers{
 			Output: log.New(os.Stderr, fmt.Sprintf("[%s] Output: ", loggerSource), log.LstdFlags),
 			Error: log.New(os.Stderr, fmt.Sprintf("[%s] Error: ", loggerSource), log.LstdFlags),
 		}, nil
-	case {{ runtimeMode $runtimeEnumPrefix "Logger" "Plain" }}:
+	case config.{{ $runtimeEnumPrefix }}LoggerPlain.String():
 		return logs.NewPipeLogger()
-	case {{ runtimeMode $runtimeEnumPrefix "Logger" "Rich" }}:
+	case config.{{ $runtimeEnumPrefix }}LoggerRich.String():
 		return newRichLogger(loggerSource)
-	case {{ runtimeMode $runtimeEnumPrefix "Logger" "JSON" }}:
+	case config.{{ $runtimeEnumPrefix }}LoggerJSON.String():
 		return newJSONLogger(loggerSource)
-	case {{ runtimeMode $runtimeEnumPrefix "Logger" "Quiet" }}:
+	case config.{{ $runtimeEnumPrefix }}LoggerQuiet.String():
 		return newQuietLogger(loggerSource)
-	case {{ runtimeMode $runtimeEnumPrefix "Logger" "File" }}:
+	case config.{{ $runtimeEnumPrefix }}LoggerFile.String():
 		return logs.NewFileOnlyLogger(loggerFile, loggerSource)
-	case {{ runtimeMode $runtimeEnumPrefix "Logger" "None" }}:
+	case config.{{ $runtimeEnumPrefix }}LoggerNone.String():
 		return logs.NewNoopLogger(loggerSource)
-	case {{ runtimeMode $runtimeEnumPrefix "Logger" "Custom" }}:
+	case config.{{ $runtimeEnumPrefix }}LoggerCustom.String():
 		if reflection.IsEmpty(CustomLoggerDefinition) {
 			return nil, commonerrors.New(commonerrors.ErrNoLogger, "logger is set to custom but no custom logger has been registered during initialisation")
 		}
@@ -360,6 +363,9 @@ func resolveBaseLogger(loggerType string, loggerFile string, loggerSource string
 	default:
 		return nil, commonerrors.Newf(commonerrors.ErrUnsupported, "unsupported logger value %q", loggerType)
 	}
+	{{ else -}}
+	return logs.NewStdLogger(loggerSource)
+	{{ end -}}
 }
 
 func resolveAnnotationLogger(baseLogger logs.Loggers, annotationType string) (annotations.IAnnotationLogger, error) {
@@ -367,15 +373,18 @@ func resolveAnnotationLogger(baseLogger logs.Loggers, annotationType string) (an
 		return nil, commonerrors.ErrNoLogger
 	}
 
-	selectedAnnotation := normaliseRuntimeOption(annotationType, {{ runtimeMode $runtimeEnumPrefix "Annotation" "None" }})
+	{{ if $runtimeEnumPrefix -}}
+	selectedAnnotation := normaliseRuntimeOption(annotationType, config.{{ $runtimeEnumPrefix }}AnnotationNone.String())
 	switch selectedAnnotation {
-	case {{ runtimeMode $runtimeEnumPrefix "Annotation" "None" }}:
+	case config.{{ $runtimeEnumPrefix }}AnnotationNone.String():
+	{{ end -}}
 		annotationLogger, err := annotations.NewLogger(baseLogger, PlainAnnotationFormatter{})
 		if err != nil {
 			return nil, commonerrors.WrapError(commonerrors.ErrUnexpected, err, "failed initialising the plain annotation logger")
 		}
 		return &AnnotationAwareLogger{Loggers: baseLogger, annotationLogger: annotationLogger}, nil
-	case {{ runtimeMode $runtimeEnumPrefix "Annotation" "Github" }}:
+	{{ if $runtimeEnumPrefix -}}
+	case config.{{ $runtimeEnumPrefix }}AnnotationGithub.String():
 		annotationLogger, err := annotations.NewGitHubLogger(baseLogger)
 		if err != nil {
 			return nil, commonerrors.WrapError(commonerrors.ErrUnexpected, err, "failed initialising the GitHub annotation logger")
@@ -384,6 +393,7 @@ func resolveAnnotationLogger(baseLogger logs.Loggers, annotationType string) (an
 	default:
 		return nil, commonerrors.Newf(commonerrors.ErrUnsupported, "unsupported annotation value %q", annotationType)
 	}
+	{{ end -}}
 }
 
 // ResolveRuntimeLoggerAndAnnotations resolves the generated CLI logger and
@@ -424,7 +434,7 @@ func usesMachineReadableResultOutput(option any) bool {
 
 func resolveRuntimeLoggerTypeForResultOutput(option any, outputFile string, loggerType string, defaultLoggerType string, fileLoggerType string, customLoggerType string, noneLoggerType string) string {
 	selectedLogger := normaliseRuntimeOption(loggerType, defaultLoggerType)
-	if usesResultStandardOutput(outputFile) && usesMachineReadableResultOutput(option) && selectedLogger != fileLoggerType && selectedLogger != customLoggerType && selectedLogger != {{ runtimeMode $runtimeEnumPrefix "Logger" "STDERR" }} {
+	if usesResultStandardOutput(outputFile) && usesMachineReadableResultOutput(option) && selectedLogger != fileLoggerType && selectedLogger != customLoggerType && selectedLogger != config.{{ $runtimeEnumPrefix }}LoggerSTDERR.String() {
 		return noneLoggerType
 	}
 	return selectedLogger
@@ -434,7 +444,7 @@ func resolveRuntimeLoggerTypeForResultOutput(option any, outputFile string, logg
 // machine-readable result output while preserving the configured logger and
 // annotation behaviour on a separate stream.
 func ResolveRuntimeLoggerAndAnnotationsForResultOutput(option any, outputFile string, loggerType string, loggerFile string, annotationType string, loggerSource string) (logs.Loggers, annotations.IAnnotationLogger, error) {
-	selectedLogger := resolveRuntimeLoggerTypeForResultOutput(option, outputFile, loggerType, {{ runtimeMode $runtimeEnumPrefix "Logger" "Console" }}, {{ runtimeMode $runtimeEnumPrefix "Logger" "File" }}, {{ runtimeMode $runtimeEnumPrefix "Logger" "Custom" }}, {{ runtimeMode $runtimeEnumPrefix "Logger" "None" }})
+	selectedLogger := resolveRuntimeLoggerTypeForResultOutput(option, outputFile, loggerType, config.{{ $runtimeEnumPrefix }}LoggerConsole.String(), config.{{ $runtimeEnumPrefix }}LoggerFile.String(), config.{{ $runtimeEnumPrefix }}LoggerCustom.String(), config.{{ $runtimeEnumPrefix }}LoggerNone.String())
 	return ResolveRuntimeLoggerAndAnnotations(selectedLogger, loggerFile, annotationType, loggerSource)
 }
 

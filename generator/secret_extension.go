@@ -5,7 +5,6 @@ package generator
 import (
 	"maps"
 	"slices"
-	"strconv"
 	"strings"
 	"text/template"
 
@@ -22,7 +21,6 @@ var secretFuncMap = template.FuncMap{
 	"hasSecretConfiguration":    hasSecretConfiguration,
 	"secretConfigurationKeys":   secretConfigurationKeys,
 	"runtimeEnumPrefix":         runtimeEnumPrefix,
-	"runtimeMode":               runtimeMode,
 }
 
 func hasSecretConfiguration(cmds *CommandLineCommands) bool {
@@ -57,13 +55,6 @@ func runtimeEnumPrefix(cmds *CommandLineCommands) string {
 		return ""
 	}
 	return toPascalCase(command.Name)
-}
-
-func runtimeMode(prefix, group, name string) string {
-	if prefix == "" {
-		return strconv.Quote(strings.ToLower(name))
-	}
-	return "config." + prefix + group + name + ".String()"
 }
 
 const (
