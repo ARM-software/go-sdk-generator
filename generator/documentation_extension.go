@@ -230,11 +230,11 @@ func isSyntheticCLIConfigurationName(name string) bool {
 	})
 }
 
-func cliConfigTestImports(spec *SDKSpecification, toolVersion string, additionalTypesPackages map[string]string) map[string]bool {
+func cliConfigTestImports(spec *SDKSpecification, toolVersion string, additionalTypesPackages map[string]string) mapset.Set[string] {
+	imports := mapset.NewThreadUnsafeSet[string]()
 	if spec == nil || spec.CommandLineCommands == nil {
-		return nil
+		return imports
 	}
-	imports := make(map[string]bool)
 	collection.ForEach(spec.CommandLineCommands.Functions, func(fct CliFunction) {
 		if !fct.CanGenerateSummaryValidationTest(spec.CommandLineCommands) {
 			return
@@ -245,7 +245,7 @@ func cliConfigTestImports(spec *SDKSpecification, toolVersion string, additional
 			if shouldAssignCLIConfigTestValue(cfg, testValue) {
 				recordCLIConfigTestSelectors(imports, testValue)
 			}
-			if rule := cliConfigTestForbiddenRule(fct, cfg); rule != "" {
+			if rule := cliConfigTestForbiddenRule(fct, cfg); reflection.IsNotEmpty(rule) {
 				recordCLIConfigTestSelectors(imports, rule)
 				recordCLIConfigTestSelectors(imports, cliConfigFieldType(cfg))
 			}
@@ -254,7 +254,7 @@ func cliConfigTestImports(spec *SDKSpecification, toolVersion string, additional
 	return imports
 }
 
-func recordCLIConfigTestSelectors(imports map[string]bool, expression string) {
+func recordCLIConfigTestSelectors(imports mapset.Set[string], expression string) {
 	expr, err := parser.ParseExpr(expression)
 	if err != nil {
 		return
@@ -262,7 +262,7 @@ func recordCLIConfigTestSelectors(imports map[string]bool, expression string) {
 	ast.Inspect(expr, func(node ast.Node) bool {
 		if selector, ok := node.(*ast.SelectorExpr); ok {
 			if qualifier, ok := selector.X.(*ast.Ident); ok {
-				imports[qualifier.Name] = true
+				imports.Add(qualifier.Name)
 			}
 		}
 		return true
