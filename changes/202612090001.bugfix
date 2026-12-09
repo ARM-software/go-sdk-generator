@@ -1,0 +1,1 @@
+:bug: Omit execution options such as `--show-config`, logging, annotations and summaries from generated credentials commands so they cannot be saved in the keyring.

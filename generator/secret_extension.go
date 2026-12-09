@@ -3,6 +3,7 @@
 package generator
 
 import (
+	"fmt"
 	"maps"
 	"slices"
 	"strings"
@@ -13,10 +14,48 @@ import (
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/field"
+	"github.com/ARM-software/golang-utils/utils/reflection"
 )
 
 var secretFuncMap = template.FuncMap{
 	"hasSecretStringParameters": hasSecretStringParameters,
+	"hasSecretConfiguration":    hasSecretConfiguration,
+	"secretConfigurationKeys":   secretConfigurationKeys,
+	"runtimeEnumPrefix":         runtimeEnumPrefix,
+}
+
+func hasSecretConfiguration(cmds *CommandLineCommands) bool {
+	return cmds != nil && collection.AnyFunc(cmds.Functions, func(fct CliFunction) bool {
+		return reflection.IsNotEmpty(secretConfigurationKeys(fct))
+	})
+}
+
+// secretConfigurationKeys returns the flattened suffixes used by show-config.
+// A binding is nested under its configuration field even for persistent flags.
+func secretConfigurationKeys(fct CliFunction) []string {
+	return collection.FlatMap(fct.Configuration, func(cfg FunctionConfigFields) []string {
+		tag := strings.ToUpper(toSnakeCase(cfg.MapstructureTag))
+		if cfg.Secret {
+			return []string{tag}
+		}
+		secrets := collection.Filter(cfg.Bindings, func(binding Binding) bool {
+			return binding.Secret
+		})
+		return collection.Map(secrets, func(binding Binding) string {
+			bindingTag := field.OptionalString(binding.MapstructureTag, "")
+			return fmt.Sprintf("%s_%s", tag, strings.ToUpper(strings.ReplaceAll(bindingTag, ".", "_")))
+		})
+	})
+}
+
+func runtimeEnumPrefix(cmds *CommandLineCommands) string {
+	command, ok := collection.FirstBy(cmds.Functions, func(fct CliFunction) bool {
+		return !fct.StoreToKeyring
+	})
+	if !ok {
+		return ""
+	}
+	return toPascalCase(command.Name)
 }
 
 const (

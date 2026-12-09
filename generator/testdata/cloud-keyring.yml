@@ -1,0 +1,46 @@
+specification:
+  package_name: cloud-keyring-sdk
+  main_module: cloudkeyring
+  name: Cloud Keyring SDK
+  description: Example manifest for testing keyring-backed cloud commands.
+  repository_url: https://github.com/example/cloud-keyring-sdk
+  update_copyright_headers: false
+  interface:
+    namespace: github.com/example
+    methods: []
+  command_line_commands:
+    binary: cloud-keyring
+    root_environment_var: CLOUD_KEYRING_TEST
+    description: CLI for testing keyring configuration.
+    callCloud: true
+    no_actions: true
+    functions:
+      - name: Credentials
+        description: Store cloud credentials.
+        with_summary: true
+        configuration: []
+      - name: Run
+        description: Run a cloud command.
+        with_summary: false
+        configuration:
+          - name: Service
+            lang_type: types.Service
+            mapstructure_tag: service
+            description: Service configuration.
+            bindings:
+              - name: Token
+                arg: service-token
+                mapstructure_tag: token
+                lang_type: string
+                description: Service credential.
+                secret: true
+  additional_types:
+    - name: Service
+      description: Service configuration.
+      fields:
+        - name: Token
+          lang_type: string
+          json_tag: token
+          mapstructure_tag: token
+          description: Service credential.
+  global_configuration: []

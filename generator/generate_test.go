@@ -633,6 +633,24 @@ func normaliseFixtureRelativePath(localFs filesystem.FS, relativePath string) st
 
 }
 
+func TestGeneratedCloudKeyring(t *testing.T) {
+	localFs := filesystem.NewStandardFileSystem()
+	cfg := config.DefaultSDKGeneratorManagerConfiguration()
+	cfg.Input = filesystem.FilePathJoin(localFs, "testdata", "cloud-keyring.yml")
+	cfg.Output = t.TempDir()
+	cfg.ToolVersion = field.ToOptionalString("0.31.0")
+	require.NoError(t, Generate(t.Context(), nil, cfg))
+
+	regressionTest := filesystem.FilePathJoin(localFs, "testdata", "cloud_keyring_test.go")
+	cliDir := filesystem.FilePathJoin(localFs, cfg.Output, "cli")
+	destination := filesystem.FilePathJoin(localFs, cliDir, "cmd", "cloud_keyring_test.go")
+	require.NoError(t, localFs.CopyWithContext(t.Context(), regressionTest, destination))
+	for _, args := range [][]string{{"mod", "tidy"}, {"generate", "./..."}, {"test", "./cmd"}} {
+		output, err := runGeneratedGoCommand(t.Context(), t, cliDir, "off", args...)
+		require.NoError(t, err, "go %s failed:\n%s", strings.Join(args, " "), output)
+	}
+}
+
 func TestGenerate(t *testing.T) {
 
 	localFs := filesystem.NewStandardFileSystem()
