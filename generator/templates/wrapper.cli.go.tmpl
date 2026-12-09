@@ -287,7 +287,7 @@ func newRichLogger(loggerSource string) (logs.Loggers, error) {
 }
 
 func newJSONLogger(loggerSource string) (logs.Loggers, error) {
-	return logs.NewJSONLogger(logs.NewStdWriterWithSource(), loggerSource, loggerSource)
+	return logs.NewStructuredJSONLogger(logs.NewStructuredStdWriter(), loggerSource, loggerSource)
 }
 
 func newQuietLogger(loggerSource string) (logs.Loggers, error) {
