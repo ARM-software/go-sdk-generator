@@ -65,15 +65,22 @@ func DetermineCommandConfigurationEnvironmentVariablesForPrinting(ctx context.Co
 	}
 
 	{{ if hasSecretConfiguration .Specification.CommandLineCommands -}}
-	for _, suffix := range secretConfigurationKeys(serviceCfg) {
-		key := fmt.Sprintf("%s_%s", strings.ToUpper(envVarPrefix), suffix)
-		if value, exists := flattenedCfg[key]; exists {
-			redacted, err := redactManifestSecret(ctx, value)
-			if err != nil {
-				return nil, commonerrors.WrapErrorf(commonerrors.ErrUnexpected, err, "failed to redact configuration value for %q", key)
-			}
-			flattenedCfg[key] = redacted
+	prefix := strings.ToUpper(envVarPrefix)
+	err = collection.EachSlice(secretConfigurationKeys(serviceCfg), func(suffix string) error {
+		key := fmt.Sprintf("%s_%s", prefix, suffix)
+		value, exists := flattenedCfg[key]
+		if !exists {
+			return nil
 		}
+		redacted, err := configUtils.FullSecretConverter.ConvertValue(ctx, value)
+		if err != nil {
+			return commonerrors.WrapErrorf(commonerrors.ErrUnexpected, err, "failed to redact configuration value for %q", key)
+		}
+		flattenedCfg[key] = redacted
+		return nil
+	})
+	if err != nil {
+		return
 	}
 	{{ end -}}
 	keys := slices.Collect(maps.Keys(flattenedCfg))
@@ -93,20 +100,6 @@ func DetermineCommandConfigurationEnvironmentVariablesForPrinting(ctx context.Co
 }
 
 {{ if hasSecretConfiguration .Specification.CommandLineCommands -}}
-func redactManifestSecret(ctx context.Context, value any) (string, error) {
-	masked, err := configUtils.SecretConverter.ConvertValue(ctx, value)
-	if err != nil {
-		return "", err
-	}
-	if reflection.IsEmpty(masked) {
-		return "", nil
-	}
-	// SecretConverter preserves the first and last rune. Omit both for fields
-	// explicitly marked as secrets, including single-character values.
-	runes := []rune(fmt.Sprint(masked))
-	return string(runes[1 : len(runes)-1]), nil
-}
-
 // secretConfigurationKeys identifies fields marked as secret in the manifest.
 func secretConfigurationKeys(cfg configUtils.IServiceConfiguration) []string {
 	switch cfg.(type) {
