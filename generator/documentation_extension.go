@@ -4,6 +4,9 @@ package generator
 
 import (
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"path"
 	"slices"
 	"strings"
 	"text/template"
@@ -228,33 +231,87 @@ func isSyntheticCLIConfigurationName(name string) bool {
 	})
 }
 
-func cliConfigTestUsesImportPath(spec *SDKSpecification, toolVersion string, importPath string) bool {
-	if spec == nil || spec.CommandLineCommands == nil {
-		return false
+type cliConfigTestImportGroups struct {
+	Standard []string
+	External []string
+}
+
+func cliConfigTestImports(spec *SDKSpecification, toolVersion string, additionalTypesPackages map[string]string) cliConfigTestImportGroups {
+	qualifiers := cliConfigTestQualifiers(spec, toolVersion, additionalTypesPackages)
+	qualifiers.Append("testing", "errortest", "assert", "require")
+
+	aliases := map[string]string{
+		httpUtilsImportPath:       "httpUtils",
+		validationUtilsImportPath: "validationUtils",
 	}
-	return collection.AnyFunc(spec.CommandLineCommands.Functions, func(fct CliFunction) bool {
-		configName := toPascalCase(fct.Name)
-		return collection.AnyFunc(fct.Configuration, func(cfg FunctionConfigFields) bool {
-			if hasEnum(cfg.EffectiveEnum()) || isSyntheticCLIConfigurationName(cfg.Name) {
-				return false
+	usedImports := func(paths []string) []string {
+		used := collection.Filter(paths, func(importPath string) bool {
+			qualifier := aliases[importPath]
+			if reflection.IsEmpty(qualifier) {
+				qualifier = path.Base(importPath)
 			}
-			testValue := configFieldTestValue(nil, "", spec.PackageName, toolVersion, configName, cfg)
-			switch importPath {
-			case filesystemImportPath:
-				return strings.Contains(testValue, "filesystem.")
-			default:
-				return false
+			return qualifiers.Contains(qualifier)
+		})
+		slices.Sort(used)
+		return collection.Map(used, func(importPath string) string {
+			return renderImport(aliases[importPath], importPath, false)
+		})
+	}
+
+	return cliConfigTestImportGroups{
+		Standard: usedImports([]string{"crypto/rand", "encoding/hex", "os", "testing", "time"}),
+		External: usedImports([]string{
+			"github.com/ARM-software/golang-utils/utils/commonerrors",
+			"github.com/ARM-software/golang-utils/utils/commonerrors/errortest",
+			fieldImportPath,
+			filesystemImportPath,
+			httpUtilsImportPath,
+			"github.com/ARM-software/golang-utils/utils/idgen",
+			platformImportPath,
+			validationUtilsImportPath,
+			xdgImportPath,
+			"github.com/stretchr/testify/assert",
+			"github.com/stretchr/testify/require",
+		}),
+	}
+}
+
+func cliConfigTestQualifiers(spec *SDKSpecification, toolVersion string, additionalTypesPackages map[string]string) mapset.Set[string] {
+	imports := mapset.NewThreadUnsafeSet[string]()
+	if spec == nil || spec.CommandLineCommands == nil {
+		return imports
+	}
+	collection.ForEach(spec.CommandLineCommands.Functions, func(fct CliFunction) {
+		if !fct.CanGenerateSummaryValidationTest(spec.CommandLineCommands) {
+			return
+		}
+		owner := toPascalCase(fct.Name)
+		collection.ForEach(fct.Configuration, func(cfg FunctionConfigFields) {
+			testValue := configFieldTestValue(additionalTypesPackages, "", spec.PackageName, toolVersion, owner, cfg)
+			if shouldAssignCLIConfigTestValue(cfg, testValue) {
+				recordCLIConfigTestSelectors(imports, testValue)
+			}
+			if rule := cliConfigTestForbiddenRule(fct, cfg); reflection.IsNotEmpty(rule) {
+				recordCLIConfigTestSelectors(imports, rule)
+				recordCLIConfigTestSelectors(imports, cliConfigFieldType(cfg))
 			}
 		})
 	})
+	return imports
 }
 
-func cliConfigTestImports(spec *SDKSpecification, toolVersion string) []string {
-	if spec == nil || spec.CommandLineCommands == nil {
-		return nil
+func recordCLIConfigTestSelectors(imports mapset.Set[string], expression string) {
+	expr, err := parser.ParseExpr(expression)
+	if err != nil {
+		return
 	}
-	return collection.Filter([]string{filesystemImportPath}, func(importPath string) bool {
-		return cliConfigTestUsesImportPath(spec, toolVersion, importPath)
+	ast.Inspect(expr, func(node ast.Node) bool {
+		if selector, ok := node.(*ast.SelectorExpr); ok {
+			if qualifier, ok := selector.X.(*ast.Ident); ok {
+				imports.Add(qualifier.Name)
+			}
+		}
+		return true
 	})
 }
 
