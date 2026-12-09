@@ -17,6 +17,45 @@ import (
 
 var secretFuncMap = template.FuncMap{
 	"hasSecretStringParameters": hasSecretStringParameters,
+	"hasSecretConfiguration":    hasSecretConfiguration,
+	"keyringConfiguration":      keyringConfiguration,
+	"secretConfigurationKeys":   secretConfigurationKeys,
+}
+
+func hasSecretConfiguration(cmds *CommandLineCommands) bool {
+	return cmds != nil && collection.AnyFunc(cmds.Functions, func(fct CliFunction) bool {
+		return len(secretConfigurationKeys(fct)) != 0
+	})
+}
+
+// secretConfigurationKeys returns the flattened suffixes used by show-config.
+// A binding is nested under its configuration field even for persistent flags.
+func secretConfigurationKeys(fct CliFunction) []string {
+	var keys []string
+	for _, cfg := range fct.Configuration {
+		tag := strings.ToUpper(toSnakeCase(cfg.MapstructureTag))
+		if cfg.Secret {
+			keys = append(keys, tag)
+			continue
+		}
+		for _, binding := range cfg.Bindings {
+			if binding.Secret {
+				bindingTag := field.OptionalString(binding.MapstructureTag, "")
+				keys = append(keys, tag+"_"+strings.ToUpper(strings.ReplaceAll(bindingTag, ".", "_")))
+			}
+		}
+	}
+	return keys
+}
+
+// keyringConfiguration excludes generated execution settings from the
+// command fields that can be persisted or loaded from older keyring entries.
+func keyringConfiguration(fct CliFunction) []FunctionConfigFields {
+	return collection.Filter(fct.Configuration, func(cfg FunctionConfigFields) bool {
+		tag := toSnakeCase(cfg.MapstructureTag)
+		_, err := syntheticCLIMapstructureTagString(tag)
+		return err != nil && tag != showConfigMapstructureTag && tag != toSnakeCase(noKeyringArgument)
+	})
 }
 
 const (

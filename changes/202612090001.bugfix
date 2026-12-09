@@ -1,0 +1,1 @@
+:bug: Keep runtime settings such as `--show-config` and `--logger` out of the generated CLI's credential store. Use saved credentials as defaults so flags, environment variables and configuration files take precedence. Mask manifest-declared secrets in `--show-config` output.

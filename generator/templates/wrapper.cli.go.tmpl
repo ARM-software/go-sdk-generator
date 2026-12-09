@@ -64,6 +64,14 @@ func DetermineCommandConfigurationEnvironmentVariablesForPrinting(ctx context.Co
 		return
 	}
 
+	{{ if hasSecretConfiguration .Specification.CommandLineCommands -}}
+	for _, suffix := range secretConfigurationKeys(serviceCfg) {
+		key := strings.ToUpper(envVarPrefix) + "_" + suffix
+		if _, exists := flattenedCfg[key]; exists {
+			flattenedCfg[key] = "***"
+		}
+	}
+	{{ end -}}
 	keys := slices.Collect(maps.Keys(flattenedCfg))
 	envVars, err = collection.MapWithError(keys, func(key string) (environmentUtils.IEnvironmentVariable, error) {
 		converted, err := valueUtils.StringConverter.ConvertValue(ctx, flattenedCfg[key])
@@ -80,6 +88,23 @@ func DetermineCommandConfigurationEnvironmentVariablesForPrinting(ctx context.Co
 	return
 }
 
+{{ if hasSecretConfiguration .Specification.CommandLineCommands -}}
+// secretConfigurationKeys identifies fields marked as secret in the manifest.
+func secretConfigurationKeys(cfg configUtils.IServiceConfiguration) []string {
+	switch cfg.(type) {
+	{{ range .Specification.CommandLineCommands.Functions -}}
+	{{ $keys := secretConfigurationKeys . -}}
+	{{ if $keys -}}
+	case *config.{{ .Name | toPascal }}Configuration:
+		return []string{ {{ range $keys }}{{ . | quote }}, {{ end }} }
+	{{ end -}}
+	{{ end -}}
+	default:
+		return nil
+	}
+}
+
+{{ end -}}
 func ShowCommandConfiguration(ctx context.Context, envVarPrefix string, cfg any, logger logs.Loggers, show bool) (err error) {
 	if !show || cfg == nil {
 		return nil

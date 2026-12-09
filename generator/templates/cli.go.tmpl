@@ -22,7 +22,6 @@ import (
 	configUtils "github.com/ARM-software/golang-utils/utils/config"
 	"github.com/ARM-software/golang-utils/utils/field"
 	"github.com/ARM-software/golang-utils/utils/filesystem"
-	"github.com/ARM-software/golang-utils/utils/keyring"
 	"github.com/ARM-software/golang-utils/utils/semver"
 	"github.com/spf13/cobra"
 
@@ -76,9 +75,19 @@ var {{ $nameLower }}Cmd = &cobra.Command{
 		ctx := context.Background()
 
 		var {{ $nameLower }}Cfg config.{{ $configName }}Configuration
+		{{ $loadKeyring := and .LoadFromKeyring (keyringConfiguration .) -}}
+		{{ if $loadKeyring -}}
+		defaultCfg := config.Default{{ $configName }}Configuration()
+		if !cmd.Flags().Changed({{ toCLIArgNameConstantRef .Name "NoKeyring" false }}) {
+			err = commonerrors.Ignore(defaultCfg.LoadKeyringDefaults(ctx), commonerrors.ErrUnsupported)
+			if err != nil {
+				return
+			}
+		}
+		{{ end -}}
         cfgLoadOptions := []configUtils.LoadingOption{
             configUtils.WithEnvVarPrefix(config.App),
-            configUtils.WithDefaultConfiguration(config.Default{{ $configName }}Configuration()),
+            configUtils.WithDefaultConfiguration({{ if $loadKeyring }}defaultCfg{{ else }}config.Default{{ $configName }}Configuration(){{ end }}),
             configUtils.WithViperSession(viperSession),
         }
         {{ if $confFile -}}
@@ -86,9 +95,6 @@ var {{ $nameLower }}Cmd = &cobra.Command{
         if filesystem.Exists(confFile) {
             cfgLoadOptions = append(cfgLoadOptions, configUtils.WithConfigFile(confFile))
         }
-        {{ end -}}
-        {{ if .LoadFromKeyring -}}
-            cfgLoadOptions = append(cfgLoadOptions, configUtils.WithKeyring(!cmd.Flags().Changed({{ toCLIArgNameConstantRef .Name "NoKeyring" false }})))
         {{ end -}}
 
         err = configUtils.LoadUsing(&{{ $nameLower }}Cfg, cfgLoadOptions...)
@@ -137,8 +143,8 @@ var {{ $nameLower }}Cmd = &cobra.Command{
 			return
 		}
 
-       {{ if .StoreToKeyring -}}
-            err = keyring.Store[config.{{ $configName }}Configuration](cancellableCtx, config.App, &{{ $nameLower }}Cfg)
+       {{ if and .StoreToKeyring (keyringConfiguration .) -}}
+            err = {{ $nameLower }}Cfg.StoreInKeyring(cancellableCtx)
             if err != nil {
                 cancel(nil)
                 if commonerrors.Any(err, commonerrors.ErrUnsupported) {
