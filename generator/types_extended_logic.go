@@ -938,7 +938,7 @@ func (fct *CliFunction) HasGeneratedAction(cmds *CommandLineCommands) bool {
 }
 
 func (fct *CliFunction) UsesSummary(cmds *CommandLineCommands) bool {
-	if fct == nil {
+	if fct == nil || fct.StoreToKeyring {
 		return false
 	}
 	if fct.WithSummary != nil {
@@ -948,7 +948,7 @@ func (fct *CliFunction) UsesSummary(cmds *CommandLineCommands) bool {
 }
 
 func (fct *CliFunction) UsesResult() bool {
-	return fct != nil && fct.WithResult
+	return fct != nil && !fct.StoreToKeyring && fct.WithResult
 }
 
 func (cfg *FunctionConfigFields) CanGenerateValidationTestValue() bool {

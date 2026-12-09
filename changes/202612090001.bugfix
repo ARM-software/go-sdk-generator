@@ -1,1 +1,1 @@
-:bug: Keep runtime settings such as `--show-config` and `--logger` out of the generated CLI's credential store. Use saved credentials as defaults so flags, environment variables and configuration files take precedence.
+:bug: Omit execution options such as `--show-config`, logging, annotations and summaries from generated credentials commands so they cannot be saved in the keyring.

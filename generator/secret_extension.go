@@ -5,6 +5,7 @@ package generator
 import (
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 	"text/template"
 
@@ -19,8 +20,9 @@ import (
 var secretFuncMap = template.FuncMap{
 	"hasSecretStringParameters": hasSecretStringParameters,
 	"hasSecretConfiguration":    hasSecretConfiguration,
-	"keyringConfiguration":      keyringConfiguration,
 	"secretConfigurationKeys":   secretConfigurationKeys,
+	"runtimeEnumPrefix":         runtimeEnumPrefix,
+	"runtimeMode":               runtimeMode,
 }
 
 func hasSecretConfiguration(cmds *CommandLineCommands) bool {
@@ -47,14 +49,21 @@ func secretConfigurationKeys(fct CliFunction) []string {
 	})
 }
 
-// keyringConfiguration excludes generated execution settings from the
-// command fields that can be persisted or loaded from older keyring entries.
-func keyringConfiguration(fct CliFunction) []FunctionConfigFields {
-	return collection.Filter(fct.Configuration, func(cfg FunctionConfigFields) bool {
-		tag := toSnakeCase(cfg.MapstructureTag)
-		_, err := syntheticCLIMapstructureTagString(tag)
-		return err != nil && tag != showConfigMapstructureTag && tag != toSnakeCase(noKeyringArgument)
+func runtimeEnumPrefix(cmds *CommandLineCommands) string {
+	command, ok := collection.FirstBy(cmds.Functions, func(fct CliFunction) bool {
+		return !fct.StoreToKeyring
 	})
+	if !ok {
+		return ""
+	}
+	return toPascalCase(command.Name)
+}
+
+func runtimeMode(prefix, group, name string) string {
+	if prefix == "" {
+		return strconv.Quote(strings.ToLower(name))
+	}
+	return "config." + prefix + group + name + ".String()"
 }
 
 const (

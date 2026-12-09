@@ -2480,17 +2480,21 @@ func TestCliRootLevelCallCloud(t *testing.T) {
 
 		byName := credentials.ConfigurationByName()
 
-		require.Contains(t, byName, showConfigArgument)
+		assert.NotContains(t, byName, showConfigArgument)
 
 		require.Contains(t, byName, "APIKey")
 
 		require.Contains(t, byName, "ServiceCredentials")
 
-		require.Contains(t, byName, loggerArgument)
+		assert.NotContains(t, byName, loggerArgument)
 
-		require.Contains(t, byName, loggerFileArg)
+		assert.NotContains(t, byName, loggerFileArg)
 
-		require.Contains(t, byName, annotationArgument)
+		assert.NotContains(t, byName, annotationArgument)
+
+		assert.NotContains(t, byName, summaryArgument)
+
+		assert.NotContains(t, byName, summaryFileArg)
 
 		require.Len(t, byName["ServiceCredentials"].Bindings, 1)
 

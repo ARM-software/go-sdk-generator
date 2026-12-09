@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/ARM-software/golang-utils/utils/filesystem"
+	keyringUtils "github.com/ARM-software/golang-utils/utils/keyring"
 	"github.com/ARM-software/golang-utils/utils/logs/annotations"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -23,18 +24,19 @@ func TestCloudKeyring(t *testing.T) {
 	credentials := config.DefaultCredentialsConfiguration()
 	credentials.APIKey = "fixture-value"
 	credentials.Host = "https://stored.example.com"
-	require.NoError(t, credentials.StoreInKeyring(t.Context()))
-
-	for _, name := range []string{"logger", "show_config", "annotation"} {
+	require.NoError(t, keyringUtils.Store(t.Context(), config.App, credentials))
+	credentialsCmd.InheritedFlags()
+	for _, name := range []string{"show-config", "logger", "logger-file", "annotation", "summary", "summary-file"} {
+		assert.Nil(t, credentialsCmd.Flags().Lookup(name))
+	}
+	for _, name := range []string{"show_config", "logger", "logger_file", "annotation", "summary", "summary_file"} {
 		_, err := keyring.Get(config.App, name)
 		require.ErrorIs(t, err, keyring.ErrNotFound)
 	}
-	require.NoError(t, keyring.Set(config.App, "logger", "console"))
-	require.NoError(t, keyring.Set(config.App, "show_config", "false"))
 
 	cloudkeyring.RunWithAnnotationsImplFunc = func(_ context.Context, logger annotations.IAnnotationLogger, cfg *config.RunConfiguration) error {
 		assert.Equal(t, credentials.APIKey, cfg.APIKey)
-		assert.Equal(t, "https://flag.example.com", cfg.Host)
+		assert.Equal(t, credentials.Host, cfg.Host)
 		assert.Equal(t, "binding-fixture-value", cfg.Service.Token)
 		logger.Log("handler called")
 		return nil
@@ -52,7 +54,7 @@ func TestCloudKeyring(t *testing.T) {
 		_ = output.Close()
 	})
 
-	rootCmd.SetArgs([]string{"run", "--host", "https://flag.example.com", "--service-token", "binding-fixture-value", "--logger", "plain", "--show-config"})
+	rootCmd.SetArgs([]string{"run", "--service-token", "binding-fixture-value", "--logger", "plain", "--show-config"})
 	require.NoError(t, rootCmd.Execute())
 	require.NoError(t, output.Close())
 

@@ -15,6 +15,10 @@ specification:
     callCloud: true
     no_actions: true
     functions:
+      - name: Credentials
+        description: Store cloud credentials.
+        with_summary: true
+        configuration: []
       - name: Run
         description: Run a cloud command.
         with_summary: false

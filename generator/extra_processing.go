@@ -739,6 +739,9 @@ func ProcessArguments(ctx context.Context, sdk *SDK) (err error) {
 
 		}
 
+		hasCredentialCommands := collection.AnyFunc(sdk.Specification.CommandLineCommands.Functions, func(fct CliFunction) bool {
+			return fct.StoreToKeyring
+		})
 		for i := range sdk.Specification.CommandLineCommands.Functions {
 
 			fct := sdk.Specification.CommandLineCommands.Functions[i]
@@ -749,31 +752,33 @@ func ProcessArguments(ctx context.Context, sdk *SDK) (err error) {
 
 			}
 
-			subErr := updateCliFunctionArgumentsToSupportShowConfig(&fct)
-
-			if subErr != nil {
-
-				return subErr
-
-			}
-
 			if fct.StoreToKeyring && fct.LoadFromKeyring {
 
 				return commonerrors.Newf(commonerrors.ErrInvalid, "Issue with function [%v]: CLI configuration can either be loaded from system's keyring or stored there but not both", fct.Name)
 
 			}
 
-			subErr = updateCliFunctionArgumentsToSupportRuntimeLogging(&fct)
-
-			if subErr != nil {
-
-				return subErr
-
+			if !fct.StoreToKeyring {
+				if subErr := updateCliFunctionArgumentsToSupportShowConfig(&fct); subErr != nil {
+					return subErr
+				}
+				if subErr := updateCliFunctionArgumentsToSupportRuntimeLogging(&fct); subErr != nil {
+					return subErr
+				}
+				if hasCredentialCommands {
+					// Persistent flags would also be inherited by credentials commands.
+					for j := range fct.Configuration {
+						param := &fct.Configuration[j]
+						if slices.Contains(syntheticCLIConfigurationNames, param.Name) {
+							param.IsRoot = false
+						}
+					}
+				}
 			}
 
 			if fct.UsesSummary(sdk.Specification.CommandLineCommands) {
 
-				subErr = updateCliFunctionArgumentsToSupportSummary(&fct)
+				subErr := updateCliFunctionArgumentsToSupportSummary(&fct)
 
 				if subErr != nil {
 
@@ -785,7 +790,7 @@ func ProcessArguments(ctx context.Context, sdk *SDK) (err error) {
 
 			if fct.UsesResult() {
 
-				subErr = updateCliFunctionArgumentsToSupportResult(&fct)
+				subErr := updateCliFunctionArgumentsToSupportResult(&fct)
 
 				if subErr != nil {
 
@@ -797,7 +802,7 @@ func ProcessArguments(ctx context.Context, sdk *SDK) (err error) {
 
 			if fct.LoadFromKeyring {
 
-				subErr = updateCliFunctionArgumentsToLoadFromKeyring(&fct)
+				subErr := updateCliFunctionArgumentsToLoadFromKeyring(&fct)
 
 				if subErr != nil {
 
@@ -807,7 +812,7 @@ func ProcessArguments(ctx context.Context, sdk *SDK) (err error) {
 
 			}
 
-			subErr = collection.ForAll(fct.Configuration, func(param FunctionConfigFields) error {
+			subErr := collection.ForAll(fct.Configuration, func(param FunctionConfigFields) error {
 
 				subErr := collection.ForAll(param.Bindings, func(binding Binding) error {
 
