@@ -1,0 +1,1 @@
+🐛 Fix generated `credentials` commands that rejected a supplied `--api-key` as blank, and store `--host` when explicitly supplied.
