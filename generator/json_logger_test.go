@@ -13,8 +13,9 @@ import (
 	"testing"
 	"text/template"
 
-	"github.com/ARM-software/golang-utils/utils/filesystem"
 	"github.com/stretchr/testify/require"
+
+	"github.com/ARM-software/golang-utils/utils/filesystem"
 )
 
 // See testdata/json-logger/README.md for the rendered-code fixture lifecycle.
