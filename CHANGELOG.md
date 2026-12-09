@@ -2,6 +2,34 @@
 Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
 SPDX-License-Identifier: Apache-2.0
 -->
+# 0.59.0 (2026-12-09)
+
+## Features
+
+- :sparkles: Add support for runtime logging alongside JSON or YAML output by sending normal logs to stderr (#20261201114758)
+- :building_construction: Add `specification.authoring` to control generated CODEOWNERS, workflow bot identity, package maintainer metadata, and private support contacts; public repositories now generate ownerless CODEOWNERS exceptions by default while non-public repositories keep a default team owner. (#20261201121106370748400)
+
+## Bugfixes
+
+- 🐛 Fix generated `credentials` commands that rejected a supplied `--api-key` as blank, and store `--host` when explicitly supplied. (#202612082350)
+- 🐛 Fix missing imports for built-in defaults such as durations and hexadecimal values, and omit unused imports in generated CLI configuration tests. (#202612090002)
+- Dependency upgrade: setup-python-7 (#20261201183525900727560)
+- Dependency upgrade: checkout-7.0.1 (#20261201183526897469760)
+- Dependency upgrade: v4-4.12.1 (#20261203031544626025869)
+- Dependency upgrade: fang-1.0.1 (#20261203233542893289671)
+- Dependency upgrade: golang-utils-978bfba471 (#20261204224425137603943)
+- Dependency upgrade: alpine-3.25.0 (#20261207224513465800272)
+- Dependency upgrade: golang-utils-38965f2ef2 (#20261208224406851252678)
+
+## Misc
+
+- #20261208032420319904141
+
+
+<!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
 # 0.58.0 (2026-12-01)
 
 ## Features
