@@ -499,7 +499,7 @@ func TestCLIConfigTestBuiltInImports(t *testing.T) {
 					}},
 				}}},
 			}
-			imports := cliConfigTestImports(spec, "", nil)
+			imports := cliConfigTestQualifiers(spec, "", nil)
 			if reflection.IsEmpty(tc.qualifier) {
 				assert.True(t, imports.IsEmpty())
 			} else {

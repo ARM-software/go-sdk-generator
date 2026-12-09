@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"go/ast"
 	"go/parser"
+	"path"
 	"slices"
 	"strings"
 	"text/template"
@@ -230,7 +231,51 @@ func isSyntheticCLIConfigurationName(name string) bool {
 	})
 }
 
-func cliConfigTestImports(spec *SDKSpecification, toolVersion string, additionalTypesPackages map[string]string) mapset.Set[string] {
+type cliConfigTestImportGroups struct {
+	Standard []string
+	External []string
+}
+
+func cliConfigTestImports(spec *SDKSpecification, toolVersion string, additionalTypesPackages map[string]string) cliConfigTestImportGroups {
+	qualifiers := cliConfigTestQualifiers(spec, toolVersion, additionalTypesPackages)
+	qualifiers.Append("testing", "errortest", "assert", "require")
+
+	aliases := map[string]string{
+		httpUtilsImportPath:       "httpUtils",
+		validationUtilsImportPath: "validationUtils",
+	}
+	usedImports := func(paths []string) []string {
+		used := collection.Filter(paths, func(importPath string) bool {
+			qualifier := aliases[importPath]
+			if reflection.IsEmpty(qualifier) {
+				qualifier = path.Base(importPath)
+			}
+			return qualifiers.Contains(qualifier)
+		})
+		return collection.Map(used, func(importPath string) string {
+			return renderImport(aliases[importPath], importPath, false)
+		})
+	}
+
+	return cliConfigTestImportGroups{
+		Standard: usedImports([]string{"crypto/rand", "encoding/hex", "os", "testing", "time"}),
+		External: usedImports([]string{
+			"github.com/ARM-software/golang-utils/utils/commonerrors",
+			"github.com/ARM-software/golang-utils/utils/commonerrors/errortest",
+			fieldImportPath,
+			filesystemImportPath,
+			httpUtilsImportPath,
+			"github.com/ARM-software/golang-utils/utils/idgen",
+			platformImportPath,
+			validationUtilsImportPath,
+			xdgImportPath,
+			"github.com/stretchr/testify/assert",
+			"github.com/stretchr/testify/require",
+		}),
+	}
+}
+
+func cliConfigTestQualifiers(spec *SDKSpecification, toolVersion string, additionalTypesPackages map[string]string) mapset.Set[string] {
 	imports := mapset.NewThreadUnsafeSet[string]()
 	if spec == nil || spec.CommandLineCommands == nil {
 		return imports
