@@ -3,6 +3,7 @@
 package generator
 
 import (
+	"fmt"
 	"maps"
 	"slices"
 	"strings"
@@ -42,7 +43,7 @@ func secretConfigurationKeys(fct CliFunction) []string {
 		})
 		return collection.Map(secrets, func(binding Binding) string {
 			bindingTag := field.OptionalString(binding.MapstructureTag, "")
-			return tag + "_" + strings.ToUpper(strings.ReplaceAll(bindingTag, ".", "_"))
+			return fmt.Sprintf("%s_%s", tag, strings.ToUpper(strings.ReplaceAll(bindingTag, ".", "_")))
 		})
 	})
 }

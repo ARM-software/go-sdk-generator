@@ -4,6 +4,7 @@ package cmd
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -77,7 +78,7 @@ func TestShowConfigMasksShortAPIKey(t *testing.T) {
 	output, err := cloudkeyring.DetermineCommandConfigurationEnvironmentVariablesForPrinting(t.Context(), config.App, cfg)
 	require.NoError(t, err)
 	for _, entry := range output {
-		if entry.GetKey() == config.App+"_API_KEY" {
+		if entry.GetKey() == fmt.Sprintf("%s_API_KEY", config.App) {
 			require.Equal(t, "*****", entry.GetValue())
 			return
 		}

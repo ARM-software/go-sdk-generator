@@ -66,7 +66,7 @@ func DetermineCommandConfigurationEnvironmentVariablesForPrinting(ctx context.Co
 
 	{{ if hasSecretConfiguration .Specification.CommandLineCommands -}}
 	for _, suffix := range secretConfigurationKeys(serviceCfg) {
-		key := strings.ToUpper(envVarPrefix) + "_" + suffix
+		key := fmt.Sprintf("%s_%s", strings.ToUpper(envVarPrefix), suffix)
 		if value, exists := flattenedCfg[key]; exists {
 			redacted, err := redactManifestSecret(ctx, value)
 			if err != nil {
@@ -98,12 +98,12 @@ func redactManifestSecret(ctx context.Context, value any) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if reflection.IsEmpty(masked) {
+		return "", nil
+	}
 	// SecretConverter preserves the first and last rune. Omit both for fields
 	// explicitly marked as secrets, including single-character values.
 	runes := []rune(fmt.Sprint(masked))
-	if len(runes) < 2 {
-		return "", nil
-	}
 	return string(runes[1 : len(runes)-1]), nil
 }
 
