@@ -4,6 +4,8 @@ package generator
 
 import (
 	"fmt"
+	"go/ast"
+	"go/parser"
 	"slices"
 	"strings"
 	"text/template"
@@ -228,33 +230,42 @@ func isSyntheticCLIConfigurationName(name string) bool {
 	})
 }
 
-func cliConfigTestUsesImportPath(spec *SDKSpecification, toolVersion string, importPath string) bool {
-	if spec == nil || spec.CommandLineCommands == nil {
-		return false
-	}
-	return collection.AnyFunc(spec.CommandLineCommands.Functions, func(fct CliFunction) bool {
-		configName := toPascalCase(fct.Name)
-		return collection.AnyFunc(fct.Configuration, func(cfg FunctionConfigFields) bool {
-			if hasEnum(cfg.EffectiveEnum()) || isSyntheticCLIConfigurationName(cfg.Name) {
-				return false
-			}
-			testValue := configFieldTestValue(nil, "", spec.PackageName, toolVersion, configName, cfg)
-			switch importPath {
-			case filesystemImportPath:
-				return strings.Contains(testValue, "filesystem.")
-			default:
-				return false
-			}
-		})
-	})
-}
-
-func cliConfigTestImports(spec *SDKSpecification, toolVersion string) []string {
+func cliConfigTestImports(spec *SDKSpecification, toolVersion string, additionalTypesPackages map[string]string) map[string]bool {
 	if spec == nil || spec.CommandLineCommands == nil {
 		return nil
 	}
-	return collection.Filter([]string{filesystemImportPath}, func(importPath string) bool {
-		return cliConfigTestUsesImportPath(spec, toolVersion, importPath)
+	imports := make(map[string]bool)
+	collection.ForEach(spec.CommandLineCommands.Functions, func(fct CliFunction) {
+		if !fct.CanGenerateSummaryValidationTest(spec.CommandLineCommands) {
+			return
+		}
+		owner := toPascalCase(fct.Name)
+		collection.ForEach(fct.Configuration, func(cfg FunctionConfigFields) {
+			testValue := configFieldTestValue(additionalTypesPackages, "", spec.PackageName, toolVersion, owner, cfg)
+			if shouldAssignCLIConfigTestValue(cfg, testValue) {
+				recordCLIConfigTestSelectors(imports, testValue)
+			}
+			if rule := cliConfigTestForbiddenRule(fct, cfg); rule != "" {
+				recordCLIConfigTestSelectors(imports, rule)
+				recordCLIConfigTestSelectors(imports, cliConfigFieldType(cfg))
+			}
+		})
+	})
+	return imports
+}
+
+func recordCLIConfigTestSelectors(imports map[string]bool, expression string) {
+	expr, err := parser.ParseExpr(expression)
+	if err != nil {
+		return
+	}
+	ast.Inspect(expr, func(node ast.Node) bool {
+		if selector, ok := node.(*ast.SelectorExpr); ok {
+			if qualifier, ok := selector.X.(*ast.Ident); ok {
+				imports[qualifier.Name] = true
+			}
+		}
+		return true
 	})
 }
 
