@@ -767,12 +767,11 @@ func ProcessArguments(ctx context.Context, sdk *SDK) (err error) {
 				}
 				if hasCredentialCommands {
 					// Persistent flags would also be inherited by credentials commands.
-					for j := range fct.Configuration {
-						param := &fct.Configuration[j]
+					collection.ForEachRef(fct.Configuration, func(param *FunctionConfigFields) {
 						if slices.Contains(syntheticCLIConfigurationNames, param.Name) {
 							param.IsRoot = false
 						}
-					}
+					})
 				}
 			}
 
