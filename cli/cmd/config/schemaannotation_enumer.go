@@ -34,9 +34,12 @@ func _SchemaAnnotationNoOp() {
 var _SchemaAnnotationValues = []SchemaAnnotation{SchemaAnnotationGithub, SchemaAnnotationNone}
 
 var _SchemaAnnotationNameToValueMap = map[string]SchemaAnnotation{
-	_SchemaAnnotationName[0:6]:       SchemaAnnotationGithub,
+	_SchemaAnnotationName[0:6]:  SchemaAnnotationGithub,
+	_SchemaAnnotationName[6:10]: SchemaAnnotationNone,
+}
+
+var _SchemaAnnotationLowerNameToValueMap = map[string]SchemaAnnotation{
 	_SchemaAnnotationLowerName[0:6]:  SchemaAnnotationGithub,
-	_SchemaAnnotationName[6:10]:      SchemaAnnotationNone,
 	_SchemaAnnotationLowerName[6:10]: SchemaAnnotationNone,
 }
 
@@ -52,7 +55,7 @@ func SchemaAnnotationString(s string) (SchemaAnnotation, error) {
 		return val, nil
 	}
 
-	if val, ok := _SchemaAnnotationNameToValueMap[strings.ToLower(s)]; ok {
+	if val, ok := _SchemaAnnotationLowerNameToValueMap[strings.ToLower(s)]; ok {
 		return val, nil
 	}
 	return 0, fmt.Errorf("%s does not belong to SchemaAnnotation values", s)
