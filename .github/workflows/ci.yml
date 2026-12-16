@@ -63,35 +63,9 @@ jobs:
 
   tpip:
     name: Check third-party IP
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 0
-      - name: Set up Go
-        uses: actions/setup-go@v7
-        with:
-          go-version: ${{ env.go_version }}
-          cache-dependency-path: |
-            go.work.sum
-            **/go.sum
-      - uses: actions/setup-python@v7
-      - name: Install CI/CD tools
-        run: pip install 'continuous-delivery-scripts>=4.8.2' && pip list
-      - name: Sync workspace
-        uses: ARM-software/golang-utils/actions/sync-go-workspace@latest
-      - name: Download Go module dependencies
-        uses: ARM-software/golang-utils/actions/go-multimodules@latest
-        with:
-          task: download
-      - name: Check third-party IP
-        run: cd-check-licence-compliance
-      - name: Report failure if needed
-        if: ${{ failure() }}
-        run: |
-          echo "::error:: Third-party IP or licence compliance checks failed."
-          echo "## :warning: CI failure" >> "$GITHUB_STEP_SUMMARY"
-          echo "Third-party IP or licence compliance checks failed." >> "$GITHUB_STEP_SUMMARY"
+    uses: ./.github/workflows/licence-compliance.yml
+    permissions:
+      contents: read
 
   update-generated-files:
     name: Update generated files
