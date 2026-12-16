@@ -20,7 +20,8 @@ SPDX-License-Identifier: Apache-2.0
 - [Generate and regenerate a project](generate-a-project.md): run generation, implement operations, and preserve handwritten work.
 - [Generate selected parts of a project](granular-generation.md): combine file and group selections with exclusions for granular regeneration.
 - [Use the GitHub Actions](use-github-actions.md): run generation in a workflow or install the binary for later steps.
-- [Manage secrets in a generated CLI](secret-management.md): mark secret inputs, use keyring-backed commands and understand security boundaries.
+- [Use Agent Skills in agentic workflows](agent-workflows.md): install project-local skills or feed a skill catalogue and selected instructions into a prompt-building workflow.
+- [Manage secrets in the CLI](secret-management.md): mark secret inputs, use keyring-backed commands and understand security boundaries.
 - [Evolve a contract safely](evolving-a-contract.md): deprecate incompatible manifest and generated-surface changes.
 
 ## Further reference
@@ -30,7 +31,7 @@ SPDX-License-Identifier: Apache-2.0
 - [This repository's manifest](https://github.com/ARM-software/go-sdk-generator/blob/main/generate.yml): a real generator input.
 - [Generated SDK and CLI reference](https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md): configuration, commands, and Go interfaces.
 - [Repository README](https://github.com/ARM-software/go-sdk-generator/blob/main/README.md): purpose, quick start and design decisions.
-- [Agent Skills guide](agent-skills.md): discovery, agent setup, packaged skills and local validation. See [the skills reference](https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md#agent-skills) for installation and the catalogue. The tool can also install its embedded product skills with `go-sdk-generator agent --init`.
+- [Agent Skills guide](agent-skills.md): discovery, agent setup, packaged skills and local validation. See [the skills reference](https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md#agent-skills) for installation and the catalogue. Install bundled skills with `go-sdk-generator agent install`.
 - [Embedded Agent Skills](embedded-agent-skills.md): how the generator renders, mirrors, embeds and installs its product skills, including rebuild and overwrite behaviour.
 
 The Markdown in `guides/` is the source. `cd-generate-docs` renders it alongside the API documentation in `docs/guides/` when documentation is rebuilt; edit the Markdown rather than the rendered output.

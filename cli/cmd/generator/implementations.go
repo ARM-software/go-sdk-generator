@@ -79,31 +79,6 @@ func Schema(ctx context.Context, _ logs.Loggers, cfg *config.SchemaConfiguration
 	return
 }
 
-/*
-Agent function: Run `go-sdk-generator agent --init` to initialise the repo skills under .agents/skills
-*/
-func AgentWithAnnotations(ctx context.Context, logger annotations.IAnnotationLogger, cfg *config.AgentConfiguration) (err error) {
-	if err = parallelisation.DetermineContextError(ctx); err != nil {
-		return
-	}
-	if cfg == nil {
-		err = commonerrors.UndefinedVariable("configuration")
-		return
-	}
-	if !cfg.Init {
-		err = commonerrors.Newf(commonerrors.ErrInvalid, "must set %q to initialise the embedded skills", "init")
-		return
-	}
-	err = rootgenerator.InitialiseAgentSkillsInCurrentDirectory(ctx)
-	if err != nil {
-		return
-	}
-	if logger != nil {
-		logger.Log("initialised embedded skills into .agents/skills")
-	}
-	return
-}
-
 func init() {
 	// Note: The following makes the link between the CLI command definitions and their actual implementations.
 	// The binding is performed at runtime when package generator is imported.
@@ -112,5 +87,4 @@ func init() {
 	// `...ImplFunc = Base...Impl` keeps the generated wrapper's summary wiring before delegating.
 	GenerateWithSummaryAndAnnotationsImplFunc = GenerateWithSummaryAndAnnotations
 	SchemaImplFunc = Schema
-	AgentWithAnnotationsImplFunc = AgentWithAnnotations
 }

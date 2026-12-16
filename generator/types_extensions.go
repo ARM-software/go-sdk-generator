@@ -4,13 +4,44 @@ package generator
 
 import (
 	"context"
+	"regexp"
 
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/filesystem"
+	"github.com/ARM-software/golang-utils/utils/reflection"
 	jsonutils "github.com/ARM-software/golang-utils/utils/serialisation/json"
 	yamlutils "github.com/ARM-software/golang-utils/utils/serialisation/yaml"
+	validationUtils "github.com/ARM-software/golang-utils/utils/validation"
 	jsonschemavalidation "github.com/ARM-software/golang-utils/utils/validation/jsonschema"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
+
+// Match the source_path pattern in schema.yml for manifests constructed directly in Go.
+var skillsSourcePathPattern = regexp.MustCompile(`^[A-Za-z0-9_.-]*[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_.-]*[A-Za-z0-9_-][A-Za-z0-9_.-]*)*$`)
+
+// Validate checks the source path when supplied. An empty Go value uses the default.
+func (skills *Skills) Validate() error {
+	if skills == nil || reflection.IsEmpty(skills.SourcePath) {
+		return nil
+	}
+	return validation.ValidateStruct(skills,
+		validation.Field(&skills.SourcePath, validationUtils.Pattern(skillsSourcePathPattern)),
+	)
+}
+
+// ValidateSkills checks the manifest's skills settings and their CLI dependency.
+func (spec *SDKSpecification) ValidateSkills() error {
+	if spec.Skills == nil {
+		return nil
+	}
+	if err := validationUtils.Required.Validate(spec.CommandLineCommands); err != nil {
+		return commonerrors.WrapError(commonerrors.ErrInvalid, err, "skills requires command_line_commands")
+	}
+	if err := spec.Skills.Validate(); err != nil {
+		return commonerrors.WrapError(commonerrors.ErrInvalid, err, "invalid skills settings")
+	}
+	return nil
+}
 
 func (j *SDK) UnmarshalYAML(b []byte) error {
 	data, err := yamlutils.ToJSON(b)
@@ -82,6 +113,9 @@ func Validate(ctx context.Context, path string) (validationErr, err error) {
 	var sdk SDK
 	err = unmarshalManifestContent(ext, data, &sdk)
 	if err != nil {
+		return err, nil
+	}
+	if err = sdk.Specification.ValidateSkills(); err != nil {
 		return err, nil
 	}
 

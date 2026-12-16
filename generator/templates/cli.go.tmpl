@@ -14,9 +14,6 @@ package cmd
 
 import (
 	"context"
-	"os"
-	"os/signal"
-	"syscall"
 
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	configUtils "github.com/ARM-software/golang-utils/utils/config"
@@ -36,30 +33,6 @@ const (
 	{{- end }}
 )
 
-func addInterruptHandlerToContext(ctx context.Context) (cancellableCtx context.Context, cancel context.CancelCauseFunc) {
-	var cause error
-	cancellableCtx, cancel = context.WithCancelCause(ctx)
-	end := make(chan error, 1)
-	go func() {
-		// Waits for a user interrupt or SIGTERM or expired/cancelled context
-		shutdown := make(chan os.Signal, 1)
-		signal.Notify(shutdown, syscall.SIGINT, syscall.SIGTERM, os.Interrupt)
-		for wait := true; wait; {
-			select {
-			case s := <-shutdown:
-				cause = commonerrors.Newf(commonerrors.ErrInterrupted, "received signal '%v'", s)
-				wait = false
-			case <-ctx.Done():
-				wait = false
-			}
-		}
-
-		cancel(cause)
-		close(end)
-	}()
-	return
-}
-
 {{ range .Specification.CommandLineCommands.Functions }}
 {{ $nameLower := .Name | lower }}
 {{ $configName:= .Name | toPascal -}}
@@ -73,7 +46,10 @@ var {{ $nameLower }}Cmd = &cobra.Command{
 	Deprecated: {{ cobraDeprecationMessage .DeprecationNotice | quote }},
 	{{ end -}}
 	RunE: func(cmd *cobra.Command, {{ if .Operands }}args []string{{ else }}_ []string{{ end }}) (err error) {
-		ctx := context.Background()
+		ctx := cmd.Context()
+		if err := context.Cause(ctx); err != nil {
+			return err
+		}
 
 		var {{ $nameLower }}Cfg config.{{ $configName }}Configuration
         cfgLoadOptions := []configUtils.LoadingOption{
@@ -99,9 +75,6 @@ var {{ $nameLower }}Cmd = &cobra.Command{
 		{{ if .Operands }}
 		{{ $nameLower }}Cfg.Operands = args
 		{{ end }}
-		cancellableCtx, cancel := addInterruptHandlerToContext(ctx)
-		defer cancel(nil)
-
 		{{ if .StoreToKeyring -}}
 		logger, annotationLogger, err := {{ $package }}.ResolveRuntimeLoggerAndAnnotations("", "", "", "{{ .Name | toPascal }}")
 		{{ else if usesResult . -}}
@@ -123,26 +96,24 @@ var {{ $nameLower }}Cmd = &cobra.Command{
         {{ if .StoreToKeyring -}}
             {{ $nameLower }}Cfg.ToolVersion = nil
        {{ else }}
-		cliVersion, err := semver.DetermineEmbeddedVersion(cancellableCtx, &embeddedFS, nil)
+		cliVersion, err := semver.DetermineEmbeddedVersion(ctx, &embeddedFS, nil)
         if err == nil {
 			{{ $nameLower }}Cfg.ToolVersion = field.ToOptionalString(cliVersion)
         }
         {{ end -}}
 
 		{{ if usesSummary . $.Specification.CommandLineCommands -}}
-		err = {{ $package }}.Wrap{{ .Name | toPascal }}WithSummaryAndAnnotations(cancellableCtx, annotationLogger, &{{ $nameLower }}Cfg)
+		err = {{ $package }}.Wrap{{ .Name | toPascal }}WithSummaryAndAnnotations(ctx, annotationLogger, &{{ $nameLower }}Cfg)
 		{{ else -}}
-		err = {{ $package }}.Wrap{{ .Name | toPascal }}WithAnnotations(cancellableCtx, annotationLogger, &{{ $nameLower }}Cfg)
+		err = {{ $package }}.Wrap{{ .Name | toPascal }}WithAnnotations(ctx, annotationLogger, &{{ $nameLower }}Cfg)
 		{{ end -}}
 		if err != nil {
-			cancel(nil)
 			return
 		}
 
        {{ if .StoreToKeyring -}}
-            err = keyring.Store(cancellableCtx, config.App, &{{ $nameLower }}Cfg)
+            err = keyring.Store(ctx, config.App, &{{ $nameLower }}Cfg)
             if err != nil {
-                cancel(nil)
                 if commonerrors.Any(err, commonerrors.ErrUnsupported) {
                     err = commonerrors.WrapError(commonerrors.ErrUnsupported, err, "configuration cannot be stored in system's keyring")
                 } else {
@@ -182,5 +153,9 @@ func init() {
 
 	{{ range .Specification.CommandLineCommands.Functions }}
 	rootCmd.AddCommand({{ .Name | lower }}Cmd)
+	{{- end }}
+	{{- if .GenerateAgentCommand }}
+	registerAgentCommands()
+	rootCmd.AddCommand(builtInAgentCmd)
 	{{- end }}
 }

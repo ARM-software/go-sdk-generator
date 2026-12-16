@@ -1,0 +1,1 @@
+:test_tube: Add archive-backed coverage for embedded and package-only skills and manifest-defined `agent` commands, and validate the CLI's embedded skill mirror against its source.

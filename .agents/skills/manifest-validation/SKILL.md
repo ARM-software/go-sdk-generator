@@ -70,7 +70,7 @@ the same contract; reserve handwritten checks for requirements it cannot express
 ## Explain when validation runs
 
 Keep manifest-definition validation distinct from runtime input validation.
-**The generated CLI validates configuration on load and fails fast**, before the
+**The CLI validates configuration on load and fails fast**, before the
 command implementation or manager operation runs. The loader validates the
 effective configuration assembled from supported sources, including defaults,
 files, environment variables, flags and keyring values when enabled.

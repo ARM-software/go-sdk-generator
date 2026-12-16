@@ -10,11 +10,11 @@ import (
 	"strings"
 )
 
-const _SchemaLoggerName = "consoleplainrichjsonquietfilenonecustom"
+const _SchemaLoggerName = "consoleplainrichjsonquietfilenonecustomstderr"
 
-var _SchemaLoggerIndex = [...]uint8{0, 7, 12, 16, 20, 25, 29, 33, 39}
+var _SchemaLoggerIndex = [...]uint8{0, 7, 12, 16, 20, 25, 29, 33, 39, 45}
 
-const _SchemaLoggerLowerName = "consoleplainrichjsonquietfilenonecustom"
+const _SchemaLoggerLowerName = "consoleplainrichjsonquietfilenonecustomstderr"
 
 func (i SchemaLogger) String() string {
 	if i < 0 || i >= SchemaLogger(len(_SchemaLoggerIndex)-1) {
@@ -35,9 +35,10 @@ func _SchemaLoggerNoOp() {
 	_ = x[SchemaLoggerFile-(5)]
 	_ = x[SchemaLoggerNone-(6)]
 	_ = x[SchemaLoggerCustom-(7)]
+	_ = x[SchemaLoggerSTDERR-(8)]
 }
 
-var _SchemaLoggerValues = []SchemaLogger{SchemaLoggerConsole, SchemaLoggerPlain, SchemaLoggerRich, SchemaLoggerJSON, SchemaLoggerQuiet, SchemaLoggerFile, SchemaLoggerNone, SchemaLoggerCustom}
+var _SchemaLoggerValues = []SchemaLogger{SchemaLoggerConsole, SchemaLoggerPlain, SchemaLoggerRich, SchemaLoggerJSON, SchemaLoggerQuiet, SchemaLoggerFile, SchemaLoggerNone, SchemaLoggerCustom, SchemaLoggerSTDERR}
 
 var _SchemaLoggerNameToValueMap = map[string]SchemaLogger{
 	_SchemaLoggerName[0:7]:        SchemaLoggerConsole,
@@ -56,6 +57,8 @@ var _SchemaLoggerNameToValueMap = map[string]SchemaLogger{
 	_SchemaLoggerLowerName[29:33]: SchemaLoggerNone,
 	_SchemaLoggerName[33:39]:      SchemaLoggerCustom,
 	_SchemaLoggerLowerName[33:39]: SchemaLoggerCustom,
+	_SchemaLoggerName[39:45]:      SchemaLoggerSTDERR,
+	_SchemaLoggerLowerName[39:45]: SchemaLoggerSTDERR,
 }
 
 var _SchemaLoggerNames = []string{
@@ -67,6 +70,7 @@ var _SchemaLoggerNames = []string{
 	_SchemaLoggerName[25:29],
 	_SchemaLoggerName[29:33],
 	_SchemaLoggerName[33:39],
+	_SchemaLoggerName[39:45],
 }
 
 // SchemaLoggerString retrieves an enum value from the enum constants string name.

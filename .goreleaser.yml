@@ -90,6 +90,8 @@ nfpms:
         dst: /etc/go-sdk-generator/.agents/skills/install-go-sdk-generator/SKILL.md
       - src: ./.agents/skills/run-go-sdk-generator/SKILL.md
         dst: /etc/go-sdk-generator/.agents/skills/run-go-sdk-generator/SKILL.md
+      - src: ./.agents/skills/manage-go-sdk-generator-agent-skills/SKILL.md
+        dst: /etc/go-sdk-generator/.agents/skills/manage-go-sdk-generator-agent-skills/SKILL.md
       - src: ./.agents/skills/using-go-sdk-generator-in-a-github-action/SKILL.md
         dst: /etc/go-sdk-generator/.agents/skills/using-go-sdk-generator-in-a-github-action/SKILL.md
 

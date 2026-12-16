@@ -142,5 +142,5 @@ for an example.
 - Are string item enums expressed in the manifest?
 - Are examples item values rather than encoded whole collections?
 - Is iterator validation compatible with how the producer is consumed?
-- Does the actual generated CLI flag match the documented command-line usage?
+- Does the CLI flag match the documented usage?
 - Have the relevant manifest snippets been validated and generated output inspected?

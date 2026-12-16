@@ -21,6 +21,7 @@ import (
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	{{ end -}}
 	"github.com/ARM-software/golang-utils/utils/semver"
+	"{{ cliModuleRoot .Specification }}/cliutil"
 	"{{ cliModuleRoot .Specification }}/cmd/config"
 )
 
@@ -46,7 +47,8 @@ var rootCmd = &cobra.Command{
 }
 
 func Execute() {
-	ctx := context.Background()
+	ctx, cancel := cliutil.AddInterruptHandlerToContext(context.Background())
+	defer cancel(nil)
 
 	cliVersion, err := semver.DetermineEmbeddedVersion(ctx, &embeddedFS, nil)
 	if err != nil {
@@ -54,9 +56,9 @@ func Execute() {
 		cliVersion = "unknown"
 	}
 
-	if err := fang.Execute(ctx, rootCmd, fang.WithVersion(cliVersion)); err != nil {
+	if err := fang.Execute(ctx, rootCmd, fang.WithVersion(cliVersion)); err != nil || ctx.Err() != nil {
 		{{ if .Specification.CommandLineCommands.InterruptExitCode }}
-		if commonerrors.Any(err, commonerrors.ErrInterrupted) {
+		if commonerrors.Any(err, commonerrors.ErrInterrupted) || commonerrors.Any(context.Cause(ctx), commonerrors.ErrInterrupted) {
 			os.Exit({{ .Specification.CommandLineCommands.InterruptExitCode }})
 		}
 		{{ end }}

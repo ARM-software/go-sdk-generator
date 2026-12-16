@@ -498,114 +498,6 @@ func DefaultSchemaConfiguration() *SchemaConfiguration
 
 
 
-#### `go-sdk-generator agent`
-
-> Description: Run `go-sdk-generator agent --init` to initialise the repo skills under .agents/skills
-
-
-
-Usage:
-
-```sh
-go-sdk-generator agent [flags]
-```
-
-OCI usage:
-
-```sh
-docker run --rm ghcr.io/arm-software/go-sdk-generator:v<version>-alpine agent [flags]
-```
-
-```sh
-docker run --rm ghcr.io/arm-software/go-sdk-generator:v<version>-ubuntu agent [flags]
-```
-
-
-
-
-
-
-Flags and environment bindings:
-
-You can pass values as flags on the command line or by setting the corresponding environment variables.
-
-Example flag usage:
-
-```sh
-go-sdk-generator agent --annotation <value>
-```
-
-
-Example environment usage:
-
-```sh
-SDK_GENERATOR_ANNOTATION=<value> go-sdk-generator agent
-```
-
-
-| Configuration | Flag | Short | Environment | Required | Description |
-| --- | --- | --- | --- | --- | --- |
-
-| `Annotation` (shared) | `--annotation` | - | `SDK_GENERATOR_ANNOTATION` | no | Select the implementation used for structured annotations such as errors, warnings, and notices. Allowed values: github, none. |
-
-| `Logger` (shared) | `--logger` | - | `SDK_GENERATOR_LOGGER` | no | Select the implementation used for normal runtime logs. `console` writes standard human-readable logs. `plain` writes plain log lines without prefixes. `rich` writes styled human-readable logs with timestamps. `json` writes structured JSON logs. `quiet` only writes errors while otherwise behaving like the console logger. `file` writes logs to `logger_file`. `none` disables normal runtime logs. `custom` uses the application-registered logger. Allowed values: console, plain, rich, json, quiet, file, none, custom. |
-
-| `LoggerFile` (shared) | `--logger-file` | - | `SDK_GENERATOR_LOGGER_FILE` | no | Path to write normal runtime logs when logger is set to file. |
-
-| `ShowConfig` (shared) | `--show-config` | - | `SDK_GENERATOR_SHOW_CONFIG` | no | Show the effective configuration used by this command before execution. |
-
-| `Init` | `--init` | - | `SDK_GENERATOR_INIT` | no | install the embedded skills into the current repository |
-
-
-
-
-
-
-Configuration type:
-
-```go
-type AgentConfiguration struct {
-	Annotation AgentAnnotation `mapstructure:"annotation"`
-	Init bool `mapstructure:"init"`
-	Logger AgentLogger `mapstructure:"logger"`
-	LoggerFile string `mapstructure:"logger_file"`
-	ShowConfig bool `mapstructure:"show_config"`
-}
-```
-
-Fields:
-
-
-- **`Annotation : AgentAnnotation`** - Select the implementation used for structured annotations such as errors, warnings, and notices. Allowed values: github, none. 
-
-- **`Init : bool`** - install the embedded skills into the current repository 
-
-- **`Logger : AgentLogger`** - Select the implementation used for normal runtime logs. `console` writes standard human-readable logs. `plain` writes plain log lines without prefixes. `rich` writes styled human-readable logs with timestamps. `json` writes structured JSON logs. `quiet` only writes errors while otherwise behaving like the console logger. `file` writes logs to `logger_file`. `none` disables normal runtime logs. `custom` uses the application-registered logger. Allowed values: console, plain, rich, json, quiet, file, none, custom. 
-
-- **`LoggerFile : string`** - Path to write normal runtime logs when logger is set to file. 
-
-- **`ShowConfig : bool`** - Show the effective configuration used by this command before execution. 
-
-
-Helper methods:
-
-- `Validate()` validates the configuration.
-
-```go
-func (cfg *AgentConfiguration) Validate() error
-```
-
-- `DefaultAgentConfiguration()` returns the default values.
-
-```go
-func DefaultAgentConfiguration() *AgentConfiguration
-```
-
-
-
-
-
-
 ## GitHub Action
 
 GitHub Actions are also published so that `go-sdk-generator` subcommands can be used easily in CI workflows.
@@ -675,10 +567,10 @@ Product skills live in [`.agents/skills/`](./.agents/skills/). This catalogue is
 | --- | --- | --- |
 | [install-go-sdk-generator](./.agents/skills/install-go-sdk-generator/SKILL.md) | tool | Install, upgrade, or troubleshoot the go-sdk-generator CLI. Use when setting up the tool or checking its installed version. |
 | [run-go-sdk-generator](./.agents/skills/run-go-sdk-generator/SKILL.md) | tool | Run and configure the go-sdk-generator CLI. Use when selecting commands, supplying arguments, configuring authentication, or interpreting tool output. |
+| [manage-go-sdk-generator-agent-skills](./.agents/skills/manage-go-sdk-generator-agent-skills/SKILL.md) | tool | Manage Agent Skills with the go-sdk-generator CLI. Use agent install to choose the install method, agent copy for independent copies, agent symlink to link only package-installed skills, and agent sync to add missing skills and refresh CLI-installed copies. Also covers listing, inspecting, and removing skills. |
 | [using-go-sdk-generator-in-a-github-action](./.agents/skills/using-go-sdk-generator-in-a-github-action/SKILL.md) | tool | Use go-sdk-generator in GitHub Actions. Use when writing workflows that install a release, build from source, or invoke the tool's generated actions. |
 
-The repository also maintains manifest-authoring skills for tool users and contributor workflows for working on the generator itself. All are included in DEB/RPM packages; APK retains the original explicit list of three generated skills.
-
+The repository also maintains manifest-authoring skills for tool users and contributor workflows for working on the generator itself. DEB/RPM packages include all of them; APK packages list the generated skills explicitly.
 
 Additional handwritten skills (catalogued from their metadata):
 
@@ -697,6 +589,14 @@ Additional handwritten skills (catalogued from their metadata):
 
 
 ### Discover, install and update
+
+Run `go-sdk-generator agent --help` for built-in skill management. `agent install` (also `agent init`) installs skills in the current project's `.agents/skills/`, using embedded skills when available or linking to package-installed skills. Use `agent copy` to copy skills, `agent symlink` to link package-installed skills, `agent list` to list them, `agent prompt` to print the agent catalogue, `agent render NAME` to print one skill, and `agent remove NAME` to remove a skill installed by the command.
+
+Use `agent sync` to copy missing skills and refresh CLI-installed copies from the current source. It leaves handwritten skills and existing symlinks untouched and keeps local skills that are no longer present at the source.
+
+Discovery follows symbolic links by default. To skip them, run `go-sdk-generator agent list --follow-symlinks=false` or set `SDK_GENERATOR_AGENT_FOLLOW_SYMLINKS=false`. An explicit flag value takes precedence over the environment variable.
+
+`go-sdk-generator agent --init` is a compatibility spelling for `go-sdk-generator agent install`.
 
 `metadata.scope` identifies the intended audience: `tool` for consumers of the tool (including authoring its inputs), and `repo` for contributors maintaining the source repository. It is informational and does not filter packaging. DEB/RPM include the entire `.agents/skills/` tree; APK uses an explicit skill-file list. See [skill scope](./guides/agent-skills.md#skill-scope) for authoring guidance.
 
@@ -724,21 +624,9 @@ Installation is project-local by default; add `--global` for user-wide installat
 
 Ask your agent to use the skill by name, or describe a matching task. Agent-specific setup and invocation are covered in the [skills guide](./guides/agent-skills.md#agent-specific-setup).
 
-### Install embedded skills with the generator
-
-If Go SDK Generator is already installed, run this from the project where you want to use its skills:
-
-```sh
-go-sdk-generator agent --init
-```
-
-This writes the three embedded install, usage and GitHub Action skills, with any supporting files, into the current project's `.agents/skills/`. It works offline and requires neither Node.js nor the Skills CLI. Re-run it after upgrading the generator to refresh those skills; existing matching files are overwritten.
-
-The embedded selection is smaller than the full repository and DEB/RPM package collection. For handwritten skills such as manifest authoring, use the Skills CLI or the DEB/RPM packaged directories below. The `scope` metadata does not change the embedded selection.
-
 ### Skills included in Linux packages
 
-DEB/RPM packages for `go-sdk-generator` install the entire `.agents/skills/` collection under `/etc/go-sdk-generator/.agents/skills/`, including handwritten skills and supporting resources. APK retains the original explicit entries for the install, usage and GitHub Action `SKILL.md` files because of the nfpm tree-packaging issue. Extra APK skills or resources need explicit entries in `.goreleaser.yml`. Package upgrades refresh package-owned files; package removal removes them. Skills correspond to the packaged software version and are readable by non-root users. Scope metadata does not filter either package format.
+DEB/RPM packages for `go-sdk-generator` install the entire `.agents/skills/` collection under `/etc/go-sdk-generator/.agents/skills/`, including handwritten skills and supporting resources. APK lists the generated skill files explicitly because of the nfpm tree-packaging issue. Extra APK skills or resources need explicit entries in `.goreleaser.yml`. Package upgrades refresh package-owned files; package removal removes them. Skills correspond to the packaged software version and are readable by non-root users. Scope metadata does not filter either package format.
 
 With the Skills CLI already available locally, no GitHub repository or marketplace is needed:
 
@@ -753,6 +641,8 @@ Linux packages never modify home directories or agent configuration. Activation 
 
 ### Generation and maintenance
 
-Defining `command_line_commands` in the generator manifest enables product skills, this documentation and the skills guide. GitHub-hosted projects also receive a workflow using the shared `ARM-software/go-sdk-generator/actions/validate-skills@latest` action. This repository maintains its own local-action workflow and validation action by hand; those customizations are not generated by the templates. Downstream projects obtain the shared Python script from this repository for local validation. There is no separate skills switch. `no_actions: true` omits the GitHub Action integration skill but retains usage/install skills and their validation workflow. Projects without a CLI receive none of these outputs.
+Defining `command_line_commands` in the generator manifest enables product skills, this documentation and the skills guide. GitHub-hosted projects also receive a workflow using the shared `ARM-software/go-sdk-generator/actions/validate-skills@latest` action. This repository maintains its own local-action workflow and validation action by hand; those customizations are not generated by the templates. Downstream projects obtain the shared Python script from this repository for local validation. `no_actions: true` omits the GitHub Action integration skill but retains usage/install skills and their validation workflow. Projects without a CLI receive none of these outputs.
+
+The generator sets `specification.skills.embed: true` to bundle tool-scoped skills in its binary. Run `go generate ./internal/agents` from `cli/` before building to refresh the mirror from `.agents/skills/`.
 
 The [skills guide](./guides/agent-skills.md#validation-and-maintenance) explains local checks, authoring requirements and discovery through external platforms. The Git repository remains the canonical source.

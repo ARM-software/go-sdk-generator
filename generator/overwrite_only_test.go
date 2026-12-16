@@ -81,7 +81,7 @@ func TestOverwriteOnlyOutputs(t *testing.T) {
 		{name: "protected output only", opts: []options.OverwriteOption{options.WithOnlyFiles([]string{"module.properties"})}, files: []string{"cli/cmd/module.properties"}},
 		{name: "action outputs only", opts: []options.OverwriteOption{options.WithOnlyFiles([]string{"actions/generate/action.yml", "actions/_shared/install-and-run.sh"})}, files: []string{"actions/generate/action.yml", "actions/_shared/install-and-run.sh"}},
 		{name: "skill without embedded copy", opts: []options.OverwriteOption{options.WithOnlyFiles([]string{".agents/skills/run-go-sdk-generator/SKILL.md"})}, files: []string{".agents/skills/run-go-sdk-generator/SKILL.md"}},
-		{name: "skill with embedded copy", opts: []options.OverwriteOption{options.WithOnlyFiles([]string{".agents/skills/run-go-sdk-generator/SKILL.md", "generator/skills/run-go-sdk-generator/SKILL.md"})}, files: []string{".agents/skills/run-go-sdk-generator/SKILL.md", "generator/skills/run-go-sdk-generator/SKILL.md"}},
+		{name: "skill with embed marker", opts: []options.OverwriteOption{options.WithOnlyFiles([]string{".agents/skills/run-go-sdk-generator/SKILL.md", "cli/internal/agents/skills/.keep"})}, files: []string{".agents/skills/run-go-sdk-generator/SKILL.md", "cli/internal/agents/skills/.keep"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			cfg := config.DefaultSDKGeneratorManagerConfiguration()

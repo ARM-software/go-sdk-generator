@@ -634,6 +634,13 @@ Additional handwritten skills (catalogued from their metadata):
 {{ end }}
 
 ### Discover, install and update
+{{ if .GenerateAgentCommand }}
+Run `{{ .Specification.CommandLineCommands.Binary }} agent --help` for built-in skill management. `agent install` (also `agent init`) installs skills in the current project's `.agents/skills/`, using embedded skills when available or linking to package-installed skills. Use `agent copy` to copy skills, `agent symlink` to link package-installed skills, `agent list` to list them, `agent prompt` to print the agent catalogue, `agent render NAME` to print one skill, and `agent remove NAME` to remove a skill installed by the command.
+
+Use `agent sync` to copy missing skills and refresh CLI-installed copies from the current source. It leaves handwritten skills and existing symlinks untouched and keeps local skills that are no longer present at the source.
+
+Discovery follows symbolic links by default. To skip them, run `{{ .Specification.CommandLineCommands.Binary }} agent list --follow-symlinks=false` or set `{{ .AgentSkillsFollowSymlinksEnv }}=false`. {{ if .Specification.ConfFile }}You can also set `follow_symlinks: false` in the CLI configuration file. The flag takes precedence over the environment variable, then the configuration file.{{ else }}An explicit flag value takes precedence over the environment variable.{{ end }}
+{{- end }}
 
 `metadata.scope` identifies the intended audience: `tool` for consumers of the tool (including authoring its inputs), and `repo` for contributors maintaining the source repository. It is informational and does not filter packaging. DEB/RPM include the entire `.agents/skills/` tree; APK uses an explicit skill-file list. See [skill scope](./guides/agent-skills.md#skill-scope) for authoring guidance.
 
@@ -678,7 +685,11 @@ Linux packages never modify home directories or agent configuration. Activation 
 
 ### Generation and maintenance
 
-Defining `command_line_commands` in the generator manifest enables product skills, this documentation and the skills guide. GitHub-hosted projects also receive a workflow using the shared `ARM-software/go-sdk-generator/actions/validate-skills@latest` action. Projects do not receive copies of that action or its support files; local validation uses the scripts from the generator repository as described in the guide. There is no separate skills switch. `no_actions: true` omits the GitHub Action integration skill but retains usage/install skills and their validation workflow. Projects without a CLI receive none of these outputs.
+Defining `command_line_commands` in the generator manifest enables product skills, this documentation and the skills guide. GitHub-hosted projects also receive a workflow using the shared `ARM-software/go-sdk-generator/actions/validate-skills@latest` action. Projects do not receive copies of that action or its support files; local validation uses the scripts from the generator repository as described in the guide. `no_actions: true` omits the GitHub Action integration skill but retains usage/install skills and their validation workflow. Projects without a CLI receive none of these outputs.
+
+Set `specification.skills.embed: true` to bundle skills in the binary. Run `go generate ./internal/agents` in the CLI module before building to refresh the mirror from `specification.skills.source_path`, which defaults to `.agents/skills/`.
+
+To override the source or destination for a build, set `{{ .AgentSkillsEnvPrefix }}_SYNC_SOURCE_PATH` or `{{ .AgentSkillsEnvPrefix }}_SYNC_DESTINATION` before running `go generate`, or run `go run ./.sync --source SOURCE --destination DESTINATION` in `internal/agents`. {{ if .Specification.ConfFile }}You can also set `source_path` and `destination` in the CLI configuration file. Sync looks up a relative configuration file from the CLI module root when run from `internal/agents`. Flags take precedence over environment variables, which take precedence over the configuration file. {{ end }}Relative paths are resolved from the working directory, and the destination must contain a `.keep` marker.
 
 The [skills guide](./guides/agent-skills.md#validation-and-maintenance) explains local checks, authoring requirements and discovery through external platforms. The Git repository remains the canonical source.
 {{ end -}}

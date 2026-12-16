@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Configure functional options
 
-Use `specification.options` in a [generator manifest](write-a-manifest.md) to define optional settings for an SDK operation and, where needed, expose them in the generated CLI. The [repository's pet shop manifest](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/testdata/petshop-purchase.yml) exercises the option and CLI configuration together.
+Use `specification.options` in a [generator manifest](write-a-manifest.md) to define optional settings for an SDK operation and, where needed, expose them in the CLI. The [repository's pet shop manifest](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/testdata/petshop-purchase.yml) exercises the option and CLI configuration together.
 
 ## Define an option and its value field
 
@@ -73,7 +73,7 @@ Use the generated wrapper as a command configuration field. For example, within 
       description: Continuation token value.
 ```
 
-The generated CLI binds `--page-token-value` to the option's `Token` value. It also creates `--page-token` to set `Enabled`, with an environment binding for `PAGE_TOKEN_ENABLED` under the command's environment prefix. The generated default configuration retains the option's default value, if any, with `Enabled: false`.
+The CLI binds `--page-token-value` to the option's `Token` value. It also provides `--page-token` to set `Enabled`, with an environment binding for `PAGE_TOKEN_ENABLED` under the command's environment prefix. The default configuration retains the option's default value, if any, with `Enabled: false`.
 
 You can rename the enabling CLI flag by adding an `Enabled` binding to the **CLI configuration field**, not the option parameter:
 
@@ -149,7 +149,7 @@ calling the existing variadic builder:
 settings := search.WithSearchOptions(slices.Collect(optionSequence)...)
 ```
 
-The generated CLI implementation is still an application stub: it does not infer
+The CLI implementation starts as an application stub: it does not infer
 which SDK operation or arguments your command should call.
 
 ### Conversion semantics

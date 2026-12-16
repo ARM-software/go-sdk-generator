@@ -25,7 +25,6 @@ Binary: `go-sdk-generator`
 ### Commands
 - `generate`: Generate tool/project scaffolding. Run `go mod tidy` afterwards to resolve the generated module dependencies, then run `go generate ./...` to execute any generated code-generation directives inside the new project.
 - `schema`: Run `go-sdk-generator schema` to dump the embedded manifest schema as JSON for agents and other tooling
-- `agent`: Run `go-sdk-generator agent --init` to initialise the repo skills under .agents/skills
 
 ---
 
@@ -97,7 +96,7 @@ Required:
 
 Optional:
 - `annotation`: Select the implementation used for structured annotations such as errors, warnings, and notices.
-- `logger`: Select the implementation used for normal runtime logs. `console` writes standard human-readable logs. `plain` writes plain log lines without prefixes. `rich` writes styled human-readable logs with timestamps. `json` writes structured JSON logs. `quiet` only writes errors while otherwise behaving like the console logger. `file` writes logs to `logger_file`. `none` disables normal runtime logs. `custom` uses the application-registered logger.
+- `logger`: Select the implementation used for normal runtime logs. `console` writes standard human-readable logs. `plain` writes plain log lines without prefixes. `rich` writes styled human-readable logs with timestamps. `json` writes structured JSON logs. `quiet` only writes errors while otherwise behaving like the console logger. `file` writes logs to `logger_file`. `none` disables normal runtime logs. `custom` uses the application-registered logger. `stderr` writes console logs to standard error and keeps them enabled alongside JSON or YAML results on stdout.
 - `logger_file`: Path to write normal runtime logs when logger is set to file.
 - `exclude-files`: Exact basenames or output-relative paths to preserve in the generated SDK when overwrite is enabled. Both slash styles are accepted; absolute and escaping paths are rejected. Unmatched entries are ignored.
 - `exclude-groups`: Generated SDK file groups to preserve when overwrite is enabled: ci (generated workflows, actions, release and container build files), linters (lint, editor, pre-commit and qlty configuration), gomod (Go module and workspace files), cli (generated CLI source and configuration, excluding command implementations), cli-implementation (CLI command implementations.go files), readme (README.md), project (repository/project support files including pyproject.toml, CODEOWNERS, Dependabot files, contribution/security documentation and similar project support metadata), agent (agent.md, Copilot instructions and generated skill files), sdk (generated SDK implementation, interfaces, configuration, additional types, options and enum definitions).
@@ -129,7 +128,7 @@ Logging and annotation support:
 Defaults:
 - `annotation` → "none"
 - `logger` → "console"
-- `output` → 
+- `output` →
 		func() string {
 			pwd, _ := filesystem.CurrentDirectory()
 			return pwd
@@ -156,47 +155,7 @@ Required:
 
 Optional:
 - `annotation`: Select the implementation used for structured annotations such as errors, warnings, and notices.
-- `logger`: Select the implementation used for normal runtime logs. `console` writes standard human-readable logs. `plain` writes plain log lines without prefixes. `rich` writes styled human-readable logs with timestamps. `json` writes structured JSON logs. `quiet` only writes errors while otherwise behaving like the console logger. `file` writes logs to `logger_file`. `none` disables normal runtime logs. `custom` uses the application-registered logger.
-- `logger_file`: Path to write normal runtime logs when logger is set to file.
-- `show_config`: Show the effective configuration used by this command before execution.
-
-Logging and annotation support:
-- `logger=console` uses the standard console logger
-- `logger=rich` uses the richer terminal logger
-- `logger=file` requires `logger_file` and writes normal logs to that path
-- `logger=none` disables normal logging output
-- `logger=custom` uses the application-defined logger registered during initialisation
-- `annotation=github` enables GitHub-compatible structured annotations
-- `annotation=none` disables structured annotation output
-- CLI defaults: `logger=console`, `annotation=none`
-
-
-Defaults:
-- `annotation` → "none"
-- `logger` → "console"
-
-### `go-sdk-generator agent`
-
-Run `go-sdk-generator agent --init` to initialise the repo skills under .agents/skills
-
-OCI usage:
-```bash
-docker run --rm ghcr.io/arm-software/go-sdk-generator:v<version>-alpine agent
-```
-
-or:
-```bash
-docker run --rm ghcr.io/arm-software/go-sdk-generator:v<version>-ubuntu agent
-```
-
-
-Required:
-- none
-
-Optional:
-- `annotation`: Select the implementation used for structured annotations such as errors, warnings, and notices.
-- `init`: install the embedded skills into the current repository
-- `logger`: Select the implementation used for normal runtime logs. `console` writes standard human-readable logs. `plain` writes plain log lines without prefixes. `rich` writes styled human-readable logs with timestamps. `json` writes structured JSON logs. `quiet` only writes errors while otherwise behaving like the console logger. `file` writes logs to `logger_file`. `none` disables normal runtime logs. `custom` uses the application-registered logger.
+- `logger`: Select the implementation used for normal runtime logs. `console` writes standard human-readable logs. `plain` writes plain log lines without prefixes. `rich` writes styled human-readable logs with timestamps. `json` writes structured JSON logs. `quiet` only writes errors while otherwise behaving like the console logger. `file` writes logs to `logger_file`. `none` disables normal runtime logs. `custom` uses the application-registered logger. `stderr` writes console logs to standard error and keeps them enabled alongside JSON or YAML results on stdout.
 - `logger_file`: Path to write normal runtime logs when logger is set to file.
 - `show_config`: Show the effective configuration used by this command before execution.
 

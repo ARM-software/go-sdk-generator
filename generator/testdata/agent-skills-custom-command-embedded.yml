@@ -1,0 +1,20 @@
+specification:
+  package_name: workspace-inspector
+  main_module: inspector
+  name: Workspace Inspector
+  description: Inspect a local development workspace.
+  licence: Apache-2.0
+  interface:
+    methods: []
+  global_configuration: []
+  command_line_commands:
+    binary: workspace-inspector
+    description: Inspect a local development workspace.
+    root_environment_var: WORKSPACE_INSPECTOR
+    no_actions: true
+    functions:
+      - name: Agent
+        description: Start a workspace inspection agent.
+        configuration: []
+  skills:
+    embed: true

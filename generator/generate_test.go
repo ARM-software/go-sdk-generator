@@ -710,6 +710,22 @@ func TestGenerate(t *testing.T) {
 		},
 
 		{
+			title:         "Yes CLI (embedded agent skills)",
+			recipe:        "agent-skills-embedded.yml",
+			regressionSrc: "agent-skills-embedded.zip",
+		},
+		{
+			title:         "Yes CLI (manifest agent command without embedding)",
+			recipe:        "agent-skills-custom-command.yml",
+			regressionSrc: "agent-skills-custom-command.zip",
+		},
+		{
+			title:         "Yes CLI (manifest agent command with embedding)",
+			recipe:        "agent-skills-custom-command-embedded.yml",
+			regressionSrc: "agent-skills-custom-command-embedded.zip",
+		},
+
+		{
 
 			title: "No CLI (custom lang types are normalised to generated type casing)",
 

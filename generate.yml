@@ -17,6 +17,8 @@ specification:
   disable_dependabot_generator_workflow: true
   licence: Apache-2.0
   repository_url: https://github.com/ARM-software/go-sdk-generator
+  skills:
+    embed: true
   options:
     - name: Overwrite
       description: Settings defining how overwrite regeneration of the generated SDK should be performed.
@@ -151,14 +153,6 @@ specification:
         description: Run `go-sdk-generator schema` to dump the embedded manifest schema as JSON for agents and other tooling
         no_action: true
         configuration: []
-      - name: Agent
-        description: Run `go-sdk-generator agent --init` to initialise the repo skills under .agents/skills
-        no_action: true
-        configuration:
-          - name: Init
-            lang_type: bool
-            mapstructure_tag: init
-            description: install the embedded skills into the current repository
   global_configuration:
     - name: input
       lang_type: string

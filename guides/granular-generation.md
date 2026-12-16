@@ -116,7 +116,7 @@ For the default CLI package name `cli`:
 go-sdk-generator generate -i generate.yml -o . --go-version 1.27.3 --overwrite --only-groups cli --exclude-files cli/cmd/root.go
 ```
 
-This refreshes the generated CLI scaffolding except `cli/cmd/root.go`. The separate `cli-implementation` group is not selected, so command implementations are also preserved.
+This refreshes the CLI scaffolding except `cli/cmd/root.go`. The separate `cli-implementation` group is not selected, so command implementations are also preserved.
 
 This is useful when command definitions should follow the manifest but the root command contains project-specific initialisation or shared flags.
 

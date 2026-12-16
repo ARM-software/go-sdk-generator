@@ -415,8 +415,7 @@ type CliFunction struct {
 	StoreToKeyring bool `json:"storeToKeyring,omitempty,omitzero" yaml:"storeToKeyring,omitempty" mapstructure:"storeToKeyring,omitempty"`
 
 	// Whether the command should expose machine-readable result output.
-	// When enabled, the generated CLI injects `--output-format` and `--output-file`
-	// flags,
+	// When enabled, the CLI provides `--output-format` and `--output-file` flags,
 	// the generated wrapper exposes additional `WithResult` implementation bindings,
 	// and the generated output layer renders human, JSON, or YAML result output as
 	// selected at runtime.
@@ -425,7 +424,7 @@ type CliFunction struct {
 	WithResult bool `json:"with_result,omitempty,omitzero" yaml:"with_result,omitempty" mapstructure:"with_result,omitempty"`
 
 	// Whether the command should support writing a human-readable execution summary.
-	// When enabled, the generated CLI injects `--summary` and `--summary-file` flags,
+	// When enabled, the CLI provides `--summary` and `--summary-file` flags,
 	// the generated wrapper exposes a summary-aware implementation binding, and the
 	// default wrapper implementation creates the requested summary logger before
 	// calling that summary-aware implementation.
@@ -648,7 +647,7 @@ type CommandLineCommands struct {
 	// Whether to skip generating GitHub Actions for the CLI
 	NoActions bool `json:"no_actions,omitempty,omitzero" yaml:"no_actions,omitempty" mapstructure:"no_actions,omitempty"`
 
-	// The package the generated CLI project is defined in.
+	// The package that contains the CLI module.
 	// Defaults to `cli`.
 	//
 	Package string `json:"package,omitempty,omitzero" yaml:"package,omitempty" mapstructure:"package,omitempty"`
@@ -871,8 +870,7 @@ func (j *DeprecationNotice) UnmarshalJSON(value []byte) error {
 	return nil
 }
 
-// Configuration for publishing multi-architecture OCI images for the generated
-// CLI.
+// Configuration for publishing multi-architecture OCI images for the CLI.
 // OCI images are useful for CI integration, reproducible builds, and users who
 // prefer not to install the tool locally.
 // OCI image publication currently targets GitHub Container Registry for
@@ -2401,6 +2399,9 @@ type SDKSpecification struct {
 	//
 	RepositoryUrl *string `json:"repository_url,omitempty,omitzero" yaml:"repository_url,omitempty" mapstructure:"repository_url,omitempty"`
 
+	// Skills corresponds to the JSON schema field "skills".
+	Skills *Skills `json:"skills,omitempty,omitzero" yaml:"skills,omitempty" mapstructure:"skills,omitempty"`
+
 	// Automatically maintain a `latest` tag pointing to the most recent stable
 	// release.
 	// Consumers can follow published releases without changing their references,
@@ -2544,6 +2545,41 @@ func (j *SemanticDefaultValue) UnmarshalJSON(value []byte) error {
 		return fmt.Errorf("invalid value (expected one of %#v): %#v", enumValues_SemanticDefaultValue, v)
 	}
 	*j = SemanticDefaultValue(v)
+	return nil
+}
+
+// Agent Skills settings for the CLI.
+type Skills struct {
+	// Embed the source skills and their resources in the CLI binary after running go
+	// generate in the CLI module.
+	Embed bool `json:"embed,omitempty,omitzero" yaml:"embed,omitempty" mapstructure:"embed,omitempty"`
+
+	// Project-root-relative directory containing the skills to embed, using forward
+	// slashes.
+	SourcePath string `json:"source_path,omitempty,omitzero" yaml:"source_path,omitempty" mapstructure:"source_path,omitempty"`
+}
+
+// UnmarshalJSON implements json.Unmarshaler.
+func (j *Skills) UnmarshalJSON(value []byte) error {
+	var raw map[string]interface{}
+	if err := json.Unmarshal(value, &raw); err != nil {
+		return err
+	}
+	type Plain Skills
+	var plain Plain
+	if err := json.Unmarshal(value, &plain); err != nil {
+		return err
+	}
+	if v, ok := raw["embed"]; !ok || v == nil {
+		plain.Embed = false
+	}
+	if v, ok := raw["source_path"]; !ok || v == nil {
+		plain.SourcePath = ".agents/skills"
+	}
+	if matched, _ := regexp.MatchString(`^[A-Za-z0-9_.-]*[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_.-]*[A-Za-z0-9_-][A-Za-z0-9_.-]*)*$`, string(plain.SourcePath)); !matched {
+		return fmt.Errorf("field %s pattern match: must match %s", "SourcePath", `^[A-Za-z0-9_.-]*[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_.-]*[A-Za-z0-9_-][A-Za-z0-9_.-]*)*$`)
+	}
+	*j = Skills(plain)
 	return nil
 }
 

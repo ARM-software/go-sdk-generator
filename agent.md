@@ -12,7 +12,7 @@ Binary: `go-sdk-generator`
 Use this tool when:
 - the user wants to generate tool/project scaffolding. Run `go mod tidy` afterwards to resolve the generated module dependencies, then run `go generate ./...` to execute any generated code-generation directives inside the new project.
 - the user wants to run `go-sdk-generator schema` to dump the embedded manifest schema as JSON for agents and other tooling
-- the user wants to run `go-sdk-generator agent --init` to initialise the repo skills under .agents/skills
+- the user wants to run `go-sdk-generator agent install` to install tool skills into `.agents/skills`
 
 Before acting, read the relevant skill in `.agents/skills/`:
 - `run-go-sdk-generator/SKILL.md` for command usage, config, and authentication

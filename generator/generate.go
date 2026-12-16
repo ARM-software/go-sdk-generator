@@ -32,10 +32,17 @@ const (
 	copilotFile                  = "templates/copilot-instructions.md.tmpl"
 	agentFile                    = "templates/agent.md.tmpl"
 	cliSkillFile                 = "templates/cli.skill.md.tmpl"
+	agentCommandsSkillFile       = "templates/agent-commands.skill.md.tmpl"
 	githubActionSkillFile        = "templates/github-action.skill.md.tmpl"
 	installSkillFile             = "templates/install.skill.md.tmpl"
 	skillsGuideFile              = "templates/agent-skills.md.tmpl"
 	skillsWorkflowFile           = "templates/skills.yml.tmpl"
+	agentCommandCLIFile          = "templates/agent.cli.go.tmpl"
+	agentConfigCLIFile           = "templates/agent-config.cli.go.tmpl"
+	interruptCLIFile             = "templates/interrupt.cli.go.tmpl"
+	agentSkillsCLIFile           = "templates/agents.go.tmpl"
+	agentSkillsSyncFile          = "templates/agents-sync.go.tmpl"
+	agentSkillsMarkerFile        = "templates/agents-marker.tmpl"
 	actionDefinitionFile         = "templates/action.yml.tmpl"
 	actionSharedScriptFile       = "templates/install-and-run.sh.tmpl"
 	precommitConfigFile          = "templates/preconfig.yaml.tmpl"
@@ -161,10 +168,12 @@ var generatedFileGroups = map[string]generatedFileGroupDefinition{
 				return nil
 			}
 			return collection.Map([]string{
-				"main.go", "cmd/" + spec.MainModule + ".go", "cmd/root.go",
+				"main.go", "cmd/" + spec.MainModule + ".go", "cmd/root.go", "cmd/agent.skills.go",
 				"cmd/config/" + spec.MainModule + ".go", "cmd/config/" + spec.MainModule + "_test.go", "cmd/config/enums.go",
+				"cmd/config/agentconfig/config.go", "cliutil/interrupt.go",
 				"cmd/" + spec.MainModule + "/wrappers.go",
 				"internal/secretutil/secret.go", "cmd/module.properties",
+				"internal/agents/skills.go", "internal/agents/.sync/main.go", "internal/agents/skills/.keep",
 			}, func(file string) string { return path.Join(cli.Package, file) })
 		},
 	},
@@ -234,13 +243,11 @@ var generatedFileGroups = map[string]generatedFileGroupDefinition{
 					path.Join(".agents/skills", runSkillName(binary), "SKILL.md"),
 					path.Join(".agents/skills", installSkillName(binary), "SKILL.md"),
 				)
+				if spec.generateAgentCommand() {
+					paths = append(paths, path.Join(".agents/skills", agentCommandsSkillName(binary), "SKILL.md"))
+				}
 				if len(actions) > 0 {
 					paths = append(paths, path.Join(".agents/skills", githubActionSkillName(binary), "SKILL.md"))
-				}
-			}
-			if spec.PackageName == "go-sdk-generator" {
-				for _, skill := range embeddedAgentSkillPaths {
-					paths = append(paths, path.Join("generator/skills", skill))
 				}
 			}
 			return paths
@@ -547,6 +554,9 @@ func Generate(ctx context.Context, logger logs.Loggers, cfg *config.SDKGenerator
 		err = commonerrors.WrapErrorf(commonerrors.ErrInvalid, err, "the file '%v' does not comply with the schema and thus, cannot be parsed", cfg.Input)
 		return
 	}
+	if err = sdk.Specification.ValidateSkills(); err != nil {
+		return
+	}
 
 	err = ProcessExtraImports(ctx, &sdk)
 	if err != nil {
@@ -688,6 +698,23 @@ func Generate(ctx context.Context, logger logs.Loggers, cfg *config.SDKGenerator
 		cliDir := sdk.Specification.CommandLineCommands.Package
 		templatesToPopulate.addStateFile(cliFile, filesystem.FilePathJoin(localFs, cfg.Output, cliDir, "cmd", fmt.Sprintf("%v.go", sdk.Specification.MainModule)), true, true)
 		templatesToPopulate.addStateFile(rootCliFile, filesystem.FilePathJoin(localFs, cfg.Output, cliDir, "cmd", "root.go"), true, true)
+		templatesToPopulate.addStateFile(interruptCLIFile, filesystem.FilePathJoin(localFs, cfg.Output, cliDir, "cliutil", "interrupt.go"), true, true)
+		if sdk.Specification.generateAgentCommand() {
+			templatesToPopulate.addStateFile(agentCommandCLIFile, filesystem.FilePathJoin(localFs, cfg.Output, cliDir, "cmd", "agent.skills.go"), true, true)
+		}
+		if sdk.Specification.generateAgentCommand() || sdk.Specification.embedAgentSkills() {
+			templatesToPopulate.addStateFile(agentConfigCLIFile, filesystem.FilePathJoin(localFs, cfg.Output, cliDir, "cmd", "config", "agentconfig", "config.go"), true, true)
+		}
+		// Keep emitting the helper when embedding is disabled so regeneration
+		// removes any previous embed directive.
+		agentDir := filesystem.FilePathJoin(localFs, cfg.Output, cliDir, "internal", "agents")
+		if sdk.Specification.generateAgentCommand() || sdk.Specification.Skills != nil {
+			templatesToPopulate.addStateFile(agentSkillsCLIFile, filesystem.FilePathJoin(localFs, agentDir, "skills.go"), true, true)
+		}
+		if sdk.Specification.embedAgentSkills() {
+			templatesToPopulate.addStateFile(agentSkillsSyncFile, filesystem.FilePathJoin(localFs, agentDir, ".sync", "main.go"), true, true)
+			templatesToPopulate.addStateFile(agentSkillsMarkerFile, filesystem.FilePathJoin(localFs, agentDir, "skills", ".keep"), false, true)
+		}
 		templatesToPopulate.addStateFile(mainCliFile, filesystem.FilePathJoin(localFs, cfg.Output, cliDir, "main.go"), true, true)
 		templatesToPopulate.addStateFile(configCLIFile, filesystem.FilePathJoin(localFs, cfg.Output, cliDir, "cmd", "config", fmt.Sprintf("%v.go", sdk.Specification.MainModule)), true, true)
 		if sdk.Specification.CommandLineCommands.HasSummaryValidationTests() {
@@ -825,13 +852,6 @@ func Generate(ctx context.Context, logger logs.Loggers, cfg *config.SDKGenerator
 			}
 			return nil
 		})
-		if err != nil {
-			return
-		}
-	}
-
-	if sdk.Specification.PackageName == "go-sdk-generator" {
-		generated, err = copyGoSDKGeneratorSkillsForEmbedding(cfg.Output, generated, overwriteRules)
 		if err != nil {
 			return
 		}

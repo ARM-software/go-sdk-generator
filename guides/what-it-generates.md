@@ -22,7 +22,7 @@ Generation provides structure and boilerplate, not the domain-specific logic beh
 ## One operation, several ways to use it
 
 - Import the generated SDK in another Go project and call its methods directly.
-- Run the generated CLI locally, in scripts or in a container.
+- Run the CLI locally, in scripts or in a container.
 - Use a generated action in CI to invoke the same Go tool rather than duplicating its logic in shell or JavaScript.
 
 The same implementation can serve library users, command-line users and automation while remaining testable as Go code. A generated action represents an operation or a step; a [GitHub Actions workflow](https://docs.github.com/actions/using-workflows) or task runner still defines how multiple steps fit together. See [use GitHub Actions](use-github-actions.md) for workflow examples.
