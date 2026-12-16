@@ -142,7 +142,7 @@ python actions/validate-skills/validate_skills.py --install
 
 A local skill collection can also be checked with `python actions/validate-skills/validate_skills.py /path/to/skills --install`.
 
-The release configuration in `pyproject.toml` has `TAG_LATEST = true`, sourced from `tag_latest: true` in `generate.yml`. CDS creates or moves `latest` when publishing a new stable release; beta and development releases do not advance it. Generated projects use `ARM-software/go-sdk-generator/actions/validate-skills@latest`, so the first release containing this action must be published before those remote references resolve.
+The release configuration in `pyproject.toml` has `TAG_LATEST = true`, sourced from `tag_latest: true` in `generate.yml`. CDS creates or moves `latest` when publishing a new stable release; beta and development releases do not advance it. The skill-validation workflow calls `ARM-software/go-sdk-generator/actions/validate-skills@latest`, so the first release containing this action must be published before other repositories can use that reference.
 
 Ensure Go's binary directory is on `PATH`. The installation checks use a pinned Skills CLI, temporary homes and projects, and disable telemetry. They check the complete collection and each individual skill, compare all installed assets, and never execute skill scripts.
 
