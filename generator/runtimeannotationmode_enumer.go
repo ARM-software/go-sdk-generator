@@ -33,9 +33,12 @@ func _runtimeAnnotationModeNoOp() {
 var _runtimeAnnotationModeValues = []runtimeAnnotationMode{runtimeAnnotationModeNone, runtimeAnnotationModeGithub}
 
 var _runtimeAnnotationModeNameToValueMap = map[string]runtimeAnnotationMode{
-	_runtimeAnnotationModeName[0:4]:       runtimeAnnotationModeNone,
+	_runtimeAnnotationModeName[0:4]:  runtimeAnnotationModeNone,
+	_runtimeAnnotationModeName[4:10]: runtimeAnnotationModeGithub,
+}
+
+var _runtimeAnnotationModeLowerNameToValueMap = map[string]runtimeAnnotationMode{
 	_runtimeAnnotationModeLowerName[0:4]:  runtimeAnnotationModeNone,
-	_runtimeAnnotationModeName[4:10]:      runtimeAnnotationModeGithub,
 	_runtimeAnnotationModeLowerName[4:10]: runtimeAnnotationModeGithub,
 }
 
@@ -51,7 +54,7 @@ func runtimeAnnotationModeString(s string) (runtimeAnnotationMode, error) {
 		return val, nil
 	}
 
-	if val, ok := _runtimeAnnotationModeNameToValueMap[strings.ToLower(s)]; ok {
+	if val, ok := _runtimeAnnotationModeLowerNameToValueMap[strings.ToLower(s)]; ok {
 		return val, nil
 	}
 	return 0, fmt.Errorf("%s does not belong to runtimeAnnotationMode values", s)
