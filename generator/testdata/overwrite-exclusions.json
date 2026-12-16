@@ -16,7 +16,7 @@
     "agent.md",
     ".github/copilot-instructions.md",
     ".agents/skills/run-go-sdk-generator/SKILL.md",
-    "generator/skills/run-go-sdk-generator/SKILL.md",
+    ".agents/skills/manage-go-sdk-generator-agent-skills/SKILL.md",
     "cli/cmd/module.properties",
     ".gitattributes",
     "README.md",
