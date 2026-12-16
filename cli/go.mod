@@ -13,17 +13,17 @@ require (
 	github.com/ARM-software/golang-utils/utils/commonerrors v1.178.0
 	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.178.0
 	github.com/ARM-software/golang-utils/utils/config v1.178.0
-	github.com/ARM-software/golang-utils/utils/environment v1.175.1
+	github.com/ARM-software/golang-utils/utils/environment v1.178.0
 	github.com/ARM-software/golang-utils/utils/field v1.178.0
 	github.com/ARM-software/golang-utils/utils/filesystem v1.178.0
 	github.com/ARM-software/golang-utils/utils/hashing v1.178.0
 	github.com/ARM-software/golang-utils/utils/logs v1.178.0
-	github.com/ARM-software/golang-utils/utils/logs/annotations v1.175.1
-	github.com/ARM-software/golang-utils/utils/logs/summary v1.175.1
+	github.com/ARM-software/golang-utils/utils/logs/annotations v1.178.0
+	github.com/ARM-software/golang-utils/utils/logs/summary v1.178.0
 	github.com/ARM-software/golang-utils/utils/parallelisation v1.178.0
 	github.com/ARM-software/golang-utils/utils/platform v1.178.0
 	github.com/ARM-software/golang-utils/utils/reflection v1.178.0
-	github.com/ARM-software/golang-utils/utils/semver v1.175.1
+	github.com/ARM-software/golang-utils/utils/semver v1.178.0
 	github.com/ARM-software/golang-utils/utils/serialisation v1.178.0
 	github.com/ARM-software/golang-utils/utils/validation v1.178.0
 	github.com/ARM-software/golang-utils/utils/value v1.178.0
@@ -52,7 +52,7 @@ require (
 	github.com/ARM-software/golang-utils/utils/safeio v1.178.0 // indirect
 	github.com/ARM-software/golang-utils/utils/serialisation/yaml/frontmatter v1.178.0 // indirect
 	github.com/ARM-software/golang-utils/utils/strings v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/strings/casing v1.175.1 // indirect
+	github.com/ARM-software/golang-utils/utils/strings/casing v1.178.0 // indirect
 	github.com/ARM-software/golang-utils/utils/subprocess/command v1.178.0 // indirect
 	github.com/ARM-software/golang-utils/utils/units/multiplication v1.178.0 // indirect
 	github.com/ARM-software/golang-utils/utils/units/size v1.178.0 // indirect
@@ -76,7 +76,7 @@ require (
 	github.com/danieljoos/wincred v1.2.3 // indirect
 	github.com/deckarep/golang-set/v2 v2.9.0 // indirect
 	github.com/djherbis/times v1.6.0 // indirect
-	github.com/dmarkham/enumer v1.6.3 // indirect
+	github.com/dmarkham/enumer v1.7.2 // indirect
 	github.com/dolmen-go/contextio v1.0.0 // indirect
 	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/evanphx/hclogr v0.2.0 // indirect
@@ -149,14 +149,14 @@ require (
 	go.uber.org/zap v1.28.0 // indirect
 	go.yaml.in/yaml/v2 v2.4.2 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
-	golang.org/x/crypto v0.60.0 // indirect
+	golang.org/x/crypto v0.61.0 // indirect
 	golang.org/x/exp v0.0.0-20260603202125-055de637280b // indirect
-	golang.org/x/mod v0.43.0 // indirect
-	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/mod v0.44.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
-	golang.org/x/text v0.44.0 // indirect
-	golang.org/x/tools v0.52.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
+	golang.org/x/tools v0.54.0 // indirect
 	sigs.k8s.io/yaml v1.6.0 // indirect
 )
 

@@ -41,21 +41,24 @@ func _GenerateLoggerNoOp() {
 var _GenerateLoggerValues = []GenerateLogger{GenerateLoggerConsole, GenerateLoggerPlain, GenerateLoggerRich, GenerateLoggerJSON, GenerateLoggerQuiet, GenerateLoggerFile, GenerateLoggerNone, GenerateLoggerCustom, GenerateLoggerSTDERR}
 
 var _GenerateLoggerNameToValueMap = map[string]GenerateLogger{
-	_GenerateLoggerName[0:7]:        GenerateLoggerConsole,
+	_GenerateLoggerName[0:7]:   GenerateLoggerConsole,
+	_GenerateLoggerName[7:12]:  GenerateLoggerPlain,
+	_GenerateLoggerName[12:16]: GenerateLoggerRich,
+	_GenerateLoggerName[16:20]: GenerateLoggerJSON,
+	_GenerateLoggerName[20:25]: GenerateLoggerQuiet,
+	_GenerateLoggerName[25:29]: GenerateLoggerFile,
+	_GenerateLoggerName[29:33]: GenerateLoggerNone,
+	_GenerateLoggerName[33:39]: GenerateLoggerCustom,
+}
+
+var _GenerateLoggerLowerNameToValueMap = map[string]GenerateLogger{
 	_GenerateLoggerLowerName[0:7]:   GenerateLoggerConsole,
-	_GenerateLoggerName[7:12]:       GenerateLoggerPlain,
 	_GenerateLoggerLowerName[7:12]:  GenerateLoggerPlain,
-	_GenerateLoggerName[12:16]:      GenerateLoggerRich,
 	_GenerateLoggerLowerName[12:16]: GenerateLoggerRich,
-	_GenerateLoggerName[16:20]:      GenerateLoggerJSON,
 	_GenerateLoggerLowerName[16:20]: GenerateLoggerJSON,
-	_GenerateLoggerName[20:25]:      GenerateLoggerQuiet,
 	_GenerateLoggerLowerName[20:25]: GenerateLoggerQuiet,
-	_GenerateLoggerName[25:29]:      GenerateLoggerFile,
 	_GenerateLoggerLowerName[25:29]: GenerateLoggerFile,
-	_GenerateLoggerName[29:33]:      GenerateLoggerNone,
 	_GenerateLoggerLowerName[29:33]: GenerateLoggerNone,
-	_GenerateLoggerName[33:39]:      GenerateLoggerCustom,
 	_GenerateLoggerLowerName[33:39]: GenerateLoggerCustom,
 	_GenerateLoggerName[39:45]:      GenerateLoggerSTDERR,
 	_GenerateLoggerLowerName[39:45]: GenerateLoggerSTDERR,
@@ -80,7 +83,7 @@ func GenerateLoggerString(s string) (GenerateLogger, error) {
 		return val, nil
 	}
 
-	if val, ok := _GenerateLoggerNameToValueMap[strings.ToLower(s)]; ok {
+	if val, ok := _GenerateLoggerLowerNameToValueMap[strings.ToLower(s)]; ok {
 		return val, nil
 	}
 	return 0, fmt.Errorf("%s does not belong to GenerateLogger values", s)

@@ -34,9 +34,12 @@ func _GenerateAnnotationNoOp() {
 var _GenerateAnnotationValues = []GenerateAnnotation{GenerateAnnotationGithub, GenerateAnnotationNone}
 
 var _GenerateAnnotationNameToValueMap = map[string]GenerateAnnotation{
-	_GenerateAnnotationName[0:6]:       GenerateAnnotationGithub,
+	_GenerateAnnotationName[0:6]:  GenerateAnnotationGithub,
+	_GenerateAnnotationName[6:10]: GenerateAnnotationNone,
+}
+
+var _GenerateAnnotationLowerNameToValueMap = map[string]GenerateAnnotation{
 	_GenerateAnnotationLowerName[0:6]:  GenerateAnnotationGithub,
-	_GenerateAnnotationName[6:10]:      GenerateAnnotationNone,
 	_GenerateAnnotationLowerName[6:10]: GenerateAnnotationNone,
 }
 
@@ -52,7 +55,7 @@ func GenerateAnnotationString(s string) (GenerateAnnotation, error) {
 		return val, nil
 	}
 
-	if val, ok := _GenerateAnnotationNameToValueMap[strings.ToLower(s)]; ok {
+	if val, ok := _GenerateAnnotationLowerNameToValueMap[strings.ToLower(s)]; ok {
 		return val, nil
 	}
 	return 0, fmt.Errorf("%s does not belong to GenerateAnnotation values", s)

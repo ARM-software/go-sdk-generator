@@ -36,13 +36,16 @@ func _GenerateSummaryNoOp() {
 var _GenerateSummaryValues = []GenerateSummary{GenerateSummaryFile, GenerateSummaryGithub, GenerateSummaryOutput, GenerateSummaryNone}
 
 var _GenerateSummaryNameToValueMap = map[string]GenerateSummary{
-	_GenerateSummaryName[0:4]:        GenerateSummaryFile,
+	_GenerateSummaryName[0:4]:   GenerateSummaryFile,
+	_GenerateSummaryName[4:10]:  GenerateSummaryGithub,
+	_GenerateSummaryName[10:16]: GenerateSummaryOutput,
+	_GenerateSummaryName[16:20]: GenerateSummaryNone,
+}
+
+var _GenerateSummaryLowerNameToValueMap = map[string]GenerateSummary{
 	_GenerateSummaryLowerName[0:4]:   GenerateSummaryFile,
-	_GenerateSummaryName[4:10]:       GenerateSummaryGithub,
 	_GenerateSummaryLowerName[4:10]:  GenerateSummaryGithub,
-	_GenerateSummaryName[10:16]:      GenerateSummaryOutput,
 	_GenerateSummaryLowerName[10:16]: GenerateSummaryOutput,
-	_GenerateSummaryName[16:20]:      GenerateSummaryNone,
 	_GenerateSummaryLowerName[16:20]: GenerateSummaryNone,
 }
 
@@ -60,7 +63,7 @@ func GenerateSummaryString(s string) (GenerateSummary, error) {
 		return val, nil
 	}
 
-	if val, ok := _GenerateSummaryNameToValueMap[strings.ToLower(s)]; ok {
+	if val, ok := _GenerateSummaryLowerNameToValueMap[strings.ToLower(s)]; ok {
 		return val, nil
 	}
 	return 0, fmt.Errorf("%s does not belong to GenerateSummary values", s)

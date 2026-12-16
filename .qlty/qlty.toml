@@ -35,6 +35,7 @@ exclude_patterns = [
 ".github/dependabot.yml",
 ".github/workflows/ci.yml",
 ".github/workflows/dependabot.yml",
+".github/workflows/licence-compliance.yml",
 ".github/workflows/licensing.yml",
 ".github/workflows/lint-actions.yml",
 ".github/workflows/release.yml",
