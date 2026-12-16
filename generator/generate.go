@@ -88,6 +88,7 @@ const (
 	dependabotWorkflowPublicFile = "templates/dependabot.public.workflow.yml.tmpl"
 	sbomWorkflowPublicFile       = "templates/sbom.public.yml.tmpl"
 	licensingWorkflowFile        = "templates/licensing.yml.tmpl"
+	licenceCheckWorkflowFile     = "templates/licence-compliance.yml.tmpl"
 	releaseWorkflowFile          = "templates/release.yml.tmpl"
 	releaseWorkflowPublicFile    = "templates/release.public.yml.tmpl"
 	goreleaserFile               = "templates/goreleaser.yaml.tmpl"
@@ -120,6 +121,7 @@ var generatedFileGroups = map[string]generatedFileGroupDefinition{
 			".github/workflows/ci.yml", ".github/workflows/upgrade-generator.yml",
 			".github/workflows/dependabot.yml", ".github/workflows/release.yml",
 			".github/workflows/licensing.yml", ".github/workflows/sbom.yml", ".github/workflows/lint-actions.yml",
+			".github/workflows/licence-compliance.yml",
 			".goreleaser.yml",
 		},
 		additionalPaths: func(spec *SDKSpecification, actions []GeneratedAction) []string {
@@ -652,6 +654,7 @@ func Generate(ctx context.Context, logger logs.Loggers, cfg *config.SDKGenerator
 		templatesToPopulate.addStateFile(prTemplateFile, filesystem.FilePathJoin(localFs, cfg.Output, ".github", "PULL_REQUEST_TEMPLATE.md"), overwriteRules.enabled, true)
 		templatesToPopulate.addStateFile(codeOwnersFile, filesystem.FilePathJoin(localFs, cfg.Output, ".github", "CODEOWNERS"), overwriteRules.enabled && !sdk.Specification.Public, true)
 		templatesToPopulate.addStateFile(selectedCIWorkflowFile, filesystem.FilePathJoin(localFs, cfg.Output, ".github", "workflows", "ci.yml"), overwriteRules.enabled, true)
+		templatesToPopulate.addStateFile(licenceCheckWorkflowFile, filesystem.FilePathJoin(localFs, cfg.Output, ".github", "workflows", "licence-compliance.yml"), overwriteRules.enabled, true)
 		templatesToPopulate.addStateFile(upgradeGeneratorWorkflowFile, filesystem.FilePathJoin(localFs, cfg.Output, ".github", "workflows", "upgrade-generator.yml"), overwriteRules.enabled, true)
 		templatesToPopulate.addStateFile(selectedDependabotWorkflowFile, filesystem.FilePathJoin(localFs, cfg.Output, ".github", "workflows", "dependabot.yml"), overwriteRules.enabled, true)
 		templatesToPopulate.addStateFile(selectedReleaseWorkflowFile, filesystem.FilePathJoin(localFs, cfg.Output, ".github", "workflows", "release.yml"), overwriteRules.enabled, true)

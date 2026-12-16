@@ -1,0 +1,1 @@
+:bug: Prevent duplicate copyright-update pull requests by checking for an open licensing PR before preparing changes.
