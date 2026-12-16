@@ -41,23 +41,26 @@ func _OverwriteOptionsOnlyGroupsNoOp() {
 var _OverwriteOptionsOnlyGroupsValues = []OverwriteOptionsOnlyGroups{OverwriteOptionsOnlyGroupsCI, OverwriteOptionsOnlyGroupsLinters, OverwriteOptionsOnlyGroupsGomod, OverwriteOptionsOnlyGroupsCLI, OverwriteOptionsOnlyGroupsReadme, OverwriteOptionsOnlyGroupsProject, OverwriteOptionsOnlyGroupsAgent, OverwriteOptionsOnlyGroupsSDK, OverwriteOptionsOnlyGroupsCLIImplementation}
 
 var _OverwriteOptionsOnlyGroupsNameToValueMap = map[string]OverwriteOptionsOnlyGroups{
-	_OverwriteOptionsOnlyGroupsName[0:2]:        OverwriteOptionsOnlyGroupsCI,
+	_OverwriteOptionsOnlyGroupsName[0:2]:   OverwriteOptionsOnlyGroupsCI,
+	_OverwriteOptionsOnlyGroupsName[2:9]:   OverwriteOptionsOnlyGroupsLinters,
+	_OverwriteOptionsOnlyGroupsName[9:14]:  OverwriteOptionsOnlyGroupsGomod,
+	_OverwriteOptionsOnlyGroupsName[14:17]: OverwriteOptionsOnlyGroupsCLI,
+	_OverwriteOptionsOnlyGroupsName[17:23]: OverwriteOptionsOnlyGroupsReadme,
+	_OverwriteOptionsOnlyGroupsName[23:30]: OverwriteOptionsOnlyGroupsProject,
+	_OverwriteOptionsOnlyGroupsName[30:35]: OverwriteOptionsOnlyGroupsAgent,
+	_OverwriteOptionsOnlyGroupsName[35:38]: OverwriteOptionsOnlyGroupsSDK,
+	_OverwriteOptionsOnlyGroupsName[38:56]: OverwriteOptionsOnlyGroupsCLIImplementation,
+}
+
+var _OverwriteOptionsOnlyGroupsLowerNameToValueMap = map[string]OverwriteOptionsOnlyGroups{
 	_OverwriteOptionsOnlyGroupsLowerName[0:2]:   OverwriteOptionsOnlyGroupsCI,
-	_OverwriteOptionsOnlyGroupsName[2:9]:        OverwriteOptionsOnlyGroupsLinters,
 	_OverwriteOptionsOnlyGroupsLowerName[2:9]:   OverwriteOptionsOnlyGroupsLinters,
-	_OverwriteOptionsOnlyGroupsName[9:14]:       OverwriteOptionsOnlyGroupsGomod,
 	_OverwriteOptionsOnlyGroupsLowerName[9:14]:  OverwriteOptionsOnlyGroupsGomod,
-	_OverwriteOptionsOnlyGroupsName[14:17]:      OverwriteOptionsOnlyGroupsCLI,
 	_OverwriteOptionsOnlyGroupsLowerName[14:17]: OverwriteOptionsOnlyGroupsCLI,
-	_OverwriteOptionsOnlyGroupsName[17:23]:      OverwriteOptionsOnlyGroupsReadme,
 	_OverwriteOptionsOnlyGroupsLowerName[17:23]: OverwriteOptionsOnlyGroupsReadme,
-	_OverwriteOptionsOnlyGroupsName[23:30]:      OverwriteOptionsOnlyGroupsProject,
 	_OverwriteOptionsOnlyGroupsLowerName[23:30]: OverwriteOptionsOnlyGroupsProject,
-	_OverwriteOptionsOnlyGroupsName[30:35]:      OverwriteOptionsOnlyGroupsAgent,
 	_OverwriteOptionsOnlyGroupsLowerName[30:35]: OverwriteOptionsOnlyGroupsAgent,
-	_OverwriteOptionsOnlyGroupsName[35:38]:      OverwriteOptionsOnlyGroupsSDK,
 	_OverwriteOptionsOnlyGroupsLowerName[35:38]: OverwriteOptionsOnlyGroupsSDK,
-	_OverwriteOptionsOnlyGroupsName[38:56]:      OverwriteOptionsOnlyGroupsCLIImplementation,
 	_OverwriteOptionsOnlyGroupsLowerName[38:56]: OverwriteOptionsOnlyGroupsCLIImplementation,
 }
 
@@ -80,7 +83,7 @@ func OverwriteOptionsOnlyGroupsString(s string) (OverwriteOptionsOnlyGroups, err
 		return val, nil
 	}
 
-	if val, ok := _OverwriteOptionsOnlyGroupsNameToValueMap[strings.ToLower(s)]; ok {
+	if val, ok := _OverwriteOptionsOnlyGroupsLowerNameToValueMap[strings.ToLower(s)]; ok {
 		return val, nil
 	}
 	return 0, fmt.Errorf("%s does not belong to OverwriteOptionsOnlyGroups values", s)

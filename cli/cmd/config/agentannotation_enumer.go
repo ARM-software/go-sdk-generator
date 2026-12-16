@@ -34,9 +34,12 @@ func _AgentAnnotationNoOp() {
 var _AgentAnnotationValues = []AgentAnnotation{AgentAnnotationGithub, AgentAnnotationNone}
 
 var _AgentAnnotationNameToValueMap = map[string]AgentAnnotation{
-	_AgentAnnotationName[0:6]:       AgentAnnotationGithub,
+	_AgentAnnotationName[0:6]:  AgentAnnotationGithub,
+	_AgentAnnotationName[6:10]: AgentAnnotationNone,
+}
+
+var _AgentAnnotationLowerNameToValueMap = map[string]AgentAnnotation{
 	_AgentAnnotationLowerName[0:6]:  AgentAnnotationGithub,
-	_AgentAnnotationName[6:10]:      AgentAnnotationNone,
 	_AgentAnnotationLowerName[6:10]: AgentAnnotationNone,
 }
 
@@ -52,7 +55,7 @@ func AgentAnnotationString(s string) (AgentAnnotation, error) {
 		return val, nil
 	}
 
-	if val, ok := _AgentAnnotationNameToValueMap[strings.ToLower(s)]; ok {
+	if val, ok := _AgentAnnotationLowerNameToValueMap[strings.ToLower(s)]; ok {
 		return val, nil
 	}
 	return 0, fmt.Errorf("%s does not belong to AgentAnnotation values", s)

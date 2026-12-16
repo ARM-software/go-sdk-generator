@@ -40,21 +40,24 @@ func _SchemaLoggerNoOp() {
 var _SchemaLoggerValues = []SchemaLogger{SchemaLoggerConsole, SchemaLoggerPlain, SchemaLoggerRich, SchemaLoggerJSON, SchemaLoggerQuiet, SchemaLoggerFile, SchemaLoggerNone, SchemaLoggerCustom}
 
 var _SchemaLoggerNameToValueMap = map[string]SchemaLogger{
-	_SchemaLoggerName[0:7]:        SchemaLoggerConsole,
+	_SchemaLoggerName[0:7]:   SchemaLoggerConsole,
+	_SchemaLoggerName[7:12]:  SchemaLoggerPlain,
+	_SchemaLoggerName[12:16]: SchemaLoggerRich,
+	_SchemaLoggerName[16:20]: SchemaLoggerJSON,
+	_SchemaLoggerName[20:25]: SchemaLoggerQuiet,
+	_SchemaLoggerName[25:29]: SchemaLoggerFile,
+	_SchemaLoggerName[29:33]: SchemaLoggerNone,
+	_SchemaLoggerName[33:39]: SchemaLoggerCustom,
+}
+
+var _SchemaLoggerLowerNameToValueMap = map[string]SchemaLogger{
 	_SchemaLoggerLowerName[0:7]:   SchemaLoggerConsole,
-	_SchemaLoggerName[7:12]:       SchemaLoggerPlain,
 	_SchemaLoggerLowerName[7:12]:  SchemaLoggerPlain,
-	_SchemaLoggerName[12:16]:      SchemaLoggerRich,
 	_SchemaLoggerLowerName[12:16]: SchemaLoggerRich,
-	_SchemaLoggerName[16:20]:      SchemaLoggerJSON,
 	_SchemaLoggerLowerName[16:20]: SchemaLoggerJSON,
-	_SchemaLoggerName[20:25]:      SchemaLoggerQuiet,
 	_SchemaLoggerLowerName[20:25]: SchemaLoggerQuiet,
-	_SchemaLoggerName[25:29]:      SchemaLoggerFile,
 	_SchemaLoggerLowerName[25:29]: SchemaLoggerFile,
-	_SchemaLoggerName[29:33]:      SchemaLoggerNone,
 	_SchemaLoggerLowerName[29:33]: SchemaLoggerNone,
-	_SchemaLoggerName[33:39]:      SchemaLoggerCustom,
 	_SchemaLoggerLowerName[33:39]: SchemaLoggerCustom,
 }
 
@@ -76,7 +79,7 @@ func SchemaLoggerString(s string) (SchemaLogger, error) {
 		return val, nil
 	}
 
-	if val, ok := _SchemaLoggerNameToValueMap[strings.ToLower(s)]; ok {
+	if val, ok := _SchemaLoggerLowerNameToValueMap[strings.ToLower(s)]; ok {
 		return val, nil
 	}
 	return 0, fmt.Errorf("%s does not belong to SchemaLogger values", s)
