@@ -65,12 +65,12 @@ jobs:
 
           {
             printf '## Project licence file\n\n'
-            printf 'Add and commit a non-empty licence file at `%s`, or correct `LICENCE_FILE_PATH` in `pyproject.toml`.\n' "$licence"
+            printf "Add and commit a non-empty licence file at \`%s\`, or correct \`LICENCE_FILE_PATH\` in \`pyproject.toml\`.\n" "$licence"
 {{- if eq (lower .Specification.Licence) "proprietary" "licenseref-proprietary" }}
             name=$(cd-get-config --key PROJECT_NAME)
             owner=$(cd-get-config --key ORGANISATION)
             year=$(cd-get-config --key COPYRIGHT_START_DATE)
-            printf '\nSuggested contents for `%s`:\n\n' "$licence"
+            printf "\nSuggested contents for \`%s\`:\n\n" "$licence"
             printf '%s\n' '```text'
             printf 'Copyright (C) %s%s.\n' "${year:+$year }" "$owner"
             printf 'All rights reserved.\n\n'

@@ -59,7 +59,7 @@ jobs:
 
           {
             printf '## Project licence file\n\n'
-            printf 'Add and commit a non-empty licence file at `%s`, or correct `LICENCE_FILE_PATH` in `pyproject.toml`.\n' "$licence"
+            printf "Add and commit a non-empty licence file at \`%s\`, or correct \`LICENCE_FILE_PATH\` in \`pyproject.toml\`.\n" "$licence"
           } | tee -a "$GITHUB_STEP_SUMMARY"
           exit 1
       - name: Set up Go
