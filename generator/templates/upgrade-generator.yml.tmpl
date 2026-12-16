@@ -31,8 +31,29 @@ jobs:
     if: github.event_name != 'pull_request'{{ if not .Specification.DisableDependabotGeneratorWorkflow }} || startsWith(github.head_ref, 'dependabot/'){{ end }}
     name: Upgrade generator outputs
     runs-on: ubuntu-latest
+    concurrency:
+      group: upgrade-generator-${{ "{{" }} github.head_ref || github.ref_name }}
+      cancel-in-progress: false
     steps:
+      - name: Look for an open generator upgrade PR
+        if: (github.head_ref || github.ref_name) == github.event.repository.default_branch
+        id: existing-pr
+        env:
+          GH_TOKEN: ${{ "{{" }} secrets.GIT_SECRET || github.token }}
+          BASE_BRANCH: ${{ "{{" }} github.event.repository.default_branch }}
+        run: |
+          pr_urls=$(gh api --paginate --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+            -f state=open -f base="$BASE_BRANCH" -F per_page=100 --jq '
+              .[]
+              | select(.head.repo.full_name == .base.repo.full_name)
+              | select(.head.ref | test("^automation/upgrade-generator(-[0-9]+)?$"))
+              | .html_url')
+          if [[ -n "$pr_urls" ]]; then
+            printf 'Generator upgrade PR already open:\n%s\n' "$pr_urls"
+            echo 'found=true' >> "$GITHUB_OUTPUT"
+          fi
       - name: Checkout repository
+        if: steps.existing-pr.outputs.found != 'true'
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
@@ -40,6 +61,7 @@ jobs:
           token: ${{ "{{" }} secrets.GIT_SECRET || github.token }}
 
       - name: Run go-sdk-generator generate action
+        if: steps.existing-pr.outputs.found != 'true'
         id: generate-action
         uses: ARM-software/go-sdk-generator/actions/generate@v{{ .ToolVersion }}
         with:
@@ -51,6 +73,7 @@ jobs:
 
 {{ if .Specification.UpdateCopyrightHeaders }}
       - name: Refresh licence files
+        if: steps.existing-pr.outputs.found != 'true'
         shell: bash
         run: |
           python -m pip install --upgrade 'continuous-delivery-scripts>=4.8.2'
@@ -59,6 +82,7 @@ jobs:
 {{ end }}
 
       - name: Detect generated changes
+        if: steps.existing-pr.outputs.found != 'true'
         id: generated-changes
         shell: bash
         run: |
@@ -111,4 +135,3 @@ jobs:
           body: |
             Regenerated the project using the latest configured `go-sdk-generator` action workflow.
           branch: automation/upgrade-generator
-          branch-suffix: timestamp

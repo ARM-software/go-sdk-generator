@@ -1,0 +1,1 @@
+:bug: Prevent duplicate generator upgrade pull requests by skipping regeneration while an upgrade PR is already open.
