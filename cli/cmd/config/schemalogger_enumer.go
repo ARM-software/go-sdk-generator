@@ -49,6 +49,7 @@ var _SchemaLoggerNameToValueMap = map[string]SchemaLogger{
 	_SchemaLoggerName[25:29]: SchemaLoggerFile,
 	_SchemaLoggerName[29:33]: SchemaLoggerNone,
 	_SchemaLoggerName[33:39]: SchemaLoggerCustom,
+	_SchemaLoggerName[39:45]: SchemaLoggerSTDERR,
 }
 
 var _SchemaLoggerLowerNameToValueMap = map[string]SchemaLogger{
@@ -60,7 +61,6 @@ var _SchemaLoggerLowerNameToValueMap = map[string]SchemaLogger{
 	_SchemaLoggerLowerName[25:29]: SchemaLoggerFile,
 	_SchemaLoggerLowerName[29:33]: SchemaLoggerNone,
 	_SchemaLoggerLowerName[33:39]: SchemaLoggerCustom,
-	_SchemaLoggerName[39:45]:      SchemaLoggerSTDERR,
 	_SchemaLoggerLowerName[39:45]: SchemaLoggerSTDERR,
 }
 

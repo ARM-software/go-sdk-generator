@@ -49,6 +49,7 @@ var _GenerateLoggerNameToValueMap = map[string]GenerateLogger{
 	_GenerateLoggerName[25:29]: GenerateLoggerFile,
 	_GenerateLoggerName[29:33]: GenerateLoggerNone,
 	_GenerateLoggerName[33:39]: GenerateLoggerCustom,
+	_GenerateLoggerName[39:45]: GenerateLoggerSTDERR,
 }
 
 var _GenerateLoggerLowerNameToValueMap = map[string]GenerateLogger{
@@ -60,7 +61,6 @@ var _GenerateLoggerLowerNameToValueMap = map[string]GenerateLogger{
 	_GenerateLoggerLowerName[25:29]: GenerateLoggerFile,
 	_GenerateLoggerLowerName[29:33]: GenerateLoggerNone,
 	_GenerateLoggerLowerName[33:39]: GenerateLoggerCustom,
-	_GenerateLoggerName[39:45]:      GenerateLoggerSTDERR,
 	_GenerateLoggerLowerName[39:45]: GenerateLoggerSTDERR,
 }
 
