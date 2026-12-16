@@ -690,6 +690,7 @@ Additional handwritten skills (catalogued from their metadata):
 | [manifest-authoring](./.agents/skills/manifest-authoring/SKILL.md) | tool | Use when creating or editing manifest files such as `generate.yml`, `verify.yml`, or `agent.yml`, especially to choose types, names, and configuration shapes clearly. |
 | [manifest-collections](./.agents/skills/manifest-collections/SKILL.md) | tool | Use when authoring or reviewing manifest collections, list or iterator shapes, item enums, collection constraints, or repeated CLI inputs. |
 | [manifest-validation](./.agents/skills/manifest-validation/SKILL.md) | tool | Use when defining or reviewing validation constraints on manifest arguments, configuration fields, domain fields or option parameters, including fail-fast CLI validation. |
+| [review-dependency-licences](./.agents/skills/review-dependency-licences/SKILL.md) | repo | Review Go dependency licence failures in CI or release and record verified package-specific exceptions in pyproject.toml. |
 | [update-acronyms](./.agents/skills/update-acronyms/SKILL.md) | repo | Use when identifier casing is wrong and acronym or exception rules in the generator need to be added or updated. |
 
 

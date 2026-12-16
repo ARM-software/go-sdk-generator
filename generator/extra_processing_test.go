@@ -1,7 +1,5 @@
-/*
- * Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
- * SPDX-License-Identifier: Apache-2.0
- */
+// Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
 
 package generator
 
@@ -2361,6 +2359,35 @@ func TestCliRootLevelCallCloud(t *testing.T) {
 
 	})
 
+	t.Run("credentials reuse the shared cloud flags", func(t *testing.T) {
+		sdk := &SDK{
+			Specification: SDKSpecification{
+				CommandLineCommands: &CommandLineCommands{
+					CallCloud: field.ToOptionalBool(true),
+					Functions: []CliFunction{{Name: testVerifyFunctionName, Description: "verify"}},
+				},
+			},
+		}
+		require.NoError(t, ProcessArguments(t.Context(), sdk))
+		cmds := sdk.Specification.CommandLineCommands
+		require.Len(t, cmds.Functions, 2)
+		credentials := cmds.Functions[1]
+		require.Equal(t, credentialsCommandName, credentials.Name)
+		byName := credentials.ConfigurationByName()
+		require.Contains(t, byName, "APIKey")
+		assert.True(t, byName["APIKey"].IsRoot)
+		require.Contains(t, byName, "Host")
+		assert.True(t, byName["Host"].IsRoot)
+		assert.False(t, byName["Host"].Required)
+		assert.Nil(t, byName["Host"].DefaultValue)
+
+		_, localBindings, err := PreComputeFlagsAndBindings(cmds)
+		require.NoError(t, err)
+		for _, binding := range localBindings {
+			assert.NotContains(t, []string{"api_key", "host"}, binding.EnvVar)
+		}
+	})
+
 	t.Run("creates credentials command from secret fields and secret bindings", func(t *testing.T) {
 
 		sdk := &SDK{
@@ -2446,6 +2473,11 @@ func TestCliRootLevelCallCloud(t *testing.T) {
 		require.GreaterOrEqual(t, credentialsIndex, 0)
 
 		credentials := sdk.Specification.CommandLineCommands.Functions[credentialsIndex]
+		verifyOptions := sdk.Specification.CommandLineCommands.Functions[0].ConfigurationByName()
+		for _, name := range []string{showConfigArgument, loggerArgument, loggerFileArg, annotationArgument} {
+			require.Contains(t, verifyOptions, name)
+			assert.False(t, verifyOptions[name].IsRoot, "%s must be local to the execution command", name)
+		}
 
 		assert.True(t, credentials.StoreToKeyring)
 
@@ -2453,17 +2485,21 @@ func TestCliRootLevelCallCloud(t *testing.T) {
 
 		byName := credentials.ConfigurationByName()
 
-		require.Contains(t, byName, showConfigArgument)
+		assert.NotContains(t, byName, showConfigArgument)
 
 		require.Contains(t, byName, "APIKey")
 
 		require.Contains(t, byName, "ServiceCredentials")
 
-		require.Contains(t, byName, loggerArgument)
+		assert.NotContains(t, byName, loggerArgument)
 
-		require.Contains(t, byName, loggerFileArg)
+		assert.NotContains(t, byName, loggerFileArg)
 
-		require.Contains(t, byName, annotationArgument)
+		assert.NotContains(t, byName, annotationArgument)
+
+		assert.NotContains(t, byName, summaryArgument)
+
+		assert.NotContains(t, byName, summaryFileArg)
 
 		require.Len(t, byName["ServiceCredentials"].Bindings, 1)
 

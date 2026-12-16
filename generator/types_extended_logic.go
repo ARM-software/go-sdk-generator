@@ -1,7 +1,5 @@
-/*
- * Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
- * SPDX-License-Identifier: Apache-2.0
- */
+// Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
 package generator
 
 import (
@@ -940,7 +938,7 @@ func (fct *CliFunction) HasGeneratedAction(cmds *CommandLineCommands) bool {
 }
 
 func (fct *CliFunction) UsesSummary(cmds *CommandLineCommands) bool {
-	if fct == nil {
+	if fct == nil || fct.StoreToKeyring {
 		return false
 	}
 	if fct.WithSummary != nil {
@@ -950,7 +948,7 @@ func (fct *CliFunction) UsesSummary(cmds *CommandLineCommands) bool {
 }
 
 func (fct *CliFunction) UsesResult() bool {
-	return fct != nil && fct.WithResult
+	return fct != nil && !fct.StoreToKeyring && fct.WithResult
 }
 
 func (cfg *FunctionConfigFields) CanGenerateValidationTestValue() bool {

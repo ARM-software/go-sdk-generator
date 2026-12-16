@@ -1,10 +1,9 @@
-/*
- * Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
- * SPDX-License-Identifier: Apache-2.0
- */
+// Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
 package generator
 
 import (
+	"fmt"
 	"maps"
 	"slices"
 	"strings"
@@ -15,10 +14,48 @@ import (
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/field"
+	"github.com/ARM-software/golang-utils/utils/reflection"
 )
 
 var secretFuncMap = template.FuncMap{
 	"hasSecretStringParameters": hasSecretStringParameters,
+	"hasSecretConfiguration":    hasSecretConfiguration,
+	"secretConfigurationKeys":   secretConfigurationKeys,
+	"runtimeEnumPrefix":         runtimeEnumPrefix,
+}
+
+func hasSecretConfiguration(cmds *CommandLineCommands) bool {
+	return cmds != nil && collection.AnyFunc(cmds.Functions, func(fct CliFunction) bool {
+		return reflection.IsNotEmpty(secretConfigurationKeys(fct))
+	})
+}
+
+// secretConfigurationKeys returns the flattened suffixes used by show-config.
+// A binding is nested under its configuration field even for persistent flags.
+func secretConfigurationKeys(fct CliFunction) []string {
+	return collection.FlatMap(fct.Configuration, func(cfg FunctionConfigFields) []string {
+		tag := strings.ToUpper(toSnakeCase(cfg.MapstructureTag))
+		if cfg.Secret {
+			return []string{tag}
+		}
+		secrets := collection.Filter(cfg.Bindings, func(binding Binding) bool {
+			return binding.Secret
+		})
+		return collection.Map(secrets, func(binding Binding) string {
+			bindingTag := field.OptionalString(binding.MapstructureTag, "")
+			return fmt.Sprintf("%s_%s", tag, strings.ToUpper(strings.ReplaceAll(bindingTag, ".", "_")))
+		})
+	})
+}
+
+func runtimeEnumPrefix(cmds *CommandLineCommands) string {
+	command, ok := collection.FirstBy(cmds.Functions, func(fct CliFunction) bool {
+		return !fct.StoreToKeyring
+	})
+	if !ok {
+		return ""
+	}
+	return toPascalCase(command.Name)
 }
 
 const (
@@ -98,9 +135,12 @@ func processCredentialsCommand(cmds *CommandLineCommands) error {
 		return nil
 	}
 
-	secrets := collectSecretConfiguration(cmds.Functions)
-	if len(secrets) == 0 {
+	configuration := collectSecretConfiguration(cmds.Functions)
+	if len(configuration) == 0 {
 		return nil
+	}
+	if host, ok := cloudCredentialHost(cmds); ok {
+		configuration = mergeCredentialConfiguration(configuration, []FunctionConfigFields{host})
 	}
 
 	credentialsIndex := slices.IndexFunc(cmds.Functions, func(fct CliFunction) bool {
@@ -111,7 +151,7 @@ func processCredentialsCommand(cmds *CommandLineCommands) error {
 		cmds.Functions = append(cmds.Functions, CliFunction{
 			Name:           credentialsCommandName,
 			Description:    credentialsCommandDescription,
-			Configuration:  secrets,
+			Configuration:  configuration,
 			StoreToKeyring: true,
 			NoAction:       true,
 		})
@@ -122,9 +162,28 @@ func processCredentialsCommand(cmds *CommandLineCommands) error {
 	credentials.StoreToKeyring = true
 	credentials.LoadFromKeyring = false
 	credentials.NoAction = true
-	credentials.Configuration = mergeCredentialConfiguration(credentials.Configuration, secrets)
+	credentials.Configuration = mergeCredentialConfiguration(credentials.Configuration, configuration)
 	cmds.Functions[credentialsIndex] = credentials
 	return nil
+}
+
+func cloudCredentialHost(cmds *CommandLineCommands) (FunctionConfigFields, bool) {
+	rootCallCloud := field.Optional(cmds.CallCloud, false)
+	for _, fct := range cmds.Functions {
+		if fct.Name == credentialsCommandName || !shouldInjectCallCloudArgs(fct, rootCallCloud) {
+			continue
+		}
+		host, ok := collection.FirstBy(fct.Configuration, func(cfg FunctionConfigFields) bool {
+			return cfg.Name == "Host" && cfg.MapstructureTag == "host" && len(cfg.Bindings) == 0
+		})
+		if ok {
+			// Store a host only when supplied; the service default belongs to cloud commands.
+			host.DefaultValue = nil
+			host.Required = false
+			return host, true
+		}
+	}
+	return FunctionConfigFields{}, false
 }
 
 func collectSecretConfiguration(functions []CliFunction) []FunctionConfigFields {
@@ -150,19 +209,16 @@ func collectSecretConfiguration(functions []CliFunction) []FunctionConfigFields 
 }
 
 func secretConfiguration(cfg FunctionConfigFields) (FunctionConfigFields, bool) {
-	secretBindings := make([]Binding, 0, len(cfg.Bindings))
-	collection.ForEach(cfg.Bindings, func(binding Binding) {
-		if binding.Secret {
-			secretBindings = append(secretBindings, binding)
-		}
+	secretBindings := collection.Filter(cfg.Bindings, func(binding Binding) bool {
+		return binding.Secret
 	})
 
 	if !cfg.Secret && len(secretBindings) == 0 {
 		return FunctionConfigFields{}, false
 	}
 
+	// Reuse the persistent flag for shared secrets instead of shadowing it.
 	secretCfg := cfg
-	secretCfg.IsRoot = false
 	if len(secretBindings) > 0 && !cfg.Secret {
 		secretCfg.Bindings = secretBindings
 	}
@@ -186,7 +242,7 @@ func mergeCredentialConfiguration(existing []FunctionConfigFields, additional []
 
 func mergeCredentialField(existing FunctionConfigFields, additional FunctionConfigFields) FunctionConfigFields {
 	merged := existing
-	merged.IsRoot = false
+	merged.IsRoot = existing.IsRoot || additional.IsRoot
 	merged.Secret = existing.Secret || additional.Secret
 	if len(existing.Bindings) == 0 {
 		merged.Bindings = additional.Bindings

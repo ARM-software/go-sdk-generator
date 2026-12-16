@@ -1,1 +1,0 @@
-:building_construction: Add `specification.authoring` to control generated CODEOWNERS, workflow bot identity, package maintainer metadata, and private support contacts; public repositories now generate ownerless CODEOWNERS exceptions by default while non-public repositories keep a default team owner.
