@@ -3,12 +3,12 @@
 package cmd
 
 import (
-	"io/fs"
-	"os"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/ARM-software/golang-utils/utils/filesystem"
 )
 
 func TestAgentInstallLegacyFlagParity(t *testing.T) {
@@ -20,22 +20,18 @@ func TestAgentInstallLegacyFlagParity(t *testing.T) {
 		t.Cleanup(func() { rootCmd.SetArgs(nil) })
 		require.NoError(t, rootCmd.ExecuteContext(t.Context()))
 
-		projectRoot, err := os.OpenRoot(project)
+		projectFS, err := filesystem.NewOsBasePathFs(project)
 		require.NoError(t, err)
-		defer func() { require.NoError(t, projectRoot.Close()) }()
+		defer func() { require.NoError(t, projectFS.Close()) }()
 
-		files := map[string]string{}
-		require.NoError(t, fs.WalkDir(projectRoot.FS(), ".agents/skills", func(path string, entry fs.DirEntry, err error) error {
-			if err != nil || entry.IsDir() {
-				return err
-			}
-			data, err := projectRoot.ReadFile(path)
-			if err != nil {
-				return err
-			}
-			files[path] = string(data)
-			return nil
-		}))
+		paths, err := projectFS.LsRecursive(t.Context(), ".agents/skills", false)
+		require.NoError(t, err)
+		files := make(map[string]string, len(paths))
+		for _, path := range paths {
+			data, err := projectFS.ReadFileWithContext(t.Context(), path)
+			require.NoError(t, err)
+			files[filesystem.FilePathToSlash(projectFS, path)] = string(data)
+		}
 		return files
 	}
 
