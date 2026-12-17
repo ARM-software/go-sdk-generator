@@ -296,9 +296,9 @@ returns paths through an iterator:
 
 ```yaml
 specification:
-  package_name: asset-catalog-sdk
-  main_module: catalog
-  name: Catalog
+  package_name: asset-catalogue-sdk
+  main_module: catalogue
+  name: Catalogue
   description: Search an asset catalogue by tags and platform.
   licence: Apache-2.0
   interface:
@@ -336,7 +336,7 @@ specification:
 Generate it with your project's target Go version, for example:
 
 ```sh
-go-sdk-generator generate -i collections.yml -o ./catalog-generated \
+go-sdk-generator generate -i collections.yml -o ./catalogue-generated \
   --go-version 1.27.3
 ```
 

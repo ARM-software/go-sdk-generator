@@ -65,6 +65,8 @@ For summary-aware command actions, set `summary: none` to suppress the human-rea
 
 Choose a release or source revision that includes `none` support. This controls only the summary; normal logs, annotations and result output retain their own settings. The other destinations are `github` (the action default), `output` (console output), and `file` (requires `summary-file`). The equivalent CLI option is `--summary=none`.
 
+To implement a summary or emit GitHub annotations from your own command, see [Define command summaries and annotations](command-reporting.md).
+
 ## Install for later steps
 
 ```yaml

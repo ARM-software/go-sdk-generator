@@ -33,7 +33,7 @@ The mirror exists because Go's `go:embed` paths are relative to the package dire
 [`Generate`](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/generate.go) coordinates the stages. Skill naming, metadata catalogues, installation paths and generation helpers live together in [`skill_extension.go`](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/skill_extension.go):
 
 - `addAgentFiles` selects agent instructions and product skills whenever a CLI is defined.
-- `addSkillQualityFiles` selects the generic guide and validation workflow. Generated workflows always call `ARM-software/go-sdk-generator/actions/validate-skills@latest`, including when command actions are disabled. The generator's own local workflow and action implementation are handwritten repository customizations, not template outputs.
+- `addSkillQualityFiles` selects the generic guide and validation workflow. Generated workflows always call `ARM-software/go-sdk-generator/actions/validate-skills@latest`, including when command actions are disabled. The generator's own local workflow and action implementation are handwritten repository customisations, not template outputs.
 - `copyGoSDKGeneratorSkillsForEmbedding` coordinates the build-time mirror, after the product skill templates have been rendered.
 - `discoverEmbeddedSkillFiles` walks the selected directories and returns their regular files, including nested references, examples and scripts.
 - `copyEmbeddedSkillFile` creates parent directories and copies one resource with its source permission bits.
@@ -62,11 +62,11 @@ When adding a new embedded product skill, update its template/generation wiring 
 
 DEB/RPM packages follow a separate, broader delivery path: GoReleaser packages the entire `.agents/skills/` collection into `/etc/<package-name>/.agents/skills/`, including handwritten manifest-authoring skills and contributor workflows. APK retains its original explicit entries for the three generated `SKILL.md` files because of the nfpm tree-packaging issue. Scope is informational and does not filter either delivery path.
 
-## Handwritten repository customizations
+## Handwritten repository customisations
 
 Shared templates contain no generator-specific package-name branches. This repository maintains its own `agent --init` documentation and local-action workflow in the files initially generated from those templates. The validation action and its Python support files are maintained directly under `actions/validate-skills/` and are never regenerated.
 
-When dogfooding, preserve the customized README, SDK/CLI reference, skills guide and workflow. Use exact file exclusions such as:
+When dogfooding, preserve the customised README, SDK/CLI reference, skills guide and workflow. Use exact file exclusions such as:
 
 ```sh
 --exclude-files README.md,DOCUMENTATION.md,guides/agent-skills.md,.github/workflows/skills.yml
