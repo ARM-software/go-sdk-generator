@@ -38,7 +38,13 @@
     <loc>https://ARM-software.github.io/go-sdk-generator/guides/agent-skills.html</loc>
   </url>
   <url>
+    <loc>https://ARM-software.github.io/go-sdk-generator/guides/agent-workflows.html</loc>
+  </url>
+  <url>
     <loc>https://ARM-software.github.io/go-sdk-generator/guides/collections-and-streams.html</loc>
+  </url>
+  <url>
+    <loc>https://ARM-software.github.io/go-sdk-generator/guides/command-reporting.html</loc>
   </url>
   <url>
     <loc>https://ARM-software.github.io/go-sdk-generator/guides/configure-options.html</loc>
@@ -60,6 +66,9 @@
   </url>
   <url>
     <loc>https://ARM-software.github.io/go-sdk-generator/guides/install-and-inspect.html</loc>
+  </url>
+  <url>
+    <loc>https://ARM-software.github.io/go-sdk-generator/guides/licence-compliance.html</loc>
   </url>
   <url>
     <loc>https://ARM-software.github.io/go-sdk-generator/guides/schema-reference.html</loc>

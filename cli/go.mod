@@ -7,7 +7,7 @@ go 1.27
 tool github.com/dmarkham/enumer
 
 require (
-	github.com/ARM-software/go-sdk-generator/generator v0.59.2
+	github.com/ARM-software/go-sdk-generator/generator v0.60.0
 	github.com/ARM-software/golang-utils/utils/agent/skills v1.178.0
 	github.com/ARM-software/golang-utils/utils/collection v1.178.0
 	github.com/ARM-software/golang-utils/utils/commonerrors v1.178.0

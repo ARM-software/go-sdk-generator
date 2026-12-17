@@ -24,7 +24,7 @@ SPDX-License-Identifier: Apache-2.0
 -->
 
 <h1>Configure functional options</h1>
-<p>Use <code>specification.options</code> in a <a href="write-a-manifest.html">generator manifest</a> to define optional settings for an SDK operation and, where needed, expose them in the generated CLI. The <a href="https://github.com/ARM-software/go-sdk-generator/blob/main/generator/testdata/petshop-purchase.yml">repository's pet shop manifest</a> exercises the option and CLI configuration together.</p>
+<p>Use <code>specification.options</code> in a <a href="write-a-manifest.html">generator manifest</a> to define optional settings for an SDK operation and, where needed, expose them in the CLI. The <a href="https://github.com/ARM-software/go-sdk-generator/blob/main/generator/testdata/petshop-purchase.yml">repository's pet shop manifest</a> exercises the option and CLI configuration together.</p>
 <h2>Define an option and its value field</h2>
 <p>In the default <code>enable_mode: independent</code>, each generated option value has an
 <code>Enabled bool</code> field with <code>mapstructure:"enabled"</code>. With <code>enable_mode: together</code>,
@@ -75,7 +75,7 @@ value is non-empty, it also counts towards the inference.</p>
       arg: page-token-value
       description: Continuation token value.
 </code></pre>
-<p>The generated CLI binds <code>--page-token-value</code> to the option's <code>Token</code> value. It also creates <code>--page-token</code> to set <code>Enabled</code>, with an environment binding for <code>PAGE_TOKEN_ENABLED</code> under the command's environment prefix. The generated default configuration retains the option's default value, if any, with <code>Enabled: false</code>.</p>
+<p>The CLI binds <code>--page-token-value</code> to the option's <code>Token</code> value. It also provides <code>--page-token</code> to set <code>Enabled</code>, with an environment binding for <code>PAGE_TOKEN_ENABLED</code> under the command's environment prefix. The default configuration retains the option's default value, if any, with <code>Enabled: false</code>.</p>
 <p>You can rename the enabling CLI flag by adding an <code>Enabled</code> binding to the <strong>CLI configuration field</strong>, not the option parameter:</p>
 <pre><code class="language-yaml">- name: PageSizeOption
   lang_type: search.SearchOptionsPageSizeOption
@@ -130,7 +130,7 @@ without the spread operator. The operation can collect that sequence before
 calling the existing variadic builder:</p>
 <pre><code class="language-go">settings := search.WithSearchOptions(slices.Collect(optionSequence)...)
 </code></pre>
-<p>The generated CLI implementation is still an application stub: it does not infer
+<p>The CLI implementation starts as an application stub: it does not infer
 which SDK operation or arguments your command should call.</p>
 <h3>Conversion semantics</h3>
 <p><code>AsList()</code> returns <code>[]SearchOption</code>; <code>AsIterator()</code> returns

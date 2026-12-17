@@ -26,7 +26,10 @@ SPDX-License-Identifier: Apache-2.0
 - [Generate and regenerate a project](https://ARM-software.github.io/go-sdk-generator/guides/generate-a-project.html): run generation, implement operations, and preserve handwritten work.
 - [Generate selected parts of a project](https://ARM-software.github.io/go-sdk-generator/guides/granular-generation.html): combine file and group selections with exclusions for granular regeneration.
 - [Use the GitHub Actions](https://ARM-software.github.io/go-sdk-generator/guides/use-github-actions.html): run generation in a workflow or install the binary for later steps.
-- [Manage secrets in a generated CLI](https://ARM-software.github.io/go-sdk-generator/guides/secret-management.html): mark secret inputs, use keyring-backed commands and understand security boundaries.
+- [Define command summaries and annotations](https://ARM-software.github.io/go-sdk-generator/guides/command-reporting.html): report outcomes to people, surface CI diagnostics, and keep structured results separate.
+- [Check release licensing](https://ARM-software.github.io/go-sdk-generator/guides/licence-compliance.html): validate the packaged licence and record manually reviewed dependencies.
+- [Use Agent Skills in agentic workflows](https://ARM-software.github.io/go-sdk-generator/guides/agent-workflows.html): install project-local skills or feed a skill catalogue and selected instructions into a prompt-building workflow.
+- [Manage secrets in the CLI](https://ARM-software.github.io/go-sdk-generator/guides/secret-management.html): mark secret inputs, use keyring-backed commands and understand security boundaries.
 - [Evolve a contract safely](https://ARM-software.github.io/go-sdk-generator/guides/evolving-a-contract.html): deprecate incompatible manifest and generated-surface changes.
 
 ### Further reference
@@ -34,9 +37,9 @@ SPDX-License-Identifier: Apache-2.0
 - [Manifest schema reference](https://ARM-software.github.io/go-sdk-generator/guides/schema-reference.html): describes the schema, its fields and supported values.
 - [Schema source](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/schema/schema.yml): authoritative manifest field definitions.
 - [This repository's manifest](https://github.com/ARM-software/go-sdk-generator/blob/main/generate.yml): a real generator input.
-- [Generated SDK and CLI reference](https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md): configuration, commands, and Go interfaces.
+- [SDK and CLI reference](https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md): configuration, commands, and Go interfaces.
 - [Repository README](https://github.com/ARM-software/go-sdk-generator/blob/main/README.md): purpose, quick start and design decisions.
-- [Agent Skills guide](https://ARM-software.github.io/go-sdk-generator/guides/agent-skills.html): discovery, agent setup, packaged skills and local validation. See [the skills reference](https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md#agent-skills) for installation and the catalogue. The tool can also install its embedded product skills with `go-sdk-generator agent --init`.
+- [Agent Skills guide](https://ARM-software.github.io/go-sdk-generator/guides/agent-skills.html): discovery, agent setup, packaged skills and local validation. See [the skills reference](https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md#agent-skills) for installation and the catalogue. Install bundled skills with `go-sdk-generator agent install`.
 - [Embedded Agent Skills](https://ARM-software.github.io/go-sdk-generator/guides/embedded-agent-skills.html): how the generator renders, mirrors, embeds and installs its product skills, including rebuild and overwrite behaviour.
 
 The Markdown in `guides/` is the source. `cd-generate-docs` renders it alongside the API documentation in `docs/guides/` when documentation is rebuilt; edit the Markdown rather than the rendered output.
@@ -50,6 +53,8 @@ SPDX-License-Identifier: Apache-2.0
 -->
 
 Start with [Agent Skills in DOCUMENTATION.md](https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md#agent-skills) for this project's catalogue, installation commands and package location. Skills teach agents how to use a tool; they complement the binary, SDK and CLI documentation.
+
+For examples of installing skills for a coding agent or supplying instructions to a workflow that builds its own prompts, see [Use Agent Skills in agentic workflows](https://ARM-software.github.io/go-sdk-generator/guides/agent-workflows.html).
 
 ### Agent-specific setup
 
@@ -174,7 +179,7 @@ Scope is informational for now: it does not filter discovery, installation, vali
 
 The same deterministic checks run locally and through the shared [validation action](https://github.com/ARM-software/go-sdk-generator/tree/latest/actions/validate-skills). The action supports optional `path` (default `.`) and `install` (default `true`) inputs. It validates the caller's repository, including skills added by its maintainers.
 
-This repository maintains the [validation action](https://github.com/ARM-software/go-sdk-generator/blob/main/actions/validate-skills/action.yml), [Python script](https://github.com/ARM-software/go-sdk-generator/blob/main/actions/validate-skills/validate_skills.py) and [requirements](https://github.com/ARM-software/go-sdk-generator/blob/main/actions/validate-skills/requirements.txt) by hand. Its [skills workflow](https://github.com/ARM-software/go-sdk-generator/blob/main/.github/workflows/skills.yml) is also handwritten to exercise the local action and generated-project fixtures. Shared templates always emit the remote action reference; they do not reproduce these repository-specific customizations.
+This repository maintains the [validation action](https://github.com/ARM-software/go-sdk-generator/blob/main/actions/validate-skills/action.yml), [Python script](https://github.com/ARM-software/go-sdk-generator/blob/main/actions/validate-skills/validate_skills.py) and [requirements](https://github.com/ARM-software/go-sdk-generator/blob/main/actions/validate-skills/requirements.txt) by hand. Its [skills workflow](https://github.com/ARM-software/go-sdk-generator/blob/main/.github/workflows/skills.yml) is also handwritten to exercise the local action and generated-project fixtures. Shared templates always emit the remote action reference; they do not reproduce these repository-specific customisations.
 
 Install Python 3.11+, Go and Node.js 22.20+, then from the repository root:
 
@@ -187,7 +192,7 @@ python actions/validate-skills/validate_skills.py --install
 
 A local skill collection can also be checked with `python actions/validate-skills/validate_skills.py /path/to/skills --install`.
 
-The release configuration in `pyproject.toml` has `TAG_LATEST = true`, sourced from `tag_latest: true` in `generate.yml`. CDS creates or moves `latest` when publishing a new stable release; beta and development releases do not advance it. Generated projects use `ARM-software/go-sdk-generator/actions/validate-skills@latest`, so the first release containing this action must be published before those remote references resolve.
+The release configuration in `pyproject.toml` has `TAG_LATEST = true`, sourced from `tag_latest: true` in `generate.yml`. CDS creates or moves `latest` when publishing a new stable release; beta and development releases do not advance it. The skill-validation workflow calls `ARM-software/go-sdk-generator/actions/validate-skills@latest`, so the first release containing this action must be published before other repositories can use that reference.
 
 Ensure Go's binary directory is on `PATH`. The installation checks use a pinned Skills CLI, temporary homes and projects, and disable telemetry. They check the complete collection and each individual skill, compare all installed assets, and never execute skill scripts.
 
@@ -204,18 +209,75 @@ Add handwritten skills and their supporting files under `.agents/skills/`; DEB/R
 If you already have Go SDK Generator installed, run this from a target project:
 
 ```sh
-go-sdk-generator agent --init
+go-sdk-generator agent install
 ```
 
-This installs its three embedded install, usage and GitHub Action skills into `.agents/skills/` without network access or Node.js. Re-running after upgrading the binary refreshes those files and overwrites matching local copies. For additional handwritten skills, including manifest authoring, use the full repository or DEB/RPM package collection. `metadata.scope` does not currently select which skills are embedded.
+This copies bundled skills marked `metadata.scope: "tool"` into `.agents/skills/` without network access or Node.js. The legacy `agent --init` spelling runs the same installer. After upgrading the binary, use `agent sync` to refresh copies the CLI manages. Contributor skills are available from the repository or the DEB/RPM package collection.
 
-See [Embedded Agent Skills](https://ARM-software.github.io/go-sdk-generator/guides/embedded-agent-skills.html) for the source-to-binary lifecycle, the purpose of `generator/skills/`, overwrite rules, and how to rebuild and verify `agent --init` after changing a skill.
+See [Embedded Agent Skills](https://ARM-software.github.io/go-sdk-generator/guides/embedded-agent-skills.html) for the source-to-binary lifecycle and how to rebuild and verify `agent install` after changing a skill.
 
 ### Discoverability and registries
 
 Keep the Git repository canonical, with valid, uniquely named skills under `.agents/skills/`. Verify discovery using `npx skills add https://github.com/ARM-software/go-sdk-generator --list`. Public repositories can be installed through Skills CLI and discovered through [Skills.sh](https://skills.sh); indexing and ranking are platform-controlled and are not guaranteed by validation.
 
 [ClawHub](https://github.com/openclaw/clawhub), [SkillsMP](https://skillsmp.com/), [OpenClaw Skills Hub](https://openclaw-skillshub.com/), [Skills Hub](https://skills-hub.ai/), and [MyClaw Skills](https://myclaw.ai/skills) have their own submission, indexing and publishing policies. These portable directories provide a foundation for future publishing without marketplace-specific copies. No automatic marketplace publishing or synthetic installation telemetry is part of this project.
+
+
+## Use Agent Skills in agentic workflows
+
+<!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+Use `go-sdk-generator agent` either to install complete skill directories for a coding agent or to supply selected instructions directly to a workflow that assembles its own prompts. The examples use Go SDK Generator; substitute your CLI's binary name when it includes the built-in `agent` command.
+
+### Give a coding agent skills in a project
+
+From the project the agent will work in, run:
+
+```sh
+go-sdk-generator agent list
+go-sdk-generator agent install
+```
+
+The generator copies bundled skills into the project's `.agents/skills/`. Open that project in your agent, then ask it to use a skill by name, for example: “Use `manifest-validation` to review `generate.yml` and report which constraints are missing.” If your agent needs a different directory or an explicit registration step, follow the [agent-specific setup guide](https://ARM-software.github.io/go-sdk-generator/guides/agent-skills.html#agent-specific-setup).
+
+Choose the command that fits how you want the project to receive updates:
+
+| Command | When to use it |
+| --- | --- |
+| `agent install` | Set up a project with the CLI's default method. It copies bundled skills when available and otherwise links to package-installed skills. `agent init` is an alias. |
+| `agent copy` | Create independent copies for a workspace that should keep working if the native package is removed. |
+| `agent symlink` | Link a workspace directly to native package skills so it follows package upgrades. Bundled skills inside the binary cannot be linked. |
+| `agent sync` | After upgrading the CLI, add missing skills and refresh CLI-managed copies, including supporting files. It preserves handwritten skills and symlinks and keeps skills that disappeared from the source. |
+| `agent remove NAME` | Remove a skill installed by the CLI, for example when retiring it from a workflow. |
+
+For Go SDK Generator, the legacy `agent --init` flag runs the same installer as `agent install`.
+
+### Supply skills to a prompt-building workflow
+
+Use `agent prompt` to get an XML catalogue of available skills. Pass that catalogue to the step that selects a skill, or select a known name in your workflow configuration. Then run `agent render NAME` for the selected skill and give its output to the agent alongside the task.
+
+For example, a shell step preparing a manifest review can write these two inputs:
+
+```sh
+go-sdk-generator agent prompt > available-skills.xml &&
+  test -s available-skills.xml &&
+  go-sdk-generator agent render manifest-validation > manifest-validation.md
+```
+
+- `agent list` is the human-readable view of the same catalogue.
+- `agent prompt` provides names and descriptions for selection. Bundled skills have no host file location, so use their names with `agent render` rather than trying to open the XML `<location>` field.
+- `agent render` returns the original `SKILL.md`, including frontmatter. If the instructions refer to scripts or other supporting files, use `agent install` or `agent copy` and give the agent the complete installed directory.
+
+The catalogue comes from the CLI's bundled or package-installed skills. It does not enumerate handwritten skills in the target project's `.agents/skills/`. When there are no available skills, the CLI writes a hint to stderr; the size check keeps an empty catalogue from reaching the selection step.
+
+### Keep discovery consistent across runs
+
+Discovery follows symbolic links by default. When a workflow should skip linked entries in the source, pass `--follow-symlinks=false` to `agent list`, `agent prompt`, `agent render`, or the installation or sync command that uses the catalogue. For repeated calls, set `SDK_GENERATOR_AGENT_FOLLOW_SYMLINKS=false` for the workflow. An explicit flag takes precedence over the environment variable.
+
+For build-time bundling rather than project installation, see [Embedded Agent Skills](https://ARM-software.github.io/go-sdk-generator/guides/embedded-agent-skills.html).
 
 
 ## Collections, lists and iterators
@@ -517,9 +579,9 @@ returns paths through an iterator:
 
 ```yaml
 specification:
-  package_name: asset-catalog-sdk
-  main_module: catalog
-  name: Catalog
+  package_name: asset-catalogue-sdk
+  main_module: catalogue
+  name: Catalogue
   description: Search an asset catalogue by tags and platform.
   licence: Apache-2.0
   interface:
@@ -557,7 +619,7 @@ specification:
 Generate it with your project's target Go version, for example:
 
 ```sh
-go-sdk-generator generate -i collections.yml -o ./catalog-generated \
+go-sdk-generator generate -i collections.yml -o ./catalogue-generated \
   --go-version 1.27.3
 ```
 
@@ -580,6 +642,198 @@ Existing regression manifests provide further examples:
 [constraint-examples]: https://github.com/ARM-software/go-sdk-generator/blob/main/generator/testdata/collection-item-constraints.yml
 
 
+## Define command summaries and annotations
+
+<!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+Use a **summary** to tell a person what the whole command did. Use an **annotation** to call attention to one diagnostic, such as a warning on a file or an error a reviewer should fix.
+
+For agent-assisted implementation, use the [implement-command-reporting skill](https://github.com/ARM-software/go-sdk-generator/blob/main/.agents/skills/implement-command-reporting/SKILL.md).
+
+| Channel | Use it for | Example |
+| --- | --- | --- |
+| Summary | Outcome, counts, and output paths in a short report | “Verified 12 files; 1 needs attention.” |
+| Annotation | An individual error, warning, or notice that CI can surface | “The manifest is missing a required field.” |
+| Normal log | Progress and troubleshooting details | “Reading workspace configuration.” |
+| Result | Structured data that another command or an agent consumes | A JSON list of findings from a command with `with_result: true` |
+
+### Enable a summary in the manifest
+
+Set `with_summary: true` on a function under `specification.command_line_commands.functions`. For example:
+
+```yaml
+specification:
+  command_line_commands:
+    functions:
+      - name: Verify
+        description: Verify a project manifest.
+        with_summary: true
+        configuration:
+          - name: Input
+            lang_type: string
+            mapstructure_tag: input
+            description: Manifest file to verify.
+            required: true
+```
+
+If you omit `with_summary`, it defaults to enabled for commands that have a generated GitHub Action and disabled for other commands. Set it explicitly when the CLI should offer summaries independently of whether it has an action. Commands that store credentials in the keyring do not support summaries.
+
+Annotations have no corresponding manifest opt-in. The CLI exposes `--annotation=github` or `--annotation=none` for ordinary commands; what gets annotated is defined by your Go implementation.
+
+### Implement the reporting
+
+Regenerate the project. In the CLI command package, implement the `WithSummaryAndAnnotations` variant and bind it in `init()`. The wrapper supplies the summary and annotation loggers for the caller's selected destinations. In this example, `verifyManifest` is your project's validation function:
+
+```go
+func VerifyWithSummaryAndAnnotations(
+    ctx context.Context,
+    reporter annotations.IAnnotationLogger,
+    report summary.ISummaryLogger,
+    cfg *config.VerifyConfiguration,
+) error {
+    if err := verifyManifest(ctx, cfg.Input); err != nil {
+        _ = report.WriteStringF("## Manifest verification\n\nFailed for `%s`.", cfg.Input)
+        _ = reporter.WriteError(err.Error(), annotations.WithFile(cfg.Input))
+        return err
+    }
+    _ = report.WriteStringF("## Manifest verification\n\nVerified `%s`.", cfg.Input)
+    return nil
+}
+
+func init() {
+    VerifyWithSummaryAndAnnotationsImplFunc = VerifyWithSummaryAndAnnotations
+}
+```
+
+The interfaces come from [`logs/annotations`](https://pkg.go.dev/github.com/ARM-software/golang-utils/utils/logs/annotations) and [`logs/summary`](https://pkg.go.dev/github.com/ARM-software/golang-utils/utils/logs/summary). Use `WriteWarning` for actionable nonfatal findings and `WriteNotice` for noteworthy events. Add `annotations.WithFile` and, when known, `annotations.WithLine` or `annotations.WithColumn` only for diagnostics tied to those locations. Return the underlying operation error even when you also report it.
+
+Register only the variant you need:
+
+- For a summary with ordinary logs, use `VerifyWithSummaryImplFunc`.
+- For annotations without a summary, use `VerifyWithAnnotationsImplFunc`.
+- If the command also declares `with_result: true`, use the corresponding `WithResult…ImplFunc` binding and return the result for the wrapper to serialise.
+
+See the generator's [command implementation](https://github.com/ARM-software/go-sdk-generator/blob/main/cli/cmd/generator/implementations.go) for a working example: it summarises the manifest, destination, Go target, and outcome, and emits a separate notice or error annotation.
+
+### Choose where the output goes
+
+For the generator itself, run:
+
+```sh
+go-sdk-generator generate -i generate.yml -o ./out --go-version 1.27.3 \
+  --summary=file --summary-file generation-summary.md
+```
+
+`--summary=output` is the CLI default and writes through the normal logger. `--summary=github` writes to the GitHub Actions step summary, and `--summary=none` disables the report. Use `--annotation=github` in GitHub Actions to surface diagnostics, or leave annotations disabled with `--annotation=none`. In a generated GitHub Action, the equivalent input names are `summary`, `summary-file`, and `annotation`; see [summary settings in workflows](https://ARM-software.github.io/go-sdk-generator/guides/use-github-actions.html#control-summary-output).
+
+When a workflow or agent reads JSON/YAML from stdout, use a file or GitHub for the summary, or disable it. Keep normal logs and annotations out of that result stream.
+
+### Return a result with `with_result`
+
+Enable `with_result: true` when another program needs to consume the data produced by a command. The command implementation returns a Go value and an error; the CLI renders the value in the format selected by `--output-format`: `human`, `json` or `yaml`. Human output goes through the logger. JSON and YAML go to stdout by default, or to a file if you supply `--output-file=PATH`.
+
+For example, this manifest defines an `inventory` command that returns the entries in a directory:
+
+```yaml
+specification:
+  package_name: workspace-tool
+  main_module: workspace
+  name: Workspace Tool
+  description: Inspect a workspace.
+  interface:
+    methods: []
+  global_configuration: []
+  command_line_commands:
+    binary: workspace-tool
+    root_environment_var: WORKSPACE_TOOL
+    description: Inspect a workspace from the command line.
+    no_actions: true
+    functions:
+      - name: Inventory
+        description: List the entries in a directory.
+        with_result: true
+        with_summary: false
+        configuration:
+          - name: Directory
+            lang_type: string
+            mapstructure_tag: directory
+            description: Directory to inspect.
+            required: true
+```
+
+After generating the project, replace the `InventoryWithResult` stub in the CLI command package with the implementation below and register it in the existing `init` function. Use `context` and `os` from the standard library, the CLI's `cmd/config` package, and [`logs`](https://pkg.go.dev/github.com/ARM-software/golang-utils/utils/logs):
+
+```go
+type InventoryEntry struct {
+	Name string `json:"name" yaml:"name"`
+	Kind string `json:"kind" yaml:"kind"`
+}
+
+func InventoryWithResult(ctx context.Context, _ logs.Loggers, cfg *config.InventoryConfiguration) (any, error) {
+	if err := context.Cause(ctx); err != nil {
+		return nil, err
+	}
+	entries, err := os.ReadDir(cfg.Directory)
+	if err != nil {
+		return nil, err
+	}
+
+	result := make([]InventoryEntry, 0, len(entries))
+	for _, entry := range entries {
+		kind := "other"
+		switch {
+		case entry.IsDir():
+			kind = "directory"
+		case entry.Type().IsRegular():
+			kind = "file"
+		}
+		result = append(result, InventoryEntry{Name: entry.Name(), Kind: kind})
+	}
+	return result, nil
+}
+
+func init() {
+	InventoryWithResultImplFunc = InventoryWithResult
+}
+```
+
+Return data rather than printing JSON from the implementation. The `json` and `yaml` tags give consumers consistent field names, and the empty slice gives them `[]` when there are no entries. If you also want a summary and annotations, enable `with_summary: true` and register the `InventoryWithResultAndSummaryAndAnnotationsImplFunc` variant instead.
+
+From the generated `cli` directory, run `go mod tidy`, `go generate ./...` and `go build -o workspace-tool .` to build the example. The following commands assume `workspace-tool` is on your `PATH`.
+
+#### Compose the result with POSIX shell commands
+
+For a directory `./project` containing `README.md`, `go.mod` and a `src` subdirectory, `workspace-tool inventory --directory ./project --output-format=json` returns this data:
+
+```json
+[
+  {"name": "README.md", "kind": "file"},
+  {"name": "go.mod", "kind": "file"},
+  {"name": "src", "kind": "directory"}
+]
+```
+
+Use [`jq`](https://jqlang.org/) to interpret JSON before handing individual values to line-oriented POSIX tools. For example, to display just the regular files, sorted by name:
+
+```sh
+workspace-tool inventory --directory ./project --output-format=json |
+  jq -r '.[] | select(.kind == "file") | .name' |
+  LC_ALL=C sort
+```
+
+To keep the inventory as a build artefact and count entries by kind only after the command succeeds:
+
+```sh
+workspace-tool inventory --directory ./project --output-format=json --output-file=inventory.json &&
+  jq -r '.[].kind' inventory.json | LC_ALL=C sort | uniq -c
+```
+
+The file form is useful in CI because a POSIX pipeline returns the status of its last command, which can hide a failure in the producer. For interactive use, the stdout form is convenient. Use `--logger=stderr` if you want live logs alongside a stdout result; when the command also supports summaries, use `--summary=none` or select a separate summary destination.
+
+
 ## Configure functional options
 
 <!--
@@ -588,7 +842,7 @@ SPDX-License-Identifier: Apache-2.0
 -->
 
 
-Use `specification.options` in a [generator manifest](https://ARM-software.github.io/go-sdk-generator/guides/write-a-manifest.html) to define optional settings for an SDK operation and, where needed, expose them in the generated CLI. The [repository's pet shop manifest](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/testdata/petshop-purchase.yml) exercises the option and CLI configuration together.
+Use `specification.options` in a [generator manifest](https://ARM-software.github.io/go-sdk-generator/guides/write-a-manifest.html) to define optional settings for an SDK operation and, where needed, expose them in the CLI. The [repository's pet shop manifest](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/testdata/petshop-purchase.yml) exercises the option and CLI configuration together.
 
 ### Define an option and its value field
 
@@ -656,7 +910,7 @@ Use the generated wrapper as a command configuration field. For example, within 
       description: Continuation token value.
 ```
 
-The generated CLI binds `--page-token-value` to the option's `Token` value. It also creates `--page-token` to set `Enabled`, with an environment binding for `PAGE_TOKEN_ENABLED` under the command's environment prefix. The generated default configuration retains the option's default value, if any, with `Enabled: false`.
+The CLI binds `--page-token-value` to the option's `Token` value. It also provides `--page-token` to set `Enabled`, with an environment binding for `PAGE_TOKEN_ENABLED` under the command's environment prefix. The default configuration retains the option's default value, if any, with `Enabled: false`.
 
 You can rename the enabling CLI flag by adding an `Enabled` binding to the **CLI configuration field**, not the option parameter:
 
@@ -732,7 +986,7 @@ calling the existing variadic builder:
 settings := search.WithSearchOptions(slices.Collect(optionSequence)...)
 ```
 
-The generated CLI implementation is still an application stub: it does not infer
+The CLI implementation starts as an application stub: it does not infer
 which SDK operation or arguments your command should call.
 
 #### Conversion semantics
@@ -762,81 +1016,43 @@ Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All righ
 SPDX-License-Identifier: Apache-2.0
 -->
 
-This guide explains how Go SDK Generator includes its product skills inside its own binary. For installing and using skills, see the [Agent Skills guide](https://ARM-software.github.io/go-sdk-generator/guides/agent-skills.html) and [product reference](https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md#agent-skills).
+Go SDK Generator uses the same [CLI skills settings](https://ARM-software.github.io/go-sdk-generator/guides/write-a-manifest.html#bundle-agent-skills-with-a-cli) as other projects. Its `generate.yml` sets `specification.skills.embed: true` and uses the built-in `agent` command.
 
 ### Source, mirror and installed copies
 
 ```text
-generator/templates/*.skill.md.tmpl
-    | generate from generate.yml
+.agents/skills/<skill>/
+    | go generate ./internal/agents (from cli/)
     v
-.agents/skills/<product-skill>/
-    | copy selected complete directories after rendering
-    v
-generator/skills/<product-skill>/
-    | go:embed at build time
+cli/internal/agents/skills/<skill>/
+    | go:embed when building the CLI
     v
 go-sdk-generator binary
-    | agent --init in a target repository
+    | agent install (from a target project)
     v
-<target>/.agents/skills/<product-skill>/
+<target>/.agents/skills/<skill>/
 ```
 
-The templates are the source of the generated instructions. `.agents/skills/` is the repository's discovery location and also contains handwritten contributor skills. `generator/skills/` is a generated build input, not a second independently maintained implementation.
+The generation step copies complete skill directories marked `metadata.scope: "tool"`, including supporting files. It also removes stale files from the build mirror. Contributor skills marked `repo` stay in the source collection. Go embeds the mirror from within the CLI package, so the compiled binary can install skills offline.
 
-The mirror exists because Go's `go:embed` paths are relative to the package directory and cannot reach a parent directory using `..`. Keeping the selected skills inside the `generator` package lets the binary provide them without downloading the source repository.
+### Rebuild and verify
 
-### Generation responsibilities
+1. Make changes in `.agents/skills/` or regenerate the product instructions from their templates.
+2. From `cli/`, run `go generate ./internal/agents`. Review the changes to `cli/internal/agents/skills/` and include them with the source changes so direct builds and `go install` bundle the current skills.
+3. Rebuild the CLI and run `go-sdk-generator agent install` from a temporary target project. `go-sdk-generator agent --init` is a compatibility spelling for the same command.
+4. Run the [local skill validation commands](https://ARM-software.github.io/go-sdk-generator/guides/agent-skills.html#validation-and-maintenance). The validator checks that each embedded directory matches its tool-scoped source, including supporting files.
 
-[`Generate`](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/generate.go) coordinates the stages. Skill naming, metadata catalogues, installation paths and generation helpers live together in [`skill_extension.go`](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/skill_extension.go):
+After upgrading the generator, run `go-sdk-generator agent sync` to refresh copies installed by the CLI. Handwritten skills and existing symlinks stay in place. See the [CLI reference](https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md#agent-skills) for the other agent commands.
 
-- `addAgentFiles` selects agent instructions and product skills whenever a CLI is defined.
-- `addSkillQualityFiles` selects the generic guide and validation workflow. Generated workflows always call `ARM-software/go-sdk-generator/actions/validate-skills@latest`, including when command actions are disabled. The generator's own local workflow and action implementation are handwritten repository customizations, not template outputs.
-- `copyGoSDKGeneratorSkillsForEmbedding` coordinates the build-time mirror, after the product skill templates have been rendered.
-- `discoverEmbeddedSkillFiles` walks the selected directories and returns their regular files, including nested references, examples and scripts.
-- `copyEmbeddedSkillFile` creates parent directories and copies one resource with its source permission bits.
+### Regenerating the generator
 
-The embedding step runs only when the manifest's `package_name` is `go-sdk-generator`. Ordinary generated CLI projects receive skills, documentation and a workflow referencing the shared validation action, but are not automatically given an embedded-skills API or an `agent --init` command.
-
-`embeddedAgentSkillPaths` in [`skills.go`](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/skills.go) selects the generator's three product directories: run, install and GitHub Action integration. Each listed `SKILL.md` identifies a directory; the mirror includes the whole directory, not just that file. Unregistered contributor skills are not copied. Missing source directories are skipped.
-
-### Overwrite rules and resource changes
-
-Discovered mirror files are registered with the `agent` overwrite group before copying. Consequently, excluding that group also protects supporting resources. Exact file selectors still apply; when selecting individual outputs, include both the source and mirror paths if both should be refreshed.
-
-Copying is an overlay: it updates selected files and does not prune obsolete mirror files. When removing or renaming a resource, review and remove its obsolete mirror explicitly. Keep `generator/skills/` free of unrelated content: `//go:embed all:skills` includes the entire tree, including hidden files.
-
-When adding a new embedded product skill, update its template/generation wiring and the directory selection in `embeddedAgentSkillPaths`. Review the catalogue too. Adding a file inside an already selected directory does not require another registry entry. `metadata.scope` describes the audience but does not change this explicit embedding selection.
-
-### Building and installing
-
-1. Change the appropriate skill template, or supporting resources in the selected source skill directory.
-2. Build the generator CLI and regenerate this repository from `generate.yml`, following [generate and regenerate a project](https://ARM-software.github.io/go-sdk-generator/guides/generate-a-project.html). Ensure the agent outputs and their mirror are included by any generation selectors.
-3. Review `.agents/skills/` and `generator/skills/` together.
-4. **Rebuild the CLI after refreshing the mirror.** The binary used to perform regeneration contains the old embedded files; editing files on disk does not change an already-built binary.
-5. In a temporary target repository, run the rebuilt binary's `agent --init` command and inspect the installed skills.
-
-`EmbeddedAgentSkills()` reads the compiled tree. `InitialiseAgentSkills()` writes those files under the target repository's `.agents/skills/`, creating nested directories as needed. New files are written with mode `0644`; scripts under a `scripts/` directory with a shebang use `0755` (subject to the operating system's permission handling). Existing matching target files are overwritten; unrelated files are not removed. This is an explicit command, not a package-install hook.
-
-DEB/RPM packages follow a separate, broader delivery path: GoReleaser packages the entire `.agents/skills/` collection into `/etc/<package-name>/.agents/skills/`, including handwritten manifest-authoring skills and contributor workflows. APK retains its original explicit entries for the three generated `SKILL.md` files because of the nfpm tree-packaging issue. Scope is informational and does not filter either delivery path.
-
-### Handwritten repository customizations
-
-Shared templates contain no generator-specific package-name branches. This repository maintains its own `agent --init` documentation and local-action workflow in the files initially generated from those templates. The validation action and its Python support files are maintained directly under `actions/validate-skills/` and are never regenerated.
-
-When dogfooding, preserve the customized README, SDK/CLI reference, skills guide and workflow. Use exact file exclusions such as:
+When dogfooding, preserve the customised README, SDK/CLI reference, skills guide, and local validation workflow. Generate into a temporary directory to review changes before applying them, or use exact file exclusions:
 
 ```sh
 --exclude-files README.md,DOCUMENTATION.md,guides/agent-skills.md,.github/workflows/skills.yml
 ```
 
-To refresh their generic sections, generate into a temporary directory, review the diff and apply the relevant changes by hand. Keep the generator-specific `agent --init`, local validation and release notes in this repository rather than adding conditions to shared templates.
-
-### Verification
-
-Run the [local validation commands](https://ARM-software.github.io/go-sdk-generator/guides/agent-skills.html#validation-and-maintenance). Validation checks that the repository and embedded copies have matching complete file inventories and content, normalising text line endings. Those intentional mirrors are the only duplicate-name exception; other duplicate names fail validation.
-
-The Go tests in [`skills_test.go`](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/skills_test.go) cover embedded loading, explicit installation, recursive resource copying and overwrite protection. The generation tests verify that CLI projects receive skill outputs and library-only projects do not. Regeneration changes should follow the [integration/regression workflow](https://github.com/ARM-software/go-sdk-generator/blob/main/.agents/skills/integration-regression-tests/SKILL.md).
+The handwritten legacy flag lives in [`cli/cmd/agent_compat.go`](https://github.com/ARM-software/go-sdk-generator/blob/main/cli/cmd/agent_compat.go). The shared templates generate `agent install` and the `agent init` alias.
 
 
 ## Breaking changes and deprecation
@@ -903,7 +1119,7 @@ The `generate` command writes a human-readable summary by default. Use `--summar
 go-sdk-generator generate -i generate.yml -o . --go-version 1.27.3 --summary=none
 ```
 
-Generated CLI commands that support summaries accept the same value. Summary output is separate from normal logging (`--logger`) and machine-readable result output. For workflow usage, see [GitHub Actions summary settings](https://ARM-software.github.io/go-sdk-generator/guides/use-github-actions.html#control-summary-output).
+CLI commands that support summaries accept the same value. Summary output is separate from normal logging (`--logger`) and machine-readable result output. To add reporting to your own command, see [Define command summaries and annotations](https://ARM-software.github.io/go-sdk-generator/guides/command-reporting.html). For workflow usage, see [GitHub Actions summary settings](https://ARM-software.github.io/go-sdk-generator/guides/use-github-actions.html#control-summary-output).
 
 After generation, run these commands from each directory containing a generated `go.mod`:
 
@@ -918,6 +1134,22 @@ go test ./...
 Also review generated repository automation files such as `pyproject.toml` and `.github/workflows/`. Top-level manifest settings like `tag_latest` and `update_copyright_headers` change those outputs. On an existing project, use `--overwrite` to update stateful generated files such as `pyproject.toml` and the workflows. If you turn off automatic copyright maintenance, remove any previously generated licensing workflow that remains in the project.
 
 For a multi-module workspace, repeat the commands in each generated module rather than running `go mod tidy` from the workspace root. See [what the generator produces](https://ARM-software.github.io/go-sdk-generator/guides/what-it-generates.html) for the distinction between generated scaffolding and handwritten logic.
+
+### Build a CLI with embedded skills
+
+When `specification.skills.embed` is `true`, run `go generate ./internal/agents` from the CLI module after preparing its Go dependencies. This refreshes `internal/agents/skills/` with the skills whose `SKILL.md` frontmatter sets `metadata.scope: "tool"`, including their supporting files. Deleted files and skills whose scope changes are removed from the mirror. Build the CLI after refreshing that directory. Repeat both commands when the source skills change. If your release build does not run `go generate`, commit the refreshed mirror so it is available at build time.
+
+If you regenerate an existing CLI whose `go.mod` still pins an older Agent Skills dependency, upgrade it from the CLI module with `go get github.com/ARM-software/golang-utils/utils/agent/skills@v1.178.0`. The build-time mirror skips skill directories and `SKILL.md` files that are symbolic links.
+
+To run sync directly, use `go run ./.sync --source SOURCE --destination DESTINATION` from `internal/agents`. The destination defaults to `skills` and must contain a `.keep` marker. Sync resolves relative source and destination paths from the working directory.
+
+For `go generate`, set `<APPNAME>_AGENT_SYNC_SOURCE_PATH` or `<APPNAME>_AGENT_SYNC_DESTINATION` to override the paths. `<APPNAME>` comes from the manifest's `root_environment_var` when set, or the CLI binary name otherwise. It is uppercased, with dots and hyphens replaced by underscores. If the manifest sets `conf_file`, you can also set `source_path` and `destination` in that file. Sync looks up a relative `conf_file` from the CLI module root when run from `internal/agents`. Flags take precedence over environment variables, which take precedence over the configuration file.
+
+Run `<binary> agent --help` for the available subcommands. In a project where you want to use the skills, `agent install` (also `agent init`) copies embedded skills or links to native package skills, while `agent copy` always copies and `agent symlink` explicitly uses the Linux package. `agent list` and `agent prompt` show the catalogue, `agent render NAME` prints a `SKILL.md`, and `agent remove NAME` removes a skill installed by the command.
+
+Run `agent sync` to copy missing skills and refresh CLI-installed copies from the current source. It preserves handwritten skills and existing symlinks. Skills that disappear from the source stay installed until you remove them explicitly.
+
+Discovery follows symbolic links by default. Pass `--follow-symlinks=false` to a discovery command such as `agent list`, set `<APPNAME>_AGENT_FOLLOW_SYMLINKS=false`, or set `follow_symlinks: false` in the CLI's configuration file if the manifest sets `conf_file`. Flags take precedence over the environment, which takes precedence over the configuration file. The copy installer requires regular files and directories; use the opt-out to skip linked skill directories during discovery before copying.
 
 ### Change the contract later
 
@@ -1050,7 +1282,7 @@ For the default CLI package name `cli`:
 go-sdk-generator generate -i generate.yml -o . --go-version 1.27.3 --overwrite --only-groups cli --exclude-files cli/cmd/root.go
 ```
 
-This refreshes the generated CLI scaffolding except `cli/cmd/root.go`. The separate `cli-implementation` group is not selected, so command implementations are also preserved.
+This refreshes the CLI scaffolding except `cli/cmd/root.go`. The separate `cli-implementation` group is not selected, so command implementations are also preserved.
 
 This is useful when command definitions should follow the manifest but the root command contains project-specific initialisation or shared flags.
 
@@ -1184,7 +1416,52 @@ go-sdk-generator generate --help
 go-sdk-generator schema
 ```
 
-`schema` prints the embedded manifest schema as JSON, suitable for inspecting allowed fields with other tools. The [schema source](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/schema/schema.yml) is also available in the repository. To install the embedded skills into the current repository, run `go-sdk-generator agent --init`.
+`schema` prints the embedded manifest schema as JSON, suitable for inspecting allowed fields with other tools. The [schema source](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/schema/schema.yml) is also available in the repository. To install the bundled skills into the current repository, run `go-sdk-generator agent install`.
+
+
+## Check release licensing
+
+<!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+
+### Run the dependency audit before release
+
+On pull requests and pushes to `main`, GitHub CI calls the licence compliance workflow. It runs `cd-check-licence-compliance` when `[ProjectConfig]` sets `GENERATE_LICENSING_SUMMARY_ON_RELEASE = true` in `pyproject.toml`. `go-sdk-generator` enables this setting when it creates a project. If the project does not need the release licence summary, set it to `false` to skip both the summary and the CI dependency audit.
+
+Before making a tool public or changing its licence, enable the audit and complete an [OpenChain-aligned licence review (ISO/IEC 5230)](https://openchainproject.org/license-compliance). Review dependency compatibility and distribution obligations against the intended licence and include any required notices. A passing CI audit is one input to that review.
+
+### Check the project licence file
+
+All projects need a non-empty licence file, including proprietary projects. Put it at the root as `LICENSE`, or set `LICENCE_FILE_PATH` in `pyproject.toml` to use a different path. For projects whose manifest declares `Proprietary` or `LicenseRef-Proprietary`, the workflow includes suggested text using the project and organisation names. If the project ships CLI packages from a custom licence path, update the archive and native-package entries in `.goreleaser.yml` to include that file.
+
+### Update an existing project's workflows
+
+When [updating selected files](https://ARM-software.github.io/go-sdk-generator/guides/granular-generation.html) with `go-sdk-generator`, update `.github/workflows/ci.yml` and `.github/workflows/licence-compliance.yml` together. If the project uses scheduled copyright PRs, update `.github/workflows/licensing.yml` as well.
+
+If the project's licence changes, update the manifest's `licence` and `FILE_LICENCE_IDENTIFIER` in `pyproject.toml`, then refresh the licence compliance workflow.
+
+### Record a manual dependency review
+
+1. Read the CI output for the exact package import path and resolve its dependency version from the Go module or workspace. Inspect the licence and notices distributed with that version. `Unknown` means the scanner could not determine the licence; a recognised SPDX identifier can also fall outside the configured policy.
+2. If the licence and its obligations are acceptable for the project's use and distribution, add a package-specific entry in `pyproject.toml`. Use the licence you verified and record what you reviewed and why you accepted it:
+
+   ```toml
+   [ProjectConfig.PACKAGES_WITH_CHECKED_LICENCE."example.org/module/package"]
+   licence = "MIT"
+   reason = "Reviewed the MIT licence bundled in the dependency's module archive and confirmed its notice can be retained in our distribution."
+   ```
+
+3. Rerun the audit from the project root with Go available and access to any private modules:
+
+   ```bash
+   python -m pip install 'continuous-delivery-scripts>=4.8.2'
+   cd-check-licence-compliance
+   ```
+
+If you cannot verify a licence or meet its terms, resolve or replace the dependency before release. See [this repository's `pyproject.toml`](https://github.com/ARM-software/go-sdk-generator/blob/main/pyproject.toml) for real review entries. Preserve reviewed entries and local licensing settings on overwrite regeneration with `--exclude-files pyproject.toml`.
 
 
 ## Generator manifest schema reference
@@ -1217,6 +1494,7 @@ SDK definition
 | specification.options | `array` |  | [option_sets](#option_sets) |  |  |
 | specification.interface | `object` | ✅ | [interface](#interface) |  |  |
 | specification.command_line_commands | `object` |  | [command_line_commands](#command_line_commands) |  |  |
+| specification.skills | `object` |  | [skills](#skills) |  |  |
 | specification.global_configuration | `array` | ✅ | [configuration](#configuration) |  | Global configuration fields shared across the generated SDK and CLI. |
 | specification.extra_imports | `array` |  | [extra_imports](#extra_imports) |  |  |
 | specification.extra_valid_types | `array` |  | [extra_valid_types](#extra_valid_types) |  |  |
@@ -1354,6 +1632,19 @@ An interface
 | notCloseable | `boolean` |  | boolean | `false` | Whether the manager should be Closeable (i.e. has a Close() method to call whilst closing) or not. |
 | deprecation_notice | `object` |  | [deprecation_notice](#deprecation_notice) |  |  |
 
+### skills
+
+Agent Skills settings for the CLI.
+
+##### Type: `object`
+
+> ⚠️ Additional properties are not allowed.
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| embed | `boolean` |  | boolean | `false` | Embed the source skills and their resources in the CLI binary after running go generate in the CLI module. |
+| source_path | `string` |  | [`^[A-Za-z0-9_.-]*[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_.-]*[A-Za-z0-9_-][A-Za-z0-9_.-]*)*$`](https://regex101.com/?regex=%5E%5BA-Za-z0-9_.-%5D%2A%5BA-Za-z0-9_-%5D%5BA-Za-z0-9_.-%5D%2A%28%2F%5BA-Za-z0-9_.-%5D%2A%5BA-Za-z0-9_-%5D%5BA-Za-z0-9_.-%5D%2A%29%2A%24) | `".agents/skills"` | Project-root-relative directory containing the skills to embed, using forward slashes. |
+
 ### command_line_commands
 
 A CLI command
@@ -1366,7 +1657,7 @@ A CLI command
 | -------- | ---- | -------- | --------------- | ------- | ----------- |
 | functions | `array` | ✅ | [cli_function](#cli_function) |  |  |
 | binary | `string` |  | [`^[A-Za-z0-9_][A-Za-z0-9_-]*$`](https://regex101.com/?regex=%5E%5BA-Za-z0-9_%5D%5BA-Za-z0-9_-%5D%2A%24) |  | Name of the executable. |
-| package | `string` |  | [`^[A-Za-z_][A-Za-z0-9_]*$`](https://regex101.com/?regex=%5E%5BA-Za-z_%5D%5BA-Za-z0-9_%5D%2A%24) | `"cli"` | The package the generated CLI project is defined in.<br />Defaults to `cli`. |
+| package | `string` |  | [`^[A-Za-z_][A-Za-z0-9_]*$`](https://regex101.com/?regex=%5E%5BA-Za-z_%5D%5BA-Za-z0-9_%5D%2A%24) | `"cli"` | The package that contains the CLI module.<br />Defaults to `cli`. |
 | interrupt_exit_code | `integer` |  | integer |  | The exit code to return when an interrupt signal (SIGINT or SIGTERM) is received |
 | root_environment_var | `string` |  | string |  | Environment variable prefix |
 | description | `string` |  | string |  | A human-readable description.<br />Multiline YAML descriptions using `\|` are supported. |
@@ -1589,7 +1880,7 @@ generated from the tool documentation and repository metadata.
 
 ### distribute_oci
 
-Configuration for publishing multi-architecture OCI images for the generated CLI.
+Configuration for publishing multi-architecture OCI images for the CLI.
 OCI images are useful for CI integration, reproducible builds, and users who prefer not to install the tool locally.
 OCI image publication currently targets GitHub Container Registry for GitHub-hosted repositories.
 
@@ -1621,7 +1912,7 @@ generated documentation, and CLI deprecation warnings.
 
 ### summary_destination
 
-Built-in destinations supported by generated CLI summaries.
+Built-in destinations for CLI summaries.
 
 ##### Type: `string`
 
@@ -1664,8 +1955,8 @@ An CLI function
 | deprecation_notice | `object` |  | [deprecation_notice](#deprecation_notice) |  |  |  |
 | operands | `boolean` |  | boolean |  | `false` | Allow the use of positional operands specified after '--' in a POSIX fashion |
 | callCloud | `boolean` |  | boolean |  | `false` | Whether the function needs to call the Arm Cloud hosted online services.<br />When enabled, default API key and host arguments are injected only if they are not explicitly defined. |
-| with_summary | `boolean` |  | boolean |  |  | Whether the command should support writing a human-readable execution summary.<br />When enabled, the generated CLI injects `--summary` and `--summary-file` flags,<br />the generated wrapper exposes a summary-aware implementation binding, and the<br />default wrapper implementation creates the requested summary logger before<br />calling that summary-aware implementation.<br />When omitted, this defaults to `true` for commands that have a generated GitHub<br />Action and `false` otherwise. |
-| with_result | `boolean` |  | boolean |  | `false` | Whether the command should expose machine-readable result output.<br />When enabled, the generated CLI injects `--output-format` and `--output-file` flags,<br />the generated wrapper exposes additional `WithResult` implementation bindings,<br />and the generated output layer renders human, JSON, or YAML result output as<br />selected at runtime.<br />When omitted, this defaults to `false`. |
+| with_summary | `boolean` |  | boolean |  |  | Whether the command should support writing a human-readable execution summary.<br />When enabled, the CLI provides `--summary` and `--summary-file` flags,<br />the generated wrapper exposes a summary-aware implementation binding, and the<br />default wrapper implementation creates the requested summary logger before<br />calling that summary-aware implementation.<br />When omitted, this defaults to `true` for commands that have a generated GitHub<br />Action and `false` otherwise. |
+| with_result | `boolean` |  | boolean |  | `false` | Whether the command should expose machine-readable result output.<br />When enabled, the CLI provides `--output-format` and `--output-file` flags,<br />the generated wrapper exposes additional `WithResult` implementation bindings,<br />and the generated output layer renders human, JSON, or YAML result output as<br />selected at runtime.<br />When omitted, this defaults to `false`. |
 | silenceUsage | `boolean` |  | boolean |  | `false` | Whether to silence usage when an error occurs. |
 | hidden | `boolean` |  | boolean |  | `false` | Whether this function is hidden and should NOT show up in the list of available commands. |
 | no_action | `boolean` |  | boolean |  | `false` | Whether to skip generating the GitHub Action wrapper for this command |
@@ -1860,7 +2151,7 @@ A command argument or code parameter
 Markdown generated with [jsonschema-markdown](https://github.com/elisiariocouto/jsonschema-markdown).
 
 
-## Secret management in generated CLI tools
+## Secret management in the CLI
 
 <!--
 Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
@@ -2046,6 +2337,8 @@ For summary-aware command actions, set `summary: none` to suppress the human-rea
 
 Choose a release or source revision that includes `none` support. This controls only the summary; normal logs, annotations and result output retain their own settings. The other destinations are `github` (the action default), `output` (console output), and `file` (requires `summary-file`). The equivalent CLI option is `--summary=none`.
 
+To implement a summary or emit GitHub annotations from your own command, see [Define command summaries and annotations](https://ARM-software.github.io/go-sdk-generator/guides/command-reporting.html).
+
 ### Install for later steps
 
 ```yaml
@@ -2086,7 +2379,7 @@ adapted to the generator's parameter model, Go types and CLI behaviour. The
 [manifest schema](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/schema/schema.yml)
 defines the supported syntax; the mapping and references below explain its origins.
 
-**Generated CLI configuration is validated on load, so it fails fast.** At the
+**The CLI validates configuration on load, so it fails fast.** At the
 start of command execution, the loader resolves configuration sources and validates
 the effective values before invoking the command implementation or underlying
 manager logic. Invalid values supplied through flags, environment variables or
@@ -2484,7 +2777,7 @@ Generation provides structure and boilerplate, not the domain-specific logic beh
 ### One operation, several ways to use it
 
 - Import the generated SDK in another Go project and call its methods directly.
-- Run the generated CLI locally, in scripts or in a container.
+- Run the CLI locally, in scripts or in a container.
 - Use a generated action in CI to invoke the same Go tool rather than duplicating its logic in shell or JavaScript.
 
 The same implementation can serve library users, command-line users and automation while remaining testable as Go code. A generated action represents an operation or a step; a [GitHub Actions workflow](https://docs.github.com/actions/using-workflows) or task runner still defines how multiple steps fit together. See [use GitHub Actions](https://ARM-software.github.io/go-sdk-generator/guides/use-github-actions.html) for workflow examples.
@@ -2517,6 +2810,7 @@ Use [`generator/schema/schema.yml`](https://github.com/ARM-software/go-sdk-gener
 | `interface` | Public Go operations and their arguments and results. |
 | `global_configuration` | Values shared across the SDK and CLI. |
 | `command_line_commands` | Optional binary and commands exposing those operations. |
+| `skills` | Optional settings for bundling Agent Skills with the CLI. |
 | `additional_types` | Optional domain types used by the contract. |
 | `tag_latest`, `update_copyright_headers`, `authoring` | Optional release tagging and repository authoring/automation settings. |
 | `disable_dependabot_generator_workflow` | Opt out of automatic generator upgrades on Dependabot pull requests. |
@@ -2567,6 +2861,21 @@ This section is intended to keep maintainer-owned repository policy in one place
 
 The rationale is consistency and safe regeneration: a repository should not need to update the same ownership or contact information across several templates and checked-in generated files. Keeping that metadata under one manifest section makes ownership changes easier and reduces accidental drift between workflows, package metadata, and support documentation.
 
+#### Bundle Agent Skills with a CLI
+
+When `command_line_commands` is present, you can opt into embedding skills:
+
+```yaml
+specification:
+  skills:
+    embed: true
+    source_path: .agents/skills
+```
+
+`embed` defaults to `false`, and `source_path` defaults to `.agents/skills` as recommended by the [Agent Skills discovery guide](https://agentskills.io/client-implementation/adding-skills-support#where-to-scan). The source path is relative to the project root and selects the skills to embed. The generator writes product skills to `.agents/skills`, which is also the source for native packages.
+
+The CLI includes an `agent` command unless the manifest already defines one. The command works with embedded or native package skills and suggests `npx skills` when neither is available. See [building a CLI with embedded skills](https://ARM-software.github.io/go-sdk-generator/guides/generate-a-project.html#build-a-cli-with-embedded-skills).
+
 ### Model values deliberately
 
 For repeated values, see
@@ -2575,7 +2884,7 @@ item enums, cardinality constraints and CLI input.
 
 - Use specific `lang_type` aliases such as `duration`, `uuid`, `filepath`, or `service` where they match the value. See [types, formats and defaults](https://ARM-software.github.io/go-sdk-generator/guides/types-and-defaults.html) for the complete built-in reference. Prefer `reference: true`, `list: true`, or `iterator: true` to encoding shapes into the type string; `list` and `iterator` cannot be combined.
 - Use `enum` for closed string choices, `constraints` for validation and relationships, and `example` or `examples` for representative values. These feed generated validation, help, documentation, and action inputs. See [define validation constraints](https://ARM-software.github.io/go-sdk-generator/guides/validation-constraints.html) for examples and fail-fast CLI loading behaviour.
-- Keep truly shared values in `global_configuration`; put operation-specific values on that command. Mark credentials with `secret: true` and follow [secret management in generated CLI tools](https://ARM-software.github.io/go-sdk-generator/guides/secret-management.html) for storage and loading behaviour.
+- Keep truly shared values in `global_configuration`; put operation-specific values on that command. Mark credentials with `secret: true` and follow [secret management in the CLI](https://ARM-software.github.io/go-sdk-generator/guides/secret-management.html) for storage and loading behaviour.
 - Give operations verb names and write descriptions from a user's perspective. Avoid defining a transport endpoint as an entire operation if the intended action is a higher-level workflow.
 - For incompatible changes to a published contract, document a replacement with `deprecation_notice` before removing the old surface. Follow [breaking changes and deprecation](https://ARM-software.github.io/go-sdk-generator/guides/evolving-a-contract.html).
 

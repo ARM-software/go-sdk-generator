@@ -304,9 +304,9 @@ stored list values at CLI/configuration boundaries.</p>
 <p>Save this as <code>collections.yml</code>. It models a catalogue that searches by tags and
 returns paths through an iterator:</p>
 <pre><code class="language-yaml">specification:
-  package_name: asset-catalog-sdk
-  main_module: catalog
-  name: Catalog
+  package_name: asset-catalogue-sdk
+  main_module: catalogue
+  name: Catalogue
   description: Search an asset catalogue by tags and platform.
   licence: Apache-2.0
   interface:
@@ -341,7 +341,7 @@ returns paths through an iterator:</p>
         unique_items: true
 </code></pre>
 <p>Generate it with your project's target Go version, for example:</p>
-<pre><code class="language-sh">go-sdk-generator generate -i collections.yml -o ./catalog-generated \
+<pre><code class="language-sh">go-sdk-generator generate -i collections.yml -o ./catalogue-generated \
   --go-version 1.27.3
 </code></pre>
 <p>The SDK method uses <code>tags ...string</code> and returns <code>paths iter.Seq[string]</code>. Callers

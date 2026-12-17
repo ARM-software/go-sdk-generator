@@ -1,0 +1,82 @@
+<!--
+-- Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+-- SPDX-License-Identifier: Apache-2.0
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Use Agent Skills in agentic workflows</title>
+  <meta name="description" content="Use Agent Skills in agentic workflows — SDK Generator.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Use Agent Skills in agentic workflows", "description": "Use Agent Skills in agentic workflows \u2014 SDK Generator.", "url": "https://ARM-software.github.io/go-sdk-generator/guides/agent-workflows.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a> · <a href="../api.html">API reference</a></nav>
+  <main><!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Use Agent Skills in agentic workflows</h1>
+<p>Use <code>go-sdk-generator agent</code> either to install complete skill directories for a coding agent or to supply selected instructions directly to a workflow that assembles its own prompts. The examples use Go SDK Generator; substitute your CLI's binary name when it includes the built-in <code>agent</code> command.</p>
+<h2>Give a coding agent skills in a project</h2>
+<p>From the project the agent will work in, run:</p>
+<pre><code class="language-sh">go-sdk-generator agent list
+go-sdk-generator agent install
+</code></pre>
+<p>The generator copies bundled skills into the project's <code>.agents/skills/</code>. Open that project in your agent, then ask it to use a skill by name, for example: “Use <code>manifest-validation</code> to review <code>generate.yml</code> and report which constraints are missing.” If your agent needs a different directory or an explicit registration step, follow the <a href="agent-skills.html#agent-specific-setup">agent-specific setup guide</a>.</p>
+<p>Choose the command that fits how you want the project to receive updates:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>When to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>agent install</code></td>
+<td>Set up a project with the CLI's default method. It copies bundled skills when available and otherwise links to package-installed skills. <code>agent init</code> is an alias.</td>
+</tr>
+<tr>
+<td><code>agent copy</code></td>
+<td>Create independent copies for a workspace that should keep working if the native package is removed.</td>
+</tr>
+<tr>
+<td><code>agent symlink</code></td>
+<td>Link a workspace directly to native package skills so it follows package upgrades. Bundled skills inside the binary cannot be linked.</td>
+</tr>
+<tr>
+<td><code>agent sync</code></td>
+<td>After upgrading the CLI, add missing skills and refresh CLI-managed copies, including supporting files. It preserves handwritten skills and symlinks and keeps skills that disappeared from the source.</td>
+</tr>
+<tr>
+<td><code>agent remove NAME</code></td>
+<td>Remove a skill installed by the CLI, for example when retiring it from a workflow.</td>
+</tr>
+</tbody>
+</table>
+<p>For Go SDK Generator, the legacy <code>agent --init</code> flag runs the same installer as <code>agent install</code>.</p>
+<h2>Supply skills to a prompt-building workflow</h2>
+<p>Use <code>agent prompt</code> to get an XML catalogue of available skills. Pass that catalogue to the step that selects a skill, or select a known name in your workflow configuration. Then run <code>agent render NAME</code> for the selected skill and give its output to the agent alongside the task.</p>
+<p>For example, a shell step preparing a manifest review can write these two inputs:</p>
+<pre><code class="language-sh">go-sdk-generator agent prompt &gt; available-skills.xml &amp;&amp;
+  test -s available-skills.xml &amp;&amp;
+  go-sdk-generator agent render manifest-validation &gt; manifest-validation.md
+</code></pre>
+<ul>
+<li><code>agent list</code> is the human-readable view of the same catalogue.</li>
+<li><code>agent prompt</code> provides names and descriptions for selection. Bundled skills have no host file location, so use their names with <code>agent render</code> rather than trying to open the XML <code>&lt;location&gt;</code> field.</li>
+<li><code>agent render</code> returns the original <code>SKILL.md</code>, including frontmatter. If the instructions refer to scripts or other supporting files, use <code>agent install</code> or <code>agent copy</code> and give the agent the complete installed directory.</li>
+</ul>
+<p>The catalogue comes from the CLI's bundled or package-installed skills. It does not enumerate handwritten skills in the target project's <code>.agents/skills/</code>. When there are no available skills, the CLI writes a hint to stderr; the size check keeps an empty catalogue from reaching the selection step.</p>
+<h2>Keep discovery consistent across runs</h2>
+<p>Discovery follows symbolic links by default. When a workflow should skip linked entries in the source, pass <code>--follow-symlinks=false</code> to <code>agent list</code>, <code>agent prompt</code>, <code>agent render</code>, or the installation or sync command that uses the catalogue. For repeated calls, set <code>SDK_GENERATOR_AGENT_FOLLOW_SYMLINKS=false</code> for the workflow. An explicit flag takes precedence over the environment variable.</p>
+<p>For build-time bundling rather than project installation, see <a href="embedded-agent-skills.html">Embedded Agent Skills</a>.</p></main>
+</body>
+</html>

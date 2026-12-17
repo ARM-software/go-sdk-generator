@@ -57,6 +57,10 @@ SPDX-License-Identifier: Apache-2.0
 <td>Optional binary and commands exposing those operations.</td>
 </tr>
 <tr>
+<td><code>skills</code></td>
+<td>Optional settings for bundling Agent Skills with the CLI.</td>
+</tr>
+<tr>
 <td><code>additional_types</code></td>
 <td>Optional domain types used by the contract.</td>
 </tr>
@@ -108,6 +112,15 @@ SPDX-License-Identifier: Apache-2.0
 <li><code>maintainers</code> controls generated package maintainer metadata such as GoReleaser package maintainer fields</li>
 </ul>
 <p>The rationale is consistency and safe regeneration: a repository should not need to update the same ownership or contact information across several templates and checked-in generated files. Keeping that metadata under one manifest section makes ownership changes easier and reduces accidental drift between workflows, package metadata, and support documentation.</p>
+<h3>Bundle Agent Skills with a CLI</h3>
+<p>When <code>command_line_commands</code> is present, you can opt into embedding skills:</p>
+<pre><code class="language-yaml">specification:
+  skills:
+    embed: true
+    source_path: .agents/skills
+</code></pre>
+<p><code>embed</code> defaults to <code>false</code>, and <code>source_path</code> defaults to <code>.agents/skills</code> as recommended by the <a href="https://agentskills.io/client-implementation/adding-skills-support#where-to-scan">Agent Skills discovery guide</a>. The source path is relative to the project root and selects the skills to embed. The generator writes product skills to <code>.agents/skills</code>, which is also the source for native packages.</p>
+<p>The CLI includes an <code>agent</code> command unless the manifest already defines one. The command works with embedded or native package skills and suggests <code>npx skills</code> when neither is available. See <a href="generate-a-project.html#build-a-cli-with-embedded-skills">building a CLI with embedded skills</a>.</p>
 <h2>Model values deliberately</h2>
 <p>For repeated values, see
 <a href="collections-and-streams.html">collections, lists and iterators</a>, covering shape flags,
@@ -115,7 +128,7 @@ item enums, cardinality constraints and CLI input.</p>
 <ul>
 <li>Use specific <code>lang_type</code> aliases such as <code>duration</code>, <code>uuid</code>, <code>filepath</code>, or <code>service</code> where they match the value. See <a href="types-and-defaults.html">types, formats and defaults</a> for the complete built-in reference. Prefer <code>reference: true</code>, <code>list: true</code>, or <code>iterator: true</code> to encoding shapes into the type string; <code>list</code> and <code>iterator</code> cannot be combined.</li>
 <li>Use <code>enum</code> for closed string choices, <code>constraints</code> for validation and relationships, and <code>example</code> or <code>examples</code> for representative values. These feed generated validation, help, documentation, and action inputs. See <a href="validation-constraints.html">define validation constraints</a> for examples and fail-fast CLI loading behaviour.</li>
-<li>Keep truly shared values in <code>global_configuration</code>; put operation-specific values on that command. Mark credentials with <code>secret: true</code> and follow <a href="secret-management.html">secret management in generated CLI tools</a> for storage and loading behaviour.</li>
+<li>Keep truly shared values in <code>global_configuration</code>; put operation-specific values on that command. Mark credentials with <code>secret: true</code> and follow <a href="secret-management.html">secret management in the CLI</a> for storage and loading behaviour.</li>
 <li>Give operations verb names and write descriptions from a user's perspective. Avoid defining a transport endpoint as an entire operation if the intended action is a higher-level workflow.</li>
 <li>For incompatible changes to a published contract, document a replacement with <code>deprecation_notice</code> before removing the old surface. Follow <a href="evolving-a-contract.html">breaking changes and deprecation</a>.</li>
 </ul>

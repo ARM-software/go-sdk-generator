@@ -2,6 +2,48 @@
 Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
 SPDX-License-Identifier: Apache-2.0
 -->
+# 0.60.0 (2026-12-17)
+
+## Features
+
+- :sparkles: Add built-in `agent` commands to CLIs that do not define their own `agent` command, with interruptible skill operations and configurable symlink discovery. (#202612101002)
+- :sparkles: Check project licence files and audit Go dependency licences in pull request CI, with suggested text for missing proprietary licences and instructions for resolving audit failures. (#202612161601)
+- :sparkles: Add `agent sync` to copy missing skills and refresh CLI-managed copies while preserving handwritten skills, existing links, and local skills that are no longer available at the source. (#202612162149)
+- :sparkles: Add `specification.skills.embed` to bundle tool-scoped skills and their resources in the CLI binary for offline use. (#202612162150)
+- :sparkles: Bundle the generator's tool-scoped skills through the shared CLI feature, including manifest-authoring guidance. `go-sdk-generator agent install` and the legacy `agent --init` flag run the same installer. (#202612162151)
+- :sparkles: Include the manifest, output directory, target Go version, generator version, and outcome in the `generate` summary, including when generator configuration fails validation. (#202612171047)
+
+## Bugfixes
+
+- :bug: Prevent duplicate copyright-update pull requests by checking for an open licensing PR before preparing changes. (#202612161600)
+- :bug: Prevent duplicate generator upgrade pull requests by skipping regeneration while an upgrade PR is already open. (#202612161645)
+- Dependency upgrade: tools-0.54.0 (#20261214224532221466357)
+- Dependency upgrade: mod-0.44.0 (#20261214224535664689981)
+- Dependency upgrade: golang-utils-ce779993ac (#20261214224537357607623)
+- Dependency upgrade: text-0.45.0 (#20261214224538457994948)
+- Dependency upgrade: enumer-1.7.2 (#20261215224411055086401, #20261215224412431155840)
+- Dependency upgrade: golang-utils-0ac0159607 (#20261216164825300125135)
+
+## Improved Documentation
+
+- :book: Document `pyproject.toml` entries for manually reviewed dependency licences and the OpenChain review needed before publishing or relicensing a tool, with a companion agent skill. (#202612161602)
+- :memo: Generate a tool-scoped Agent Skills guide that explains when to choose `agent install`, `agent copy`, `agent symlink`, or `agent sync`, and how to discover, inspect, and remove skills. (#202612162152)
+- :memo: Document how to install project-local Agent Skills and use `agent prompt` and `agent render` to feed selected skill instructions into an agentic workflow. (#202612162212)
+- :memo: Add a dedicated skill and guide for implementing command summaries and CI annotations, with Go, CLI, and GitHub Actions examples. (#202612171046)
+
+## Deprecations and Removals
+
+- :wastebasket: Remove the generator SDK's `EmbeddedAgentSkills`, `InitialiseAgentSkills`, and `InitialiseAgentSkillsInCurrentDirectory` helpers. Use `go-sdk-generator agent install` to install bundled skills into a project. (#202612162153)
+
+## Misc
+
+- #202612162154, #202612171048
+
+
+<!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
 # 0.59.2 (2026-12-09)
 
 ## Bugfixes

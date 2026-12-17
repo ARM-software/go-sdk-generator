@@ -1,1 +1,0 @@
-:sparkles: Bundle the generator's tool-scoped skills through the shared CLI feature, including manifest-authoring guidance. `go-sdk-generator agent install` and the legacy `agent --init` flag run the same installer.

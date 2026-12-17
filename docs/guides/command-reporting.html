@@ -1,0 +1,194 @@
+<!--
+-- Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+-- SPDX-License-Identifier: Apache-2.0
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Define command summaries and annotations</title>
+  <meta name="description" content="Define command summaries and annotations — SDK Generator.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Define command summaries and annotations", "description": "Define command summaries and annotations \u2014 SDK Generator.", "url": "https://ARM-software.github.io/go-sdk-generator/guides/command-reporting.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a> · <a href="../api.html">API reference</a></nav>
+  <main><!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Define command summaries and annotations</h1>
+<p>Use a <strong>summary</strong> to tell a person what the whole command did. Use an <strong>annotation</strong> to call attention to one diagnostic, such as a warning on a file or an error a reviewer should fix.</p>
+<p>For agent-assisted implementation, use the <a href="https://github.com/ARM-software/go-sdk-generator/blob/main/.agents/skills/implement-command-reporting/SKILL.md">implement-command-reporting skill</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Channel</th>
+<th>Use it for</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Summary</td>
+<td>Outcome, counts, and output paths in a short report</td>
+<td>“Verified 12 files; 1 needs attention.”</td>
+</tr>
+<tr>
+<td>Annotation</td>
+<td>An individual error, warning, or notice that CI can surface</td>
+<td>“The manifest is missing a required field.”</td>
+</tr>
+<tr>
+<td>Normal log</td>
+<td>Progress and troubleshooting details</td>
+<td>“Reading workspace configuration.”</td>
+</tr>
+<tr>
+<td>Result</td>
+<td>Structured data that another command or an agent consumes</td>
+<td>A JSON list of findings from a command with <code>with_result: true</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Enable a summary in the manifest</h2>
+<p>Set <code>with_summary: true</code> on a function under <code>specification.command_line_commands.functions</code>. For example:</p>
+<pre><code class="language-yaml">specification:
+  command_line_commands:
+    functions:
+      - name: Verify
+        description: Verify a project manifest.
+        with_summary: true
+        configuration:
+          - name: Input
+            lang_type: string
+            mapstructure_tag: input
+            description: Manifest file to verify.
+            required: true
+</code></pre>
+<p>If you omit <code>with_summary</code>, it defaults to enabled for commands that have a generated GitHub Action and disabled for other commands. Set it explicitly when the CLI should offer summaries independently of whether it has an action. Commands that store credentials in the keyring do not support summaries.</p>
+<p>Annotations have no corresponding manifest opt-in. The CLI exposes <code>--annotation=github</code> or <code>--annotation=none</code> for ordinary commands; what gets annotated is defined by your Go implementation.</p>
+<h2>Implement the reporting</h2>
+<p>Regenerate the project. In the CLI command package, implement the <code>WithSummaryAndAnnotations</code> variant and bind it in <code>init()</code>. The wrapper supplies the summary and annotation loggers for the caller's selected destinations. In this example, <code>verifyManifest</code> is your project's validation function:</p>
+<pre><code class="language-go">func VerifyWithSummaryAndAnnotations(
+    ctx context.Context,
+    reporter annotations.IAnnotationLogger,
+    report summary.ISummaryLogger,
+    cfg *config.VerifyConfiguration,
+) error {
+    if err := verifyManifest(ctx, cfg.Input); err != nil {
+        _ = report.WriteStringF(&quot;## Manifest verification\n\nFailed for `%s`.&quot;, cfg.Input)
+        _ = reporter.WriteError(err.Error(), annotations.WithFile(cfg.Input))
+        return err
+    }
+    _ = report.WriteStringF(&quot;## Manifest verification\n\nVerified `%s`.&quot;, cfg.Input)
+    return nil
+}
+
+func init() {
+    VerifyWithSummaryAndAnnotationsImplFunc = VerifyWithSummaryAndAnnotations
+}
+</code></pre>
+<p>The interfaces come from <a href="https://pkg.go.dev/github.com/ARM-software/golang-utils/utils/logs/annotations"><code>logs/annotations</code></a> and <a href="https://pkg.go.dev/github.com/ARM-software/golang-utils/utils/logs/summary"><code>logs/summary</code></a>. Use <code>WriteWarning</code> for actionable nonfatal findings and <code>WriteNotice</code> for noteworthy events. Add <code>annotations.WithFile</code> and, when known, <code>annotations.WithLine</code> or <code>annotations.WithColumn</code> only for diagnostics tied to those locations. Return the underlying operation error even when you also report it.</p>
+<p>Register only the variant you need:</p>
+<ul>
+<li>For a summary with ordinary logs, use <code>VerifyWithSummaryImplFunc</code>.</li>
+<li>For annotations without a summary, use <code>VerifyWithAnnotationsImplFunc</code>.</li>
+<li>If the command also declares <code>with_result: true</code>, use the corresponding <code>WithResult…ImplFunc</code> binding and return the result for the wrapper to serialise.</li>
+</ul>
+<p>See the generator's <a href="https://github.com/ARM-software/go-sdk-generator/blob/main/cli/cmd/generator/implementations.go">command implementation</a> for a working example: it summarises the manifest, destination, Go target, and outcome, and emits a separate notice or error annotation.</p>
+<h2>Choose where the output goes</h2>
+<p>For the generator itself, run:</p>
+<pre><code class="language-sh">go-sdk-generator generate -i generate.yml -o ./out --go-version 1.27.3 \
+  --summary=file --summary-file generation-summary.md
+</code></pre>
+<p><code>--summary=output</code> is the CLI default and writes through the normal logger. <code>--summary=github</code> writes to the GitHub Actions step summary, and <code>--summary=none</code> disables the report. Use <code>--annotation=github</code> in GitHub Actions to surface diagnostics, or leave annotations disabled with <code>--annotation=none</code>. In a generated GitHub Action, the equivalent input names are <code>summary</code>, <code>summary-file</code>, and <code>annotation</code>; see <a href="use-github-actions.html#control-summary-output">summary settings in workflows</a>.</p>
+<p>When a workflow or agent reads JSON/YAML from stdout, use a file or GitHub for the summary, or disable it. Keep normal logs and annotations out of that result stream.</p>
+<h2>Return a result with <code>with_result</code></h2>
+<p>Enable <code>with_result: true</code> when another program needs to consume the data produced by a command. The command implementation returns a Go value and an error; the CLI renders the value in the format selected by <code>--output-format</code>: <code>human</code>, <code>json</code> or <code>yaml</code>. Human output goes through the logger. JSON and YAML go to stdout by default, or to a file if you supply <code>--output-file=PATH</code>.</p>
+<p>For example, this manifest defines an <code>inventory</code> command that returns the entries in a directory:</p>
+<pre><code class="language-yaml">specification:
+  package_name: workspace-tool
+  main_module: workspace
+  name: Workspace Tool
+  description: Inspect a workspace.
+  interface:
+    methods: []
+  global_configuration: []
+  command_line_commands:
+    binary: workspace-tool
+    root_environment_var: WORKSPACE_TOOL
+    description: Inspect a workspace from the command line.
+    no_actions: true
+    functions:
+      - name: Inventory
+        description: List the entries in a directory.
+        with_result: true
+        with_summary: false
+        configuration:
+          - name: Directory
+            lang_type: string
+            mapstructure_tag: directory
+            description: Directory to inspect.
+            required: true
+</code></pre>
+<p>After generating the project, replace the <code>InventoryWithResult</code> stub in the CLI command package with the implementation below and register it in the existing <code>init</code> function. Use <code>context</code> and <code>os</code> from the standard library, the CLI's <code>cmd/config</code> package, and <a href="https://pkg.go.dev/github.com/ARM-software/golang-utils/utils/logs"><code>logs</code></a>:</p>
+<pre><code class="language-go">type InventoryEntry struct {
+    Name string `json:&quot;name&quot; yaml:&quot;name&quot;`
+    Kind string `json:&quot;kind&quot; yaml:&quot;kind&quot;`
+}
+
+func InventoryWithResult(ctx context.Context, _ logs.Loggers, cfg *config.InventoryConfiguration) (any, error) {
+    if err := context.Cause(ctx); err != nil {
+        return nil, err
+    }
+    entries, err := os.ReadDir(cfg.Directory)
+    if err != nil {
+        return nil, err
+    }
+
+    result := make([]InventoryEntry, 0, len(entries))
+    for _, entry := range entries {
+        kind := &quot;other&quot;
+        switch {
+        case entry.IsDir():
+            kind = &quot;directory&quot;
+        case entry.Type().IsRegular():
+            kind = &quot;file&quot;
+        }
+        result = append(result, InventoryEntry{Name: entry.Name(), Kind: kind})
+    }
+    return result, nil
+}
+
+func init() {
+    InventoryWithResultImplFunc = InventoryWithResult
+}
+</code></pre>
+<p>Return data rather than printing JSON from the implementation. The <code>json</code> and <code>yaml</code> tags give consumers consistent field names, and the empty slice gives them <code>[]</code> when there are no entries. If you also want a summary and annotations, enable <code>with_summary: true</code> and register the <code>InventoryWithResultAndSummaryAndAnnotationsImplFunc</code> variant instead.</p>
+<p>From the generated <code>cli</code> directory, run <code>go mod tidy</code>, <code>go generate ./...</code> and <code>go build -o workspace-tool .</code> to build the example. The following commands assume <code>workspace-tool</code> is on your <code>PATH</code>.</p>
+<h3>Compose the result with POSIX shell commands</h3>
+<p>For a directory <code>./project</code> containing <code>README.md</code>, <code>go.mod</code> and a <code>src</code> subdirectory, <code>workspace-tool inventory --directory ./project --output-format=json</code> returns this data:</p>
+<pre><code class="language-json">[
+  {&quot;name&quot;: &quot;README.md&quot;, &quot;kind&quot;: &quot;file&quot;},
+  {&quot;name&quot;: &quot;go.mod&quot;, &quot;kind&quot;: &quot;file&quot;},
+  {&quot;name&quot;: &quot;src&quot;, &quot;kind&quot;: &quot;directory&quot;}
+]
+</code></pre>
+<p>Use <a href="https://jqlang.org/"><code>jq</code></a> to interpret JSON before handing individual values to line-oriented POSIX tools. For example, to display just the regular files, sorted by name:</p>
+<pre><code class="language-sh">workspace-tool inventory --directory ./project --output-format=json |
+  jq -r '.[] | select(.kind == &quot;file&quot;) | .name' |
+  LC_ALL=C sort
+</code></pre>
+<p>To keep the inventory as a build artefact and count entries by kind only after the command succeeds:</p>
+<pre><code class="language-sh">workspace-tool inventory --directory ./project --output-format=json --output-file=inventory.json &amp;&amp;
+  jq -r '.[].kind' inventory.json | LC_ALL=C sort | uniq -c
+</code></pre>
+<p>The file form is useful in CI because a POSIX pipeline returns the status of its last command, which can hide a failure in the producer. For interactive use, the stdout form is convenient. Use <code>--logger=stderr</code> if you want live logs alongside a stdout result; when the command also supports summaries, use <code>--summary=none</code> or select a separate summary destination.</p></main>
+</body>
+</html>

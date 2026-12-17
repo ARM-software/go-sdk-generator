@@ -94,6 +94,7 @@ SPDX-License-Identifier: Apache-2.0
     summary: none
 </code></pre>
 <p>Choose a release or source revision that includes <code>none</code> support. This controls only the summary; normal logs, annotations and result output retain their own settings. The other destinations are <code>github</code> (the action default), <code>output</code> (console output), and <code>file</code> (requires <code>summary-file</code>). The equivalent CLI option is <code>--summary=none</code>.</p>
+<p>To implement a summary or emit GitHub annotations from your own command, see <a href="command-reporting.html">Define command summaries and annotations</a>.</p>
 <h2>Install for later steps</h2>
 <pre><code class="language-yaml">steps:
   - uses: actions/checkout@v4

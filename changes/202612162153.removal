@@ -1,1 +1,0 @@
-:wastebasket: Remove the generator SDK's `EmbeddedAgentSkills`, `InitialiseAgentSkills`, and `InitialiseAgentSkillsInCurrentDirectory` helpers. Use `go-sdk-generator agent install` to install bundled skills into a project.

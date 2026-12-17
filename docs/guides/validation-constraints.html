@@ -37,7 +37,7 @@ handwritten checks for domain-specific requirements the manifest cannot express.
 adapted to the generator's parameter model, Go types and CLI behaviour. The
 <a href="https://github.com/ARM-software/go-sdk-generator/blob/main/generator/schema/schema.yml">manifest schema</a>
 defines the supported syntax; the mapping and references below explain its origins.</p>
-<p><strong>Generated CLI configuration is validated on load, so it fails fast.</strong> At the
+<p><strong>The CLI validates configuration on load, so it fails fast.</strong> At the
 start of command execution, the loader resolves configuration sources and validates
 the effective values before invoking the command implementation or underlying
 manager logic. Invalid values supplied through flags, environment variables or

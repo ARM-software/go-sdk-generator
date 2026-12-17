@@ -145,7 +145,7 @@ SPDX-License-Identifier: Apache-2.0
 <p>For the default CLI package name <code>cli</code>:</p>
 <pre><code class="language-sh">go-sdk-generator generate -i generate.yml -o . --go-version 1.27.3 --overwrite --only-groups cli --exclude-files cli/cmd/root.go
 </code></pre>
-<p>This refreshes the generated CLI scaffolding except <code>cli/cmd/root.go</code>. The separate <code>cli-implementation</code> group is not selected, so command implementations are also preserved.</p>
+<p>This refreshes the CLI scaffolding except <code>cli/cmd/root.go</code>. The separate <code>cli-implementation</code> group is not selected, so command implementations are also preserved.</p>
 <p>This is useful when command definitions should follow the manifest but the root command contains project-specific initialisation or shared flags.</p>
 <h2>Match files precisely</h2>
 <p><code>--only-files</code> and <code>--exclude-files</code> share the same matching rules:</p>

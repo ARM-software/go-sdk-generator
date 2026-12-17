@@ -1,0 +1,52 @@
+<!--
+-- Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+-- SPDX-License-Identifier: Apache-2.0
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check release licensing</title>
+  <meta name="description" content="Check release licensing — SDK Generator.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Check release licensing", "description": "Check release licensing \u2014 SDK Generator.", "url": "https://ARM-software.github.io/go-sdk-generator/guides/licence-compliance.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a> · <a href="../api.html">API reference</a></nav>
+  <main><!--
+Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<h1>Check release licensing</h1>
+<h2>Run the dependency audit before release</h2>
+<p>On pull requests and pushes to <code>main</code>, GitHub CI calls the licence compliance workflow. It runs <code>cd-check-licence-compliance</code> when <code>[ProjectConfig]</code> sets <code>GENERATE_LICENSING_SUMMARY_ON_RELEASE = true</code> in <code>pyproject.toml</code>. <code>go-sdk-generator</code> enables this setting when it creates a project. If the project does not need the release licence summary, set it to <code>false</code> to skip both the summary and the CI dependency audit.</p>
+<p>Before making a tool public or changing its licence, enable the audit and complete an <a href="https://openchainproject.org/license-compliance">OpenChain-aligned licence review (ISO/IEC 5230)</a>. Review dependency compatibility and distribution obligations against the intended licence and include any required notices. A passing CI audit is one input to that review.</p>
+<h2>Check the project licence file</h2>
+<p>All projects need a non-empty licence file, including proprietary projects. Put it at the root as <code>LICENSE</code>, or set <code>LICENCE_FILE_PATH</code> in <code>pyproject.toml</code> to use a different path. For projects whose manifest declares <code>Proprietary</code> or <code>LicenseRef-Proprietary</code>, the workflow includes suggested text using the project and organisation names. If the project ships CLI packages from a custom licence path, update the archive and native-package entries in <code>.goreleaser.yml</code> to include that file.</p>
+<h2>Update an existing project's workflows</h2>
+<p>When <a href="granular-generation.html">updating selected files</a> with <code>go-sdk-generator</code>, update <code>.github/workflows/ci.yml</code> and <code>.github/workflows/licence-compliance.yml</code> together. If the project uses scheduled copyright PRs, update <code>.github/workflows/licensing.yml</code> as well.</p>
+<p>If the project's licence changes, update the manifest's <code>licence</code> and <code>FILE_LICENCE_IDENTIFIER</code> in <code>pyproject.toml</code>, then refresh the licence compliance workflow.</p>
+<h2>Record a manual dependency review</h2>
+<ol>
+<li>Read the CI output for the exact package import path and resolve its dependency version from the Go module or workspace. Inspect the licence and notices distributed with that version. <code>Unknown</code> means the scanner could not determine the licence; a recognised SPDX identifier can also fall outside the configured policy.</li>
+<li>If the licence and its obligations are acceptable for the project's use and distribution, add a package-specific entry in <code>pyproject.toml</code>. Use the licence you verified and record what you reviewed and why you accepted it:</li>
+</ol>
+<p><code>toml
+   [ProjectConfig.PACKAGES_WITH_CHECKED_LICENCE."example.org/module/package"]
+   licence = "MIT"
+   reason = "Reviewed the MIT licence bundled in the dependency's module archive and confirmed its notice can be retained in our distribution."</code></p>
+<ol>
+<li>Rerun the audit from the project root with Go available and access to any private modules:</li>
+</ol>
+<p><code>bash
+   python -m pip install 'continuous-delivery-scripts&gt;=4.8.2'
+   cd-check-licence-compliance</code></p>
+<p>If you cannot verify a licence or meet its terms, resolve or replace the dependency before release. See <a href="https://github.com/ARM-software/go-sdk-generator/blob/main/pyproject.toml">this repository's <code>pyproject.toml</code></a> for real review entries. Preserve reviewed entries and local licensing settings on overwrite regeneration with <code>--exclude-files pyproject.toml</code>.</p></main>
+</body>
+</html>
