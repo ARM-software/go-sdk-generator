@@ -38,56 +38,6 @@ func TestSchema(t *testing.T) {
 	assert.Equal(t, "SDK", schema["title"])
 }
 
-func TestAgent(t *testing.T) {
-	t.Run("init installs repo skills", func(t *testing.T) {
-		workingDir := t.TempDir()
-		localFs := filesystem.NewStandardFileSystem()
-
-		t.Chdir(workingDir)
-
-		logger, loggerErr := logs.NewPlainStringLogger()
-		require.NoError(t, loggerErr)
-		annotationLogger, loggerErr := resolveAnnotationLogger(logger, config.GenerateAnnotationNone.String())
-		require.NoError(t, loggerErr)
-
-		err := AgentWithAnnotations(context.Background(), annotationLogger, &config.AgentConfiguration{Init: true})
-		require.NoError(t, err)
-
-		for _, path := range []string{
-			filesystem.FilePathJoin(localFs, workingDir, ".agents", "skills", "run-go-sdk-generator", "SKILL.md"),
-			filesystem.FilePathJoin(localFs, workingDir, ".agents", "skills", "using-go-sdk-generator-in-a-github-action", "SKILL.md"),
-			filesystem.FilePathJoin(localFs, workingDir, ".agents", "skills", "install-go-sdk-generator", "SKILL.md"),
-		} {
-			data, readErr := filesystem.ReadFile(path)
-			require.NoError(t, readErr)
-			assert.NotEmpty(t, data)
-		}
-	})
-
-	t.Run("init flag required", func(t *testing.T) {
-		logger, loggerErr := logs.NewPlainStringLogger()
-		require.NoError(t, loggerErr)
-		annotationLogger, loggerErr := resolveAnnotationLogger(logger, config.GenerateAnnotationNone.String())
-		require.NoError(t, loggerErr)
-
-		err := AgentWithAnnotations(context.Background(), annotationLogger, &config.AgentConfiguration{})
-		require.Error(t, err)
-	})
-
-	t.Run("cancelled context", func(t *testing.T) {
-		ctx, cancel := context.WithCancel(context.Background())
-		cancel()
-
-		logger, loggerErr := logs.NewPlainStringLogger()
-		require.NoError(t, loggerErr)
-		annotationLogger, loggerErr := resolveAnnotationLogger(logger, config.GenerateAnnotationNone.String())
-		require.NoError(t, loggerErr)
-
-		err := AgentWithAnnotations(ctx, annotationLogger, &config.AgentConfiguration{Init: true})
-		errortest.AssertError(t, err, commonerrors.ErrCancelled)
-	})
-}
-
 func TestGenerateReportsConfigurationFailure(t *testing.T) {
 	baseLogger, err := logs.NewPlainStringLogger()
 	require.NoError(t, err)
@@ -257,34 +207,6 @@ func TestWrapSchemaWithAnnotationsDelegatesToSimpleImplementation(t *testing.T) 
 	cfg.ShowConfig = true
 	require.NoError(t, WrapSchemaWithAnnotations(context.Background(), annotationLogger, cfg))
 	assert.True(t, simpleCalled)
-	assert.Contains(t, baseLogger.GetLogContent(), "command configuration:")
-}
-
-func TestWrapAgentWithAnnotationsShowsConfigBeforeAdvancedImplementation(t *testing.T) {
-	oldAgentWithAnnotationsImplFunc := AgentWithAnnotationsImplFunc
-	t.Cleanup(func() {
-		AgentWithAnnotationsImplFunc = oldAgentWithAnnotationsImplFunc
-	})
-
-	advancedCalled := false
-	AgentWithAnnotationsImplFunc = func(ctx context.Context, logger annotations.IAnnotationLogger, cfg *config.AgentConfiguration) error {
-		advancedCalled = true
-		require.NotNil(t, ctx)
-		require.NotNil(t, logger)
-		require.NotNil(t, cfg)
-		return nil
-	}
-
-	baseLogger, err := logs.NewPlainStringLogger()
-	require.NoError(t, err)
-	annotationLogger, err := resolveAnnotationLogger(baseLogger, config.GenerateAnnotationNone.String())
-	require.NoError(t, err)
-
-	cfg := config.DefaultAgentConfiguration()
-	cfg.ShowConfig = true
-
-	require.NoError(t, WrapAgentWithAnnotations(context.Background(), annotationLogger, cfg))
-	assert.True(t, advancedCalled)
 	assert.Contains(t, baseLogger.GetLogContent(), "command configuration:")
 }
 

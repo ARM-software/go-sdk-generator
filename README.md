@@ -66,7 +66,7 @@ npx skills add ARM-software/go-sdk-generator --all
 
 See [Agent Skills in DOCUMENTATION.md](./DOCUMENTATION.md#agent-skills) for the catalogue, installation, updates and Linux package paths, and the [skills guide](./guides/agent-skills.md) for agent setup and local validation.
 
-Already installed the generator? Run `go-sdk-generator agent --init` from your project to install its embedded install, usage and GitHub Action skills into `.agents/skills/`, without downloading them. Use the Skills CLI or DEB/RPM package collection for additional skills such as manifest authoring.
+Already installed the generator? Run `go-sdk-generator agent install` from your project to copy its bundled tool skills into `.agents/skills/` without downloading them. The legacy `go-sdk-generator agent --init` spelling runs the same installer.
 
 
 ## Documentation

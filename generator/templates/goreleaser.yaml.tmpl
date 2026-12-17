@@ -94,6 +94,10 @@ nfpms:
         dst: {{ .Distribution.ToolSkillsPath }}/{{ installSkillName .Specification.CommandLineCommands.Binary }}/SKILL.md
       - src: ./.agents/skills/{{ runSkillName .Specification.CommandLineCommands.Binary }}/SKILL.md
         dst: {{ .Distribution.ToolSkillsPath }}/{{ runSkillName .Specification.CommandLineCommands.Binary }}/SKILL.md
+{{- if .GenerateAgentCommand }}
+      - src: ./.agents/skills/{{ agentCommandsSkillName .Specification.CommandLineCommands.Binary }}/SKILL.md
+        dst: {{ .Distribution.ToolSkillsPath }}/{{ agentCommandsSkillName .Specification.CommandLineCommands.Binary }}/SKILL.md
+{{- end }}
 {{- if .GeneratedActions }}
       - src: ./.agents/skills/{{ githubActionSkillName .Specification.CommandLineCommands.Binary }}/SKILL.md
         dst: {{ .Distribution.ToolSkillsPath }}/{{ githubActionSkillName .Specification.CommandLineCommands.Binary }}/SKILL.md

@@ -20,6 +20,7 @@ Use [`generator/schema/schema.yml`](https://github.com/ARM-software/go-sdk-gener
 | `interface` | Public Go operations and their arguments and results. |
 | `global_configuration` | Values shared across the SDK and CLI. |
 | `command_line_commands` | Optional binary and commands exposing those operations. |
+| `skills` | Optional settings for bundling Agent Skills with the CLI. |
 | `additional_types` | Optional domain types used by the contract. |
 | `tag_latest`, `update_copyright_headers`, `authoring` | Optional release tagging and repository authoring/automation settings. |
 | `disable_dependabot_generator_workflow` | Opt out of automatic generator upgrades on Dependabot pull requests. |
@@ -70,6 +71,21 @@ This section is intended to keep maintainer-owned repository policy in one place
 
 The rationale is consistency and safe regeneration: a repository should not need to update the same ownership or contact information across several templates and checked-in generated files. Keeping that metadata under one manifest section makes ownership changes easier and reduces accidental drift between workflows, package metadata, and support documentation.
 
+### Bundle Agent Skills with a CLI
+
+When `command_line_commands` is present, you can opt into embedding skills:
+
+```yaml
+specification:
+  skills:
+    embed: true
+    source_path: .agents/skills
+```
+
+`embed` defaults to `false`, and `source_path` defaults to `.agents/skills` as recommended by the [Agent Skills discovery guide](https://agentskills.io/client-implementation/adding-skills-support#where-to-scan). The source path is relative to the project root and selects the skills to embed. The generator writes product skills to `.agents/skills`, which is also the source for native packages.
+
+The CLI includes an `agent` command unless the manifest already defines one. The command works with embedded or native package skills and suggests `npx skills` when neither is available. See [building a CLI with embedded skills](generate-a-project.md#build-a-cli-with-embedded-skills).
+
 ## Model values deliberately
 
 For repeated values, see
@@ -78,7 +94,7 @@ item enums, cardinality constraints and CLI input.
 
 - Use specific `lang_type` aliases such as `duration`, `uuid`, `filepath`, or `service` where they match the value. See [types, formats and defaults](types-and-defaults.md) for the complete built-in reference. Prefer `reference: true`, `list: true`, or `iterator: true` to encoding shapes into the type string; `list` and `iterator` cannot be combined.
 - Use `enum` for closed string choices, `constraints` for validation and relationships, and `example` or `examples` for representative values. These feed generated validation, help, documentation, and action inputs. See [define validation constraints](validation-constraints.md) for examples and fail-fast CLI loading behaviour.
-- Keep truly shared values in `global_configuration`; put operation-specific values on that command. Mark credentials with `secret: true` and follow [secret management in generated CLI tools](secret-management.md) for storage and loading behaviour.
+- Keep truly shared values in `global_configuration`; put operation-specific values on that command. Mark credentials with `secret: true` and follow [secret management in the CLI](secret-management.md) for storage and loading behaviour.
 - Give operations verb names and write descriptions from a user's perspective. Avoid defining a transport endpoint as an entire operation if the intended action is a higher-level workflow.
 - For incompatible changes to a published contract, document a replacement with `deprecation_notice` before removing the old surface. Follow [breaking changes and deprecation](evolving-a-contract.md).
 

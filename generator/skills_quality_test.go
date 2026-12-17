@@ -3,6 +3,7 @@
 package generator
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -15,16 +16,156 @@ import (
 
 	"github.com/ARM-software/go-sdk-generator/generator/config"
 	"github.com/ARM-software/golang-utils/utils/field"
+	"github.com/ARM-software/golang-utils/utils/filesystem"
 )
 
 func TestNormaliseSkillNames(t *testing.T) {
 	for _, binary := range []string{"tool", "My_Tool.EXE", "a--b", strings.Repeat("long-", 25)} {
-		for _, name := range []string{runSkillName(binary), installSkillName(binary), githubActionSkillName(binary)} {
+		for _, name := range []string{runSkillName(binary), installSkillName(binary), agentCommandsSkillName(binary), githubActionSkillName(binary)} {
 			assert.LessOrEqual(t, len(name), 64)
 			assert.Regexp(t, `^[a-z0-9]+(-[a-z0-9]+)*$`, name)
 		}
 	}
 	assert.NotEqual(t, runSkillName(strings.Repeat("a", 80)), runSkillName(strings.Repeat("a", 79)+"b"))
+}
+
+func TestManifestAgentSkills(t *testing.T) {
+	const manifest = `specification:
+  package_name: example
+  main_module: example
+  interface:
+    methods: []
+  global_configuration: []
+`
+	const cli = `  command_line_commands:
+    functions: []
+`
+	require.Error(t, validateManifestContent(t.Context(), ".yml", []byte(fmt.Sprintf("%s  skills: {}\n", manifest))))
+	require.Error(t, validateManifestContent(t.Context(), ".yml", []byte(fmt.Sprintf("%s%s  skills:\n    source_path: ../skills\n", manifest, cli))))
+
+	content := []byte(fmt.Sprintf("%s%s  skills: {}\n", manifest, cli))
+	require.NoError(t, validateManifestContent(t.Context(), ".yml", content))
+	var sdk SDK
+	require.NoError(t, unmarshalManifestContent(".yml", content, &sdk))
+	require.NotNil(t, sdk.Specification.Skills)
+	assert.False(t, sdk.Specification.Skills.Embed)
+	assert.Equal(t, ".agents/skills", sdk.Specification.Skills.SourcePath)
+	require.NoError(t, sdk.Specification.ValidateSkills())
+
+	sdk.Specification.Skills.SourcePath = "../skills"
+	require.ErrorContains(t, sdk.Specification.ValidateSkills(), "source_path")
+	sdk.Specification.Skills.SourcePath = ""
+	require.NoError(t, sdk.Specification.ValidateSkills())
+	sdk.Specification.CommandLineCommands = nil
+	require.ErrorContains(t, sdk.Specification.ValidateSkills(), "requires command_line_commands")
+	sdk.Specification.CommandLineCommands = &CommandLineCommands{}
+	require.NoError(t, sdk.Specification.ValidateSkills())
+}
+
+func TestGenerateEmbeddedAgentSkills(t *testing.T) {
+	const manifest = `specification:
+  package_name: example
+  main_module: example
+  name: Example
+  description: Example project with embedded skills.
+  licence: Apache-2.0
+  conf_file: settings.yml
+  interface:
+    methods: []
+  global_configuration: []
+  command_line_commands:
+    package: tools
+    binary: example
+    description: Example CLI.
+    no_actions: true
+    functions:
+      - name: Inspect
+        description: Inspect the example project.
+        configuration: []
+  skills:
+    embed: true
+    source_path: docs/skills
+`
+	cfg := config.DefaultSDKGeneratorManagerConfiguration()
+	localFS := filesystem.GetGlobalFileSystem()
+	cfg.Input = filesystem.FilePathJoin(localFS, t.TempDir(), "generate.yml")
+	cfg.Output = t.TempDir()
+	require.NoError(t, localFS.WriteFile(cfg.Input, []byte(manifest), 0o600))
+	require.NoError(t, Generate(t.Context(), nil, cfg))
+
+	cliDir := filesystem.FilePathJoin(localFS, cfg.Output, "tools")
+	command, err := localFS.ReadFile(filesystem.FilePathJoin(localFS, cliDir, "cmd", "agent.skills.go"))
+	require.NoError(t, err)
+	assert.Contains(t, string(command), "var builtInAgentCmd = &cobra.Command")
+	assert.Contains(t, string(command), "builtInAgentCmd.AddCommand(")
+	assert.Contains(t, string(command), `"follow-symlinks"`)
+	assert.Contains(t, string(command), `agentconfig.EnvironmentPrefix + "_FOLLOW_SYMLINKS"`)
+	assert.Equal(t, 7, strings.Count(string(command), `configUtils.BindFlagToEnv(viperSession, agentconfig.EnvironmentPrefix, "follow_symlinks", cmd.Flags().Lookup(agentFollowSymlinksFlag))`))
+	assert.Contains(t, string(command), "skills.FollowSymlink()")
+	assert.Contains(t, string(command), "skills.DoNotFollowSymlink()")
+	assert.Contains(t, string(command), "agents.Install(ctx, false, discovery)")
+	assert.Contains(t, string(command), "agents.Symlink(ctx, discovery)")
+	assert.Contains(t, string(command), "agents.SyncProject(ctx, discovery)")
+	assert.Contains(t, string(command), "agents.Remove(ctx, cfg.Name)")
+	assert.Equal(t, 8, strings.Count(string(command), "configUtils.WithViperSession(viperSession)"))
+	assert.Equal(t, 8, strings.Count(string(command), "configUtils.LoadUsing(&cfg, cfgLoadOptions...)"))
+	assert.Equal(t, 8, strings.Count(string(command), "configUtils.WithConfigFile(confFile)"))
+	assert.NotContains(t, string(command), "os.LookupEnv")
+	assert.NotContains(t, string(command), "runAgentAction")
+	skillPath := ".agents/skills/manage-example-agent-skills/SKILL.md"
+	skill, err := localFS.ReadFile(filepath.Join(cfg.Output, filepath.FromSlash(skillPath)))
+	require.NoError(t, err)
+	assert.Contains(t, string(skill), `scope: "tool"`)
+	assert.Contains(t, string(skill), "EXAMPLE_AGENT_FOLLOW_SYMLINKS")
+	for _, use := range []string{"install", "list", "copy", "symlink", "sync", "prompt", "render NAME", "remove NAME"} {
+		assert.Regexp(t, fmt.Sprintf(`Use:\s+%q`, use), string(command))
+		assert.Contains(t, string(skill), "`example agent "+use+"`")
+	}
+	packaging, err := localFS.ReadFile(filepath.Join(cfg.Output, ".goreleaser.yml"))
+	require.NoError(t, err)
+	assert.Contains(t, string(packaging), "src: ./"+skillPath)
+	registration, err := localFS.ReadFile(filesystem.FilePathJoin(localFS, cliDir, "cmd", "example.go"))
+	require.NoError(t, err)
+	assert.Contains(t, string(registration), "rootCmd.AddCommand(builtInAgentCmd)")
+
+	agentConfig, err := localFS.ReadFile(filesystem.FilePathJoin(localFS, cliDir, "cmd", "config", "agentconfig", "config.go"))
+	require.NoError(t, err)
+	assert.Contains(t, string(agentConfig), `const EnvironmentPrefix = "EXAMPLE_AGENT"`)
+	for _, name := range []string{"Init", "List", "Copy", "Symlink", "Prompt", "Render", "Remove", "Sync", "EmbedSync"} {
+		assert.Contains(t, string(agentConfig), "type "+name+"Configuration struct")
+		if name != "EmbedSync" {
+			assert.Contains(t, string(command), "configUtils.WithDefaultConfiguration(agentconfig.Default"+name+"Configuration())")
+		}
+	}
+	assert.Regexp(t, `SourcePath:\s+"../../../docs/skills"`, string(agentConfig))
+	assert.Contains(t, string(agentConfig), "validation.Field(&cfg.SourcePath, validationUtils.Required)")
+	assert.Contains(t, string(agentConfig), "validation.Field(&cfg.Destination, validationUtils.Required)")
+	rootCommand, err := localFS.ReadFile(filesystem.FilePathJoin(localFS, cliDir, "cmd", "root.go"))
+	require.NoError(t, err)
+	assert.Contains(t, string(rootCommand), "cliutil.AddInterruptHandlerToContext")
+	assert.FileExists(t, filesystem.FilePathJoin(localFS, cliDir, "cliutil", "interrupt.go"))
+
+	agentsDir := filesystem.FilePathJoin(localFS, cliDir, "internal", "agents")
+	helper, err := localFS.ReadFile(filesystem.FilePathJoin(localFS, agentsDir, "skills.go"))
+	require.NoError(t, err)
+	assert.Contains(t, string(helper), `//go:generate go run ./.sync`)
+	assert.Contains(t, string(helper), "//go:embed all:skills")
+	assert.NotContains(t, string(helper), "type Registry struct")
+	assert.Contains(t, string(helper), "func SyncSkills(ctx context.Context, fs filesystem.FS, source, destination string) error")
+	assert.Contains(t, string(helper), "skills.SyncSkills(ctx, fs, source, fs, parent,")
+	sync, err := localFS.ReadFile(filesystem.FilePathJoin(localFS, agentsDir, ".sync", "main.go"))
+	require.NoError(t, err)
+	assert.Contains(t, string(sync), "cliutil.AddInterruptHandlerToContext")
+	assert.Contains(t, string(sync), "configUtils.WithViperSession(viperSession)")
+	assert.Contains(t, string(sync), `confFile := "settings.yml"`)
+	assert.Contains(t, string(sync), "configUtils.WithConfigFile(confFile)")
+	assert.Contains(t, string(sync), "configUtils.LoadUsing(&cfg, cfgLoadOptions...)")
+	assert.Contains(t, string(sync), `agentconfig.EnvironmentPrefix + "_SYNC"`)
+	assert.Contains(t, string(sync), `configUtils.BindFlagsToEnv(viperSession, envPrefix, "source_path", cmd.Flags().Lookup(sourceFlag))`)
+	assert.Contains(t, string(sync), `configUtils.BindFlagsToEnv(viperSession, envPrefix, "destination", cmd.Flags().Lookup(destinationFlag))`)
+	assert.Contains(t, string(sync), `cmd.Flags().String(destinationFlag, defaults.Destination,`)
+	assert.Contains(t, string(sync), `agents.SyncSkills(cmd.Context(), localFS, source, destination)`)
+	assert.FileExists(t, filesystem.FilePathJoin(localFS, agentsDir, "skills", ".keep"))
 }
 
 func TestAdditionalSkillCatalogue(t *testing.T) {
@@ -41,7 +182,7 @@ func TestAdditionalSkillCatalogue(t *testing.T) {
 	assert.Equal(t, SkillInfo{Name: "custom", Description: "Use when maintaining examples.", Path: ".agents/skills/custom", Metadata: map[string]string{"scope": "repo"}}, catalogue[0])
 	product, err := d.SkillCatalogue()
 	require.NoError(t, err)
-	assert.Len(t, product, 2, "handwritten skills have their own catalogue alongside generated skills")
+	assert.Len(t, product, 3, "handwritten skills have their own catalogue alongside generated skills")
 }
 
 func TestSkillQualityUsesSharedAction(t *testing.T) {

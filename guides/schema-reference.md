@@ -32,6 +32,7 @@ SDK definition
 | specification.options | `array` |  | [option_sets](#option_sets) |  |  |
 | specification.interface | `object` | ✅ | [interface](#interface) |  |  |
 | specification.command_line_commands | `object` |  | [command_line_commands](#command_line_commands) |  |  |
+| specification.skills | `object` |  | [skills](#skills) |  |  |
 | specification.global_configuration | `array` | ✅ | [configuration](#configuration) |  | Global configuration fields shared across the generated SDK and CLI. |
 | specification.extra_imports | `array` |  | [extra_imports](#extra_imports) |  |  |
 | specification.extra_valid_types | `array` |  | [extra_valid_types](#extra_valid_types) |  |  |
@@ -169,6 +170,19 @@ An interface
 | notCloseable | `boolean` |  | boolean | `false` | Whether the manager should be Closeable (i.e. has a Close() method to call whilst closing) or not. |
 | deprecation_notice | `object` |  | [deprecation_notice](#deprecation_notice) |  |  |
 
+## skills
+
+Agent Skills settings for the CLI.
+
+#### Type: `object`
+
+> ⚠️ Additional properties are not allowed.
+
+| Property | Type | Required | Possible values | Default | Description |
+| -------- | ---- | -------- | --------------- | ------- | ----------- |
+| embed | `boolean` |  | boolean | `false` | Embed the source skills and their resources in the CLI binary after running go generate in the CLI module. |
+| source_path | `string` |  | [`^[A-Za-z0-9_.-]*[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_.-]*[A-Za-z0-9_-][A-Za-z0-9_.-]*)*$`](https://regex101.com/?regex=%5E%5BA-Za-z0-9_.-%5D%2A%5BA-Za-z0-9_-%5D%5BA-Za-z0-9_.-%5D%2A%28%2F%5BA-Za-z0-9_.-%5D%2A%5BA-Za-z0-9_-%5D%5BA-Za-z0-9_.-%5D%2A%29%2A%24) | `".agents/skills"` | Project-root-relative directory containing the skills to embed, using forward slashes. |
+
 ## command_line_commands
 
 A CLI command
@@ -181,7 +195,7 @@ A CLI command
 | -------- | ---- | -------- | --------------- | ------- | ----------- |
 | functions | `array` | ✅ | [cli_function](#cli_function) |  |  |
 | binary | `string` |  | [`^[A-Za-z0-9_][A-Za-z0-9_-]*$`](https://regex101.com/?regex=%5E%5BA-Za-z0-9_%5D%5BA-Za-z0-9_-%5D%2A%24) |  | Name of the executable. |
-| package | `string` |  | [`^[A-Za-z_][A-Za-z0-9_]*$`](https://regex101.com/?regex=%5E%5BA-Za-z_%5D%5BA-Za-z0-9_%5D%2A%24) | `"cli"` | The package the generated CLI project is defined in.<br />Defaults to `cli`. |
+| package | `string` |  | [`^[A-Za-z_][A-Za-z0-9_]*$`](https://regex101.com/?regex=%5E%5BA-Za-z_%5D%5BA-Za-z0-9_%5D%2A%24) | `"cli"` | The package that contains the CLI module.<br />Defaults to `cli`. |
 | interrupt_exit_code | `integer` |  | integer |  | The exit code to return when an interrupt signal (SIGINT or SIGTERM) is received |
 | root_environment_var | `string` |  | string |  | Environment variable prefix |
 | description | `string` |  | string |  | A human-readable description.<br />Multiline YAML descriptions using `\|` are supported. |
@@ -404,7 +418,7 @@ generated from the tool documentation and repository metadata.
 
 ## distribute_oci
 
-Configuration for publishing multi-architecture OCI images for the generated CLI.
+Configuration for publishing multi-architecture OCI images for the CLI.
 OCI images are useful for CI integration, reproducible builds, and users who prefer not to install the tool locally.
 OCI image publication currently targets GitHub Container Registry for GitHub-hosted repositories.
 
@@ -436,7 +450,7 @@ generated documentation, and CLI deprecation warnings.
 
 ## summary_destination
 
-Built-in destinations supported by generated CLI summaries.
+Built-in destinations for CLI summaries.
 
 #### Type: `string`
 
@@ -479,8 +493,8 @@ An CLI function
 | deprecation_notice | `object` |  | [deprecation_notice](#deprecation_notice) |  |  |  |
 | operands | `boolean` |  | boolean |  | `false` | Allow the use of positional operands specified after '--' in a POSIX fashion |
 | callCloud | `boolean` |  | boolean |  | `false` | Whether the function needs to call the Arm Cloud hosted online services.<br />When enabled, default API key and host arguments are injected only if they are not explicitly defined. |
-| with_summary | `boolean` |  | boolean |  |  | Whether the command should support writing a human-readable execution summary.<br />When enabled, the generated CLI injects `--summary` and `--summary-file` flags,<br />the generated wrapper exposes a summary-aware implementation binding, and the<br />default wrapper implementation creates the requested summary logger before<br />calling that summary-aware implementation.<br />When omitted, this defaults to `true` for commands that have a generated GitHub<br />Action and `false` otherwise. |
-| with_result | `boolean` |  | boolean |  | `false` | Whether the command should expose machine-readable result output.<br />When enabled, the generated CLI injects `--output-format` and `--output-file` flags,<br />the generated wrapper exposes additional `WithResult` implementation bindings,<br />and the generated output layer renders human, JSON, or YAML result output as<br />selected at runtime.<br />When omitted, this defaults to `false`. |
+| with_summary | `boolean` |  | boolean |  |  | Whether the command should support writing a human-readable execution summary.<br />When enabled, the CLI provides `--summary` and `--summary-file` flags,<br />the generated wrapper exposes a summary-aware implementation binding, and the<br />default wrapper implementation creates the requested summary logger before<br />calling that summary-aware implementation.<br />When omitted, this defaults to `true` for commands that have a generated GitHub<br />Action and `false` otherwise. |
+| with_result | `boolean` |  | boolean |  | `false` | Whether the command should expose machine-readable result output.<br />When enabled, the CLI provides `--output-format` and `--output-file` flags,<br />the generated wrapper exposes additional `WithResult` implementation bindings,<br />and the generated output layer renders human, JSON, or YAML result output as<br />selected at runtime.<br />When omitted, this defaults to `false`. |
 | silenceUsage | `boolean` |  | boolean |  | `false` | Whether to silence usage when an error occurs. |
 | hidden | `boolean` |  | boolean |  | `false` | Whether this function is hidden and should NOT show up in the list of available commands. |
 | no_action | `boolean` |  | boolean |  | `false` | Whether to skip generating the GitHub Action wrapper for this command |

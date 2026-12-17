@@ -7,7 +7,6 @@ import (
 	"context"
 	"crypto/sha256"
 	"fmt"
-	"os"
 	"path"
 	"regexp"
 	"slices"
@@ -16,19 +15,77 @@ import (
 
 	"sigs.k8s.io/yaml"
 
-	"github.com/ARM-software/go-sdk-generator/generator/options"
-	"github.com/ARM-software/golang-utils/utils/collection"
-	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/field"
 	"github.com/ARM-software/golang-utils/utils/filesystem"
 	"github.com/ARM-software/golang-utils/utils/reflection"
 )
 
 var skillFuncMap = template.FuncMap{
-	"skillDescription":      skillDescription,
-	"runSkillName":          runSkillName,
-	"installSkillName":      installSkillName,
-	"githubActionSkillName": githubActionSkillName,
+	"skillDescription":       skillDescription,
+	"runSkillName":           runSkillName,
+	"agentCommandsSkillName": agentCommandsSkillName,
+	"installSkillName":       installSkillName,
+	"githubActionSkillName":  githubActionSkillName,
+	"toolSkillsInstallPath":  toolSkillsInstallPath,
+}
+
+func (d *DataModel) GenerateAgentCommand() bool {
+	return d.Specification.generateAgentCommand()
+}
+
+func (spec *SDKSpecification) generateAgentCommand() bool {
+	cli := spec.CommandLineCommands
+	return cli != nil && !slices.ContainsFunc(cli.Functions, func(command CliFunction) bool {
+		return strings.EqualFold(command.Name, "agent")
+	})
+}
+
+func (d *DataModel) EmbedAgentSkills() bool {
+	return d.Specification.embedAgentSkills()
+}
+
+func (spec *SDKSpecification) embedAgentSkills() bool {
+	return spec.Skills != nil && spec.Skills.Embed
+}
+
+func (d *DataModel) AgentSkillsSource() string {
+	source := ".agents/skills"
+	if d.Specification.Skills != nil && reflection.IsNotEmpty(d.Specification.Skills.SourcePath) {
+		source = d.Specification.Skills.SourcePath
+	}
+	return fmt.Sprintf("../../../%s", source) // from <cli module>/internal/agents
+}
+
+func (d *DataModel) AgentSkillsEnvPrefix() string {
+	cli := d.Specification.CommandLineCommands
+	prefix := field.OptionalString(cli.RootEnvironmentVar, "")
+	if reflection.IsEmpty(prefix) {
+		prefix = field.OptionalString(cli.Binary, d.Specification.PackageName)
+	}
+	return strings.ToUpper(strings.NewReplacer(".", "_", "-", "_").Replace(prefix)) + "_AGENT"
+}
+
+func (d *DataModel) AgentSkillsFollowSymlinksEnv() string {
+	return d.AgentSkillsEnvPrefix() + "_FOLLOW_SYMLINKS"
+}
+
+type agentCommand struct {
+	Name        string
+	Use         string
+	Description string
+}
+
+func (d *DataModel) AgentCommands() []agentCommand {
+	return []agentCommand{
+		{Name: "Init", Use: "install", Description: "Install skills into .agents/skills by copying bundled skills or linking package-installed skills"},
+		{Name: "List", Use: "list", Description: "List available skills"},
+		{Name: "Copy", Use: "copy", Description: "Copy available skills and their files into .agents/skills, without creating links"},
+		{Name: "Symlink", Use: "symlink", Description: "Create links in .agents/skills to package-installed skills only"},
+		{Name: "Sync", Use: "sync", Description: "Copy missing skills and refresh CLI-installed copies without pruning local skills"},
+		{Name: "Prompt", Use: "prompt", Description: "Print a skill catalogue for an agent prompt"},
+		{Name: "Render", Use: "render NAME", Description: "Print the named skill's SKILL.md"},
+		{Name: "Remove", Use: "remove NAME", Description: "Remove a named skill installed by this CLI"},
+	}
 }
 
 // SkillInfo is read from the rendered frontmatter, keeping documentation and
@@ -110,6 +167,10 @@ func installSkillName(binary string) string {
 	return normaliseSkillName(fmt.Sprintf("install-%s", binary))
 }
 
+func agentCommandsSkillName(binary string) string {
+	return normaliseSkillName(fmt.Sprintf("manage-%s-agent-skills", binary))
+}
+
 func githubActionSkillName(binary string) string {
 	return normaliseSkillName(fmt.Sprintf("using-%s-in-a-github-action", binary))
 }
@@ -129,6 +190,8 @@ func skillDescription(kind, binary string) string {
 		description = fmt.Sprintf("Install, upgrade, or troubleshoot the %s CLI. Use when setting up the tool or checking its installed version.", binary)
 	case "action":
 		description = fmt.Sprintf("Use %s in GitHub Actions. Use when writing workflows that install a release, build from source, or invoke the tool's generated actions.", binary)
+	case "agent":
+		description = fmt.Sprintf("Manage Agent Skills with the %s CLI. Use agent install to choose the install method, agent copy for independent copies, agent symlink to link only package-installed skills, and agent sync to add missing skills and refresh CLI-installed copies. Also covers listing, inspecting, and removing skills.", binary)
 	default:
 		description = fmt.Sprintf("Run and configure the %s CLI. Use when selecting commands, supplying arguments, configuring authentication, or interpreting tool output.", binary)
 	}
@@ -146,6 +209,9 @@ func (d *DataModel) SkillCatalogue() ([]SkillInfo, error) {
 		return nil, nil
 	}
 	files := []string{installSkillFile, cliSkillFile}
+	if d.GenerateAgentCommand() {
+		files = append(files, agentCommandsSkillFile)
+	}
 	if d.InstallAction != nil {
 		files = append(files, githubActionSkillFile)
 	}
@@ -206,6 +272,9 @@ func (t *templates) addAgentFiles(spec *SDKSpecification, outputDir string, acti
 	binary := field.OptionalString(spec.CommandLineCommands.Binary, "")
 	t.addStateFile(cliSkillFile, filesystem.FilePathJoin(localFs, outputDir, ".agents", "skills", runSkillName(binary), "SKILL.md"), true, true)
 	t.addStateFile(installSkillFile, filesystem.FilePathJoin(localFs, outputDir, ".agents", "skills", installSkillName(binary), "SKILL.md"), overwrite, true)
+	if spec.generateAgentCommand() {
+		t.addStateFile(agentCommandsSkillFile, filesystem.FilePathJoin(localFs, outputDir, ".agents", "skills", agentCommandsSkillName(binary), "SKILL.md"), true, true)
+	}
 	if len(actions) > 0 {
 		t.addStateFile(githubActionSkillFile, filesystem.FilePathJoin(localFs, outputDir, ".agents", "skills", githubActionSkillName(binary), "SKILL.md"), true, true)
 	}
@@ -218,89 +287,4 @@ func (t *templates) addSkillQualityFiles(outputDir string, onGitHub bool, overwr
 	if onGitHub {
 		t.addStateFile(skillsWorkflowFile, filesystem.FilePathJoin(localFs, outputDir, ".github", "workflows", "skills.yml"), overwrite, true)
 	}
-}
-
-// copyGoSDKGeneratorSkillsForEmbedding refreshes the generator's build-time
-// mirror after rendering its product skills. See guides/embedded-agent-skills.md.
-func copyGoSDKGeneratorSkillsForEmbedding(outputDir string, generated []string, overwriteRules *overwrite) ([]string, error) {
-	localFs := filesystem.GetGlobalFileSystem()
-	skillsRoot := filesystem.FilePathJoin(localFs, outputDir, ".agents", "skills")
-	if !localFs.Exists(skillsRoot) {
-		return generated, nil
-	}
-	skillPaths, err := discoverEmbeddedSkillFiles(localFs, skillsRoot)
-	if err != nil {
-		return generated, err
-	}
-	if overwriteRules != nil {
-		embeddedPaths := collection.Map(skillPaths, func(skillPath string) string {
-			return path.Join("generator/skills", skillPath)
-		})
-		overwriteRules.addGeneratedGroups(map[string][]string{options.OverwriteOptionsExcludeGroupsAgent.String(): embeddedPaths})
-	}
-	for _, skillPath := range skillPaths {
-		embeddedPath := filesystem.FilePathJoin(localFs, append([]string{outputDir, "generator", "skills"}, strings.Split(skillPath, "/")...)...)
-		if overwriteRules.shouldExclude(embeddedPath) {
-			generated = append(generated, embeddedPath)
-			continue
-		}
-		sourcePath := filesystem.FilePathJoin(localFs, append([]string{skillsRoot}, strings.Split(skillPath, "/")...)...)
-		if !localFs.Exists(sourcePath) {
-			continue
-		}
-		if err = copyEmbeddedSkillFile(localFs, sourcePath, embeddedPath); err != nil {
-			return generated, err
-		}
-		generated = append(generated, embeddedPath)
-	}
-	return generated, nil
-}
-
-// Each registered SKILL.md selects a complete directory, including resources.
-func discoverEmbeddedSkillFiles(localFs filesystem.FS, skillsRoot string) ([]string, error) {
-	var paths []string
-	for _, entry := range embeddedAgentSkillPaths {
-		root := filesystem.FilePathJoin(localFs, skillsRoot, path.Dir(entry))
-		if !localFs.Exists(root) {
-			continue
-		}
-		err := localFs.Walk(root, func(name string, info os.FileInfo, walkErr error) error {
-			if walkErr != nil {
-				return walkErr
-			}
-			if info.Mode().IsRegular() {
-				relative, relErr := localFs.ConvertToRelativePath(skillsRoot, name)
-				if relErr != nil {
-					return relErr
-				}
-				paths = append(paths, filesystem.FilePathToSlash(localFs, relative[0]))
-			}
-			return nil
-		})
-		if err != nil {
-			return nil, err
-		}
-	}
-	return paths, nil
-}
-
-func copyEmbeddedSkillFile(localFs filesystem.FS, sourcePath, embeddedPath string) error {
-	skill, err := localFs.ReadFile(sourcePath)
-	if err != nil {
-		return commonerrors.WrapErrorf(commonerrors.ErrUnexpected, err, "could not read tool-related skill %q", sourcePath)
-	}
-	embeddedDir := filesystem.FilePathDir(localFs, embeddedPath)
-	if !localFs.Exists(embeddedDir) {
-		if err = localFs.MkDirAll(embeddedDir, 0755); err != nil {
-			return commonerrors.WrapErrorf(commonerrors.ErrUnexpected, err, "could not create %q", embeddedDir)
-		}
-	}
-	info, err := localFs.Stat(sourcePath)
-	if err != nil {
-		return err
-	}
-	if err = localFs.WriteFile(embeddedPath, skill, info.Mode().Perm()); err != nil {
-		return commonerrors.WrapErrorf(commonerrors.ErrUnexpected, err, "could not write embedded skill %q", embeddedPath)
-	}
-	return nil
 }

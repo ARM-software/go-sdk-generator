@@ -1,6 +1,8 @@
 bitbucket.org/creachadair/stringset v0.0.9/go.mod h1:t+4WcQ4+PXTa8aQdNKe40ZP6iwesoMFWAxPGd3UGjyY=
 charm.land/lipgloss/v2 v2.0.0-beta.3.0.20251106193318-19329a3e8410 h1:D9PbaszZYpB4nj+d6HTWr1onlmlyuGVNfL9gAi8iB3k=
 charm.land/lipgloss/v2 v2.0.0-beta.3.0.20251106193318-19329a3e8410/go.mod h1:1qZyvvVCenJO2M1ac2mX0yyiIZJoZmDM4DG4s0udJkU=
+github.com/ARM-software/golang-utils/utils/agent/skills v1.178.0 h1:w0c/+2q+QUCZWiNpXkuKMojILN4D7V/qsPE1N4cXclw=
+github.com/ARM-software/golang-utils/utils/agent/skills v1.178.0/go.mod h1:dMNHT1mQ2bcv6z7mZ0/djqC2cxvk9varM542TG/QSMA=
 github.com/ARM-software/golang-utils/utils/charset v1.178.0 h1:8U3c4cDh6zRdN6zyia7jTdp7w2vEdu+uKagbleKXxBI=
 github.com/ARM-software/golang-utils/utils/charset v1.178.0/go.mod h1:oakg7lQzTAZGAn7YCfHZD9EufIcnQ8AiYyomT3gqm84=
 github.com/ARM-software/golang-utils/utils/collection v1.178.0 h1:B2mCJzojVLvpoKMfh6KANw1bnNJVnv4zN6DqLfolGvE=
@@ -65,6 +67,8 @@ github.com/ARM-software/golang-utils/utils/serialisation v1.178.0 h1:VbqJGjgsy/x
 github.com/ARM-software/golang-utils/utils/serialisation v1.178.0/go.mod h1:D/iIlJnx+FOLUjMU0SkvojqvxOWhCqOOh+sdcxYOq1A=
 github.com/ARM-software/golang-utils/utils/serialisation/maps/testing v1.178.0 h1:zJK8zdLQdXABMDhEqyEoIaRjUdxZ6IH1731bTdcHLps=
 github.com/ARM-software/golang-utils/utils/serialisation/maps/testing v1.178.0/go.mod h1:q9UmdaLvog1QR1lgJfdQQyMFkULkfYQ2xFum8TqeID4=
+github.com/ARM-software/golang-utils/utils/serialisation/yaml/frontmatter v1.178.0 h1:7bQHEEdituConWVlgyg6t2wJffVXHL45yLqOPw6+wgg=
+github.com/ARM-software/golang-utils/utils/serialisation/yaml/frontmatter v1.178.0/go.mod h1:BBjZpKw6S2yin6SW+a1Hfoa1XBIn8Wutw8bUTNPxXuI=
 github.com/ARM-software/golang-utils/utils/strings v1.178.0 h1:IYBMq8P4SCvCkBSFa0+Q5no6rcrqD2TahrmU627C/X0=
 github.com/ARM-software/golang-utils/utils/strings v1.178.0/go.mod h1:0KbpAuLbhtJyYXv8Kj4h2JwZKsJKk01qY+BlR16Hin4=
 github.com/ARM-software/golang-utils/utils/strings/casing v1.178.0 h1:nxbR3psL2qNL40DeYVeEunb+YgFbcJsH+JAAeD50bCw=

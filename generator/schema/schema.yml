@@ -140,6 +140,8 @@ properties:
       - main_module
       - interface
       - global_configuration
+    dependentRequired:
+      skills: [command_line_commands]
     properties:
       package_name:
         type: string
@@ -206,6 +208,8 @@ properties:
         $ref: "#/$defs/interface"
       command_line_commands:
         $ref: "#/$defs/command_line_commands"
+      skills:
+        $ref: "#/$defs/skills"
       global_configuration:
         description: |
           Global configuration fields shared across the generated SDK and CLI.
@@ -411,6 +415,20 @@ $defs:
         items:
           $ref: "#/$defs/interface_method"
     additionalProperties: false
+  skills:
+    description: Agent Skills settings for the CLI.
+    type: object
+    properties:
+      embed:
+        type: boolean
+        default: false
+        description: Embed the source skills and their resources in the CLI binary after running go generate in the CLI module.
+      source_path:
+        type: string
+        default: .agents/skills
+        pattern: '^[A-Za-z0-9_.-]*[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_.-]*[A-Za-z0-9_-][A-Za-z0-9_.-]*)*$'
+        description: Project-root-relative directory containing the skills to embed, using forward slashes.
+    additionalProperties: false
   command_line_commands:
     description: A CLI command
     type: object
@@ -426,7 +444,7 @@ $defs:
         default: cli
         pattern: *x-generated-package-segment-pattern
         description: |
-          The package the generated CLI project is defined in.
+          The package that contains the CLI module.
           Defaults to `cli`.
       interrupt_exit_code:
         type: integer
@@ -906,7 +924,7 @@ $defs:
   distribute_oci:
     type: object
     description: |
-      Configuration for publishing multi-architecture OCI images for the generated CLI.
+      Configuration for publishing multi-architecture OCI images for the CLI.
       OCI images are useful for CI integration, reproducible builds, and users who prefer not to install the tool locally.
       OCI image publication currently targets GitHub Container Registry for GitHub-hosted repositories.
     required:
@@ -954,7 +972,7 @@ $defs:
     additionalProperties: false
   summary_destination:
     title: SummaryDestination
-    description: Built-in destinations supported by generated CLI summaries.
+    description: Built-in destinations for CLI summaries.
     type: string
     enum:
       - file
@@ -1077,7 +1095,7 @@ $defs:
         type: boolean
         description: |
           Whether the command should support writing a human-readable execution summary.
-          When enabled, the generated CLI injects `--summary` and `--summary-file` flags,
+          When enabled, the CLI provides `--summary` and `--summary-file` flags,
           the generated wrapper exposes a summary-aware implementation binding, and the
           default wrapper implementation creates the requested summary logger before
           calling that summary-aware implementation.
@@ -1087,7 +1105,7 @@ $defs:
         type: boolean
         description: |
           Whether the command should expose machine-readable result output.
-          When enabled, the generated CLI injects `--output-format` and `--output-file` flags,
+          When enabled, the CLI provides `--output-format` and `--output-file` flags,
           the generated wrapper exposes additional `WithResult` implementation bindings,
           and the generated output layer renders human, JSON, or YAML result output as
           selected at runtime.

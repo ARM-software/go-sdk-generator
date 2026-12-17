@@ -8,6 +8,7 @@ tool github.com/dmarkham/enumer
 
 require (
 	github.com/ARM-software/go-sdk-generator/generator v0.59.2
+	github.com/ARM-software/golang-utils/utils/agent/skills v1.178.0
 	github.com/ARM-software/golang-utils/utils/collection v1.178.0
 	github.com/ARM-software/golang-utils/utils/commonerrors v1.178.0
 	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.178.0
@@ -20,6 +21,7 @@ require (
 	github.com/ARM-software/golang-utils/utils/logs/annotations v1.178.0
 	github.com/ARM-software/golang-utils/utils/logs/summary v1.178.0
 	github.com/ARM-software/golang-utils/utils/parallelisation v1.178.0
+	github.com/ARM-software/golang-utils/utils/platform v1.178.0
 	github.com/ARM-software/golang-utils/utils/reflection v1.178.0
 	github.com/ARM-software/golang-utils/utils/semver v1.178.0
 	github.com/ARM-software/golang-utils/utils/serialisation v1.178.0
@@ -43,12 +45,12 @@ require (
 	github.com/ARM-software/golang-utils/utils/keyring v1.178.0 // indirect
 	github.com/ARM-software/golang-utils/utils/logs/logrimp v1.178.0 // indirect
 	github.com/ARM-software/golang-utils/utils/maps v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/platform v1.178.0 // indirect
 	github.com/ARM-software/golang-utils/utils/proc v1.178.0 // indirect
 	github.com/ARM-software/golang-utils/utils/ptr v1.178.0 // indirect
 	github.com/ARM-software/golang-utils/utils/resource v1.178.0 // indirect
 	github.com/ARM-software/golang-utils/utils/safecast v1.178.0 // indirect
 	github.com/ARM-software/golang-utils/utils/safeio v1.178.0 // indirect
+	github.com/ARM-software/golang-utils/utils/serialisation/yaml/frontmatter v1.178.0 // indirect
 	github.com/ARM-software/golang-utils/utils/strings v1.178.0 // indirect
 	github.com/ARM-software/golang-utils/utils/strings/casing v1.178.0 // indirect
 	github.com/ARM-software/golang-utils/utils/subprocess/command v1.178.0 // indirect

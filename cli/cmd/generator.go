@@ -8,13 +8,9 @@ package cmd
 
 import (
 	"context"
-	"os"
-	"os/signal"
-	"syscall"
 
 	"github.com/spf13/cobra"
 
-	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	configUtils "github.com/ARM-software/golang-utils/utils/config"
 	"github.com/ARM-software/golang-utils/utils/field"
 	"github.com/ARM-software/golang-utils/utils/semver"
@@ -23,7 +19,6 @@ import (
 )
 
 const (
-	agentInitArg                      = "init"
 	generateInputArg                  = "input"
 	generateOutputArg                 = "output"
 	generateOverwriteEnabledArg       = "overwrite"
@@ -36,36 +31,15 @@ const (
 	generateTargetedGoArg             = "go-version"
 )
 
-func addInterruptHandlerToContext(ctx context.Context) (cancellableCtx context.Context, cancel context.CancelCauseFunc) {
-	var cause error
-	cancellableCtx, cancel = context.WithCancelCause(ctx)
-	end := make(chan error, 1)
-	go func() {
-		// Waits for a user interrupt or SIGTERM or expired/cancelled context
-		shutdown := make(chan os.Signal, 1)
-		signal.Notify(shutdown, syscall.SIGINT, syscall.SIGTERM, os.Interrupt)
-		for wait := true; wait; {
-			select {
-			case s := <-shutdown:
-				cause = commonerrors.Newf(commonerrors.ErrInterrupted, "received signal '%v'", s)
-				wait = false
-			case <-ctx.Done():
-				wait = false
-			}
-		}
-
-		cancel(cause)
-		close(end)
-	}()
-	return
-}
-
 var generateCmd = &cobra.Command{
 	Use:   "generate",
 	Short: "Generate tool/project scaffolding. Run `go mod tidy` afterwards to resolve the generated module dependencies, then run `go generate ./...` to execute any generated code-generation directives inside the new project.",
 	Long:  "Generate tool/project scaffolding. Run `go mod tidy` afterwards to resolve the generated module dependencies, then run `go generate ./...` to execute any generated code-generation directives inside the new project.",
 	RunE: func(cmd *cobra.Command, _ []string) (err error) {
-		ctx := context.Background()
+		ctx := cmd.Context()
+		if err := context.Cause(ctx); err != nil {
+			return err
+		}
 
 		var generateCfg config.GenerateConfiguration
 		cfgLoadOptions := []configUtils.LoadingOption{
@@ -78,9 +52,6 @@ var generateCmd = &cobra.Command{
 			return
 		}
 
-		cancellableCtx, cancel := addInterruptHandlerToContext(ctx)
-		defer cancel(nil)
-
 		logger, annotationLogger, err := generator.ResolveRuntimeLoggerAndAnnotations(generateCfg.Logger, generateCfg.LoggerFile, generateCfg.Annotation, "Generate")
 
 		if err != nil {
@@ -90,13 +61,12 @@ var generateCmd = &cobra.Command{
 			_ = logger.Close()
 		}()
 
-		cliVersion, err := semver.DetermineEmbeddedVersion(cancellableCtx, &embeddedFS, nil)
+		cliVersion, err := semver.DetermineEmbeddedVersion(ctx, &embeddedFS, nil)
 		if err == nil {
 			generateCfg.ToolVersion = field.ToOptionalString(cliVersion)
 		}
-		err = generator.WrapGenerateWithSummaryAndAnnotations(cancellableCtx, annotationLogger, &generateCfg)
+		err = generator.WrapGenerateWithSummaryAndAnnotations(ctx, annotationLogger, &generateCfg)
 		if err != nil {
-			cancel(nil)
 			return
 		}
 
@@ -109,7 +79,10 @@ var schemaCmd = &cobra.Command{
 	Short: "Run `go-sdk-generator schema` to dump the embedded manifest schema as JSON for agents and other tooling",
 	Long:  "Run `go-sdk-generator schema` to dump the embedded manifest schema as JSON for agents and other tooling",
 	RunE: func(cmd *cobra.Command, _ []string) (err error) {
-		ctx := context.Background()
+		ctx := cmd.Context()
+		if err := context.Cause(ctx); err != nil {
+			return err
+		}
 
 		var schemaCfg config.SchemaConfiguration
 		cfgLoadOptions := []configUtils.LoadingOption{
@@ -122,9 +95,6 @@ var schemaCmd = &cobra.Command{
 			return
 		}
 
-		cancellableCtx, cancel := addInterruptHandlerToContext(ctx)
-		defer cancel(nil)
-
 		logger, annotationLogger, err := generator.ResolveRuntimeLoggerAndAnnotations(schemaCfg.Logger, schemaCfg.LoggerFile, schemaCfg.Annotation, "Schema")
 
 		if err != nil {
@@ -134,57 +104,12 @@ var schemaCmd = &cobra.Command{
 			_ = logger.Close()
 		}()
 
-		cliVersion, err := semver.DetermineEmbeddedVersion(cancellableCtx, &embeddedFS, nil)
+		cliVersion, err := semver.DetermineEmbeddedVersion(ctx, &embeddedFS, nil)
 		if err == nil {
 			schemaCfg.ToolVersion = field.ToOptionalString(cliVersion)
 		}
-		err = generator.WrapSchemaWithAnnotations(cancellableCtx, annotationLogger, &schemaCfg)
+		err = generator.WrapSchemaWithAnnotations(ctx, annotationLogger, &schemaCfg)
 		if err != nil {
-			cancel(nil)
-			return
-		}
-
-		return
-	},
-}
-
-var agentCmd = &cobra.Command{
-	Use:   "agent",
-	Short: "Run `go-sdk-generator agent --init` to initialise the repo skills under .agents/skills",
-	Long:  "Run `go-sdk-generator agent --init` to initialise the repo skills under .agents/skills",
-	RunE: func(cmd *cobra.Command, _ []string) (err error) {
-		ctx := context.Background()
-
-		var agentCfg config.AgentConfiguration
-		cfgLoadOptions := []configUtils.LoadingOption{
-			configUtils.WithEnvVarPrefix(config.App),
-			configUtils.WithDefaultConfiguration(config.DefaultAgentConfiguration()),
-			configUtils.WithViperSession(viperSession),
-		}
-		err = configUtils.LoadUsing(&agentCfg, cfgLoadOptions...)
-		if err != nil {
-			return
-		}
-
-		cancellableCtx, cancel := addInterruptHandlerToContext(ctx)
-		defer cancel(nil)
-
-		logger, annotationLogger, err := generator.ResolveRuntimeLoggerAndAnnotations(agentCfg.Logger, agentCfg.LoggerFile, agentCfg.Annotation, "Agent")
-
-		if err != nil {
-			return
-		}
-		defer func() {
-			_ = logger.Close()
-		}()
-
-		cliVersion, err := semver.DetermineEmbeddedVersion(cancellableCtx, &embeddedFS, nil)
-		if err == nil {
-			agentCfg.ToolVersion = field.ToOptionalString(cliVersion)
-		}
-		err = generator.WrapAgentWithAnnotations(cancellableCtx, annotationLogger, &agentCfg)
-		if err != nil {
-			cancel(nil)
 			return
 		}
 
@@ -203,10 +128,8 @@ func init() {
 	generateCmd.Flags().String(generateSummaryArg, "", "Write a human-readable summary to the selected destination. Allowed values: file, github, output, none.")
 	generateCmd.Flags().String(generateSummaryFileArg, "", "Path to the summary file when summary is set to file")
 	generateCmd.Flags().StringP(generateTargetedGoArg, "g", "", "targeted go version for the tool")
-	agentCmd.Flags().Bool(agentInitArg, false, "install the embedded skills into the current repository")
 
 	_ = configUtils.BindFlagToEnv(viperSession, config.App, "go_version", generateCmd.Flags().Lookup(generateTargetedGoArg))
-	_ = configUtils.BindFlagToEnv(viperSession, config.App, "init", agentCmd.Flags().Lookup(agentInitArg))
 	_ = configUtils.BindFlagToEnv(viperSession, config.App, "input", generateCmd.Flags().Lookup(generateInputArg))
 	_ = configUtils.BindFlagToEnv(viperSession, config.App, "output", generateCmd.Flags().Lookup(generateOutputArg))
 	_ = configUtils.BindFlagToEnv(viperSession, config.App, "overwrite_enabled", generateCmd.Flags().Lookup(generateOverwriteEnabledArg))
@@ -219,5 +142,6 @@ func init() {
 
 	rootCmd.AddCommand(generateCmd)
 	rootCmd.AddCommand(schemaCmd)
-	rootCmd.AddCommand(agentCmd)
+	registerAgentCommands()
+	rootCmd.AddCommand(builtInAgentCmd)
 }

@@ -131,20 +131,23 @@ def main():
         if expected not in build:
             raise ValueError(f"Expected agent-skills-validator {VALIDATOR_VERSION}; see guides/agent-skills.md")
     unique = {}
+    embedded = []
     for skill in skills:
         run([args.validator, "validate", str(skill)])
         info = metadata(skill)
         name = info["name"]
         check_resources(skill)
-        if name in unique:
-            # The generator embeds a build-time mirror of its public product skills.
-            # Check exact parity instead of treating that build input as a second skill.
-            canonical = root / ".agents" / "skills" / name
-            embedded = root / "generator" / "skills" / name
-            if {skill, unique[name]} != {canonical, embedded} or inventory(skill) != inventory(unique[name]):
-                raise ValueError(f"Duplicate skill {name}: {unique[name]} and {skill}")
+        parts = skill.relative_to(root).parts
+        if len(parts) == 5 and parts[1:4] == ("internal", "agents", "skills") and (skill.parent / ".keep").is_file():
+            embedded.append((name, skill))
             continue
+        if name in unique:
+            raise ValueError(f"Duplicate skill {name}: {unique[name]} and {skill}")
         unique[name] = skill
+    for name, skill in embedded:
+        source = unique.get(name)
+        if not source or metadata(source).get("metadata", {}).get("scope") != "tool" or inventory(skill) != inventory(source):
+            raise ValueError(f"{skill}: embedded skill must match a tool-scoped source skill")
     if args.install:
         with tempfile.TemporaryDirectory(prefix="skills-check-") as tmp:
             work = Path(tmp)

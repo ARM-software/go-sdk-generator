@@ -3,7 +3,7 @@ Copyright (C) 2026-2026 Arm Limited or its affiliates and Contributors. All righ
 SPDX-License-Identifier: Apache-2.0
 -->
 
-# Secret management in generated CLI tools
+# Secret management in the CLI
 
 Use this guide when a [manifest](write-a-manifest.md) defines CLI configuration containing tokens, passwords or other secret strings. The generator can provide a separate `credentials` command for storing those values in the system keyring where supported.
 

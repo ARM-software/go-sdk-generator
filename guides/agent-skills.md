@@ -6,6 +6,8 @@ SPDX-License-Identifier: Apache-2.0
 
 Start with [Agent Skills in DOCUMENTATION.md](https://github.com/ARM-software/go-sdk-generator/blob/main/DOCUMENTATION.md#agent-skills) for this project's catalogue, installation commands and package location. Skills teach agents how to use a tool; they complement the binary, SDK and CLI documentation.
 
+For examples of installing skills for a coding agent or supplying instructions to a workflow that builds its own prompts, see [Use Agent Skills in agentic workflows](agent-workflows.md).
+
 ## Agent-specific setup
 
 The Skills CLI is the recommended cross-agent installer. Use `--agent` to select a tool. Native alternatives below use actual skill directories; no plugin or marketplace manifest is required. Copy the **complete** skill directory, not just `SKILL.md`. After installing or changing configuration, reload skills or restart the agent.
@@ -159,12 +161,12 @@ Add handwritten skills and their supporting files under `.agents/skills/`; DEB/R
 If you already have Go SDK Generator installed, run this from a target project:
 
 ```sh
-go-sdk-generator agent --init
+go-sdk-generator agent install
 ```
 
-This installs its three embedded install, usage and GitHub Action skills into `.agents/skills/` without network access or Node.js. Re-running after upgrading the binary refreshes those files and overwrites matching local copies. For additional handwritten skills, including manifest authoring, use the full repository or DEB/RPM package collection. `metadata.scope` does not currently select which skills are embedded.
+This copies bundled skills marked `metadata.scope: "tool"` into `.agents/skills/` without network access or Node.js. The legacy `agent --init` spelling runs the same installer. After upgrading the binary, use `agent sync` to refresh copies the CLI manages. Contributor skills are available from the repository or the DEB/RPM package collection.
 
-See [Embedded Agent Skills](embedded-agent-skills.md) for the source-to-binary lifecycle, the purpose of `generator/skills/`, overwrite rules, and how to rebuild and verify `agent --init` after changing a skill.
+See [Embedded Agent Skills](embedded-agent-skills.md) for the source-to-binary lifecycle and how to rebuild and verify `agent install` after changing a skill.
 
 ## Discoverability and registries
 

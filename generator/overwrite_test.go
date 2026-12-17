@@ -166,7 +166,7 @@ func TestOverwriteExclusionGroupsUseExactOutputs(t *testing.T) {
 		"sdk":                {"generator/generator.go", "generator/interfaces.go", "generator/config/generator.go", "generator/options/generator.go", "generator/options/enums.go"},
 		"readme":             {"README.md"},
 		"project":            {"pyproject.toml", ".github/CODEOWNERS", ".github/dependabot.yml", ".gitattributes"},
-		"agent":              {"agent.md", ".github/copilot-instructions.md", ".agents/skills/run-go-sdk-generator/SKILL.md", "generator/skills/run-go-sdk-generator/SKILL.md"},
+		"agent":              {"agent.md", ".github/copilot-instructions.md", ".agents/skills/run-go-sdk-generator/SKILL.md", ".agents/skills/manage-go-sdk-generator-agent-skills/SKILL.md"},
 	} {
 		t.Run(group, func(t *testing.T) {
 			m, err := newOverwrite(root, options.WithExcludeGroups([]string{group}))
@@ -333,7 +333,7 @@ func TestOverwriteExclusionsPreventNewProtectedAndDirectOutputs(t *testing.T) {
 	localFs := filesystem.GetGlobalFileSystem()
 	cfg := config.DefaultSDKGeneratorManagerConfiguration()
 	cfg.Input, cfg.Output = "../generate.yml", t.TempDir()
-	files := []string{"cli/cmd/module.properties", "generator/options/generator.go", "actions/generate/action.yml", ".qlty/qlty.toml", ".gitattributes", "generator/skills/run-go-sdk-generator/SKILL.md"}
+	files := []string{"cli/cmd/module.properties", "generator/options/generator.go", "actions/generate/action.yml", ".qlty/qlty.toml", ".gitattributes", ".agents/skills/run-go-sdk-generator/SKILL.md"}
 	require.NoError(t, Generate(context.Background(), nil, cfg, options.WithExcludeFiles(files)))
 	for _, file := range files {
 		_, err := localFs.Stat(filesystem.FilePathJoin(localFs, cfg.Output, filesystem.FilePathFromSlash(localFs, file)))

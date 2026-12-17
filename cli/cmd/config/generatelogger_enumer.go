@@ -10,11 +10,11 @@ import (
 	"strings"
 )
 
-const _GenerateLoggerName = "consoleplainrichjsonquietfilenonecustom"
+const _GenerateLoggerName = "consoleplainrichjsonquietfilenonecustomstderr"
 
-var _GenerateLoggerIndex = [...]uint8{0, 7, 12, 16, 20, 25, 29, 33, 39}
+var _GenerateLoggerIndex = [...]uint8{0, 7, 12, 16, 20, 25, 29, 33, 39, 45}
 
-const _GenerateLoggerLowerName = "consoleplainrichjsonquietfilenonecustom"
+const _GenerateLoggerLowerName = "consoleplainrichjsonquietfilenonecustomstderr"
 
 func (i GenerateLogger) String() string {
 	if i < 0 || i >= GenerateLogger(len(_GenerateLoggerIndex)-1) {
@@ -35,9 +35,10 @@ func _GenerateLoggerNoOp() {
 	_ = x[GenerateLoggerFile-(5)]
 	_ = x[GenerateLoggerNone-(6)]
 	_ = x[GenerateLoggerCustom-(7)]
+	_ = x[GenerateLoggerSTDERR-(8)]
 }
 
-var _GenerateLoggerValues = []GenerateLogger{GenerateLoggerConsole, GenerateLoggerPlain, GenerateLoggerRich, GenerateLoggerJSON, GenerateLoggerQuiet, GenerateLoggerFile, GenerateLoggerNone, GenerateLoggerCustom}
+var _GenerateLoggerValues = []GenerateLogger{GenerateLoggerConsole, GenerateLoggerPlain, GenerateLoggerRich, GenerateLoggerJSON, GenerateLoggerQuiet, GenerateLoggerFile, GenerateLoggerNone, GenerateLoggerCustom, GenerateLoggerSTDERR}
 
 var _GenerateLoggerNameToValueMap = map[string]GenerateLogger{
 	_GenerateLoggerName[0:7]:   GenerateLoggerConsole,
@@ -48,6 +49,7 @@ var _GenerateLoggerNameToValueMap = map[string]GenerateLogger{
 	_GenerateLoggerName[25:29]: GenerateLoggerFile,
 	_GenerateLoggerName[29:33]: GenerateLoggerNone,
 	_GenerateLoggerName[33:39]: GenerateLoggerCustom,
+	_GenerateLoggerName[39:45]: GenerateLoggerSTDERR,
 }
 
 var _GenerateLoggerLowerNameToValueMap = map[string]GenerateLogger{
@@ -59,6 +61,7 @@ var _GenerateLoggerLowerNameToValueMap = map[string]GenerateLogger{
 	_GenerateLoggerLowerName[25:29]: GenerateLoggerFile,
 	_GenerateLoggerLowerName[29:33]: GenerateLoggerNone,
 	_GenerateLoggerLowerName[33:39]: GenerateLoggerCustom,
+	_GenerateLoggerLowerName[39:45]: GenerateLoggerSTDERR,
 }
 
 var _GenerateLoggerNames = []string{
@@ -70,6 +73,7 @@ var _GenerateLoggerNames = []string{
 	_GenerateLoggerName[25:29],
 	_GenerateLoggerName[29:33],
 	_GenerateLoggerName[33:39],
+	_GenerateLoggerName[39:45],
 }
 
 // GenerateLoggerString retrieves an enum value from the enum constants string name.

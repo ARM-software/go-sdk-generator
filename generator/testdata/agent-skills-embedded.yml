@@ -1,0 +1,21 @@
+specification:
+  package_name: workspace-inspector
+  main_module: inspector
+  name: Workspace Inspector
+  description: Inspect a local development workspace.
+  licence: Apache-2.0
+  conf_file: settings.yml
+  interface:
+    methods: []
+  global_configuration: []
+  command_line_commands:
+    binary: workspace-inspector
+    description: Inspect a local development workspace.
+    root_environment_var: WORKSPACE_INSPECTOR
+    no_actions: true
+    functions:
+      - name: Inspect
+        description: Inspect the current workspace.
+        configuration: []
+  skills:
+    embed: true

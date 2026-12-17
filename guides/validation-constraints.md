@@ -21,7 +21,7 @@ adapted to the generator's parameter model, Go types and CLI behaviour. The
 [manifest schema](https://github.com/ARM-software/go-sdk-generator/blob/main/generator/schema/schema.yml)
 defines the supported syntax; the mapping and references below explain its origins.
 
-**Generated CLI configuration is validated on load, so it fails fast.** At the
+**The CLI validates configuration on load, so it fails fast.** At the
 start of command execution, the loader resolves configuration sources and validates
 the effective values before invoking the command implementation or underlying
 manager logic. Invalid values supplied through flags, environment variables or
