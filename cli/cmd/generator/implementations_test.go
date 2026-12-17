@@ -38,6 +38,32 @@ func TestSchema(t *testing.T) {
 	assert.Equal(t, "SDK", schema["title"])
 }
 
+func TestGenerateReportsConfigurationFailure(t *testing.T) {
+	baseLogger, err := logs.NewPlainStringLogger()
+	require.NoError(t, err)
+	reporter, err := annotations.NewGitHubLogger(baseLogger)
+	require.NoError(t, err)
+	report, err := summary.NewInMemorySummaryLogger("generation-summary")
+	require.NoError(t, err)
+
+	cfg := config.DefaultGenerateConfiguration()
+	cfg.Input = "generate.yml"
+	cfg.Output = ""
+	cfg.TargetedGo = "1.27.3"
+	cfg.ToolVersion = field.ToOptionalString("0.59.2")
+	err = GenerateWithSummaryAndAnnotations(t.Context(), reporter, report, cfg)
+	require.Error(t, err)
+
+	assert.Contains(t, report.GetSummary(), "## SDK/Project generation")
+	assert.Contains(t, report.GetSummary(), "- Status: **Failed**")
+	assert.Contains(t, report.GetSummary(), "- Manifest: `generate.yml`")
+	assert.Contains(t, report.GetSummary(), "- Target Go version: `1.27.3`")
+	assert.Contains(t, report.GetSummary(), "- Generator version: `0.59.2`")
+	assert.Contains(t, report.GetSummary(), "**Error:** "+err.Error())
+	assert.Contains(t, baseLogger.GetLogContent(), "::error")
+	assert.Contains(t, baseLogger.GetLogContent(), `Failed to generate SDK/Project from "generate.yml"`)
+}
+
 func TestGenerateDefaultWrapperUsesSummaryBinding(t *testing.T) {
 	oldGenerateImplFunc := GenerateImplFunc
 	oldGenerateWithSummaryAndAnnotationsImplFunc := GenerateWithSummaryAndAnnotationsImplFunc

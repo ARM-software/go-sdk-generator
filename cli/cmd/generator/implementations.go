@@ -42,22 +42,38 @@ func GenerateWithSummaryAndAnnotations(ctx context.Context, logger annotations.I
 	gCfg.TargetedGoVersion = cfg.TargetedGo
 	gCfg.ToolVersion = cfg.ToolVersion
 	g, err := rootgenerator.NewSDKGenerator(gCfg)
-	if err != nil {
-		return
+	if err == nil {
+		err = rootgenerator.NewSDKGeneratorWithDelegate(g).Generate(ctx, logger, overwriteOptions(cfg)...)
 	}
-	err = rootgenerator.NewSDKGeneratorWithDelegate(g).Generate(ctx, logger, overwriteOptions(cfg)...)
+
+	status := "Succeeded"
+	detail := ""
 	if err != nil {
-		_ = summaryLogger.WriteStringF("Failed to generate SDK with `go-sdk-generator` %s from `%s` into `%s`: %s", toolVersion, cfg.Input, cfg.Output, err.Error())
-		_ = logger.WriteError(fmt.Sprintf("Failed to generate SDK with error: %v", err.Error()))
-		logger.LogError(fmt.Sprintf("Failed to generate SDK with error: %v\n", err.Error()))
-		return
+		status = "Failed"
+		detail = "\n\n**Error:** " + err.Error()
+	}
+	if summaryLogger != nil {
+		_ = summaryLogger.WriteStringF(
+			"## SDK/Project generation\n\n"+
+				"- Status: **%s**\n"+
+				"- Manifest: `%s`\n"+
+				"- Output: `%s`\n"+
+				"- Target Go version: `%s`\n"+
+				"- Generator version: `%s`%s",
+			status, cfg.Input, cfg.Output, cfg.TargetedGo, toolVersion, detail,
+		)
 	}
 
 	if logger != nil {
-		_ = logger.WriteNotice(fmt.Sprintf("Successfully generated SDK with `go-sdk-generator` %s from `%s` into `%s`.", toolVersion, cfg.Input, cfg.Output))
+		if err != nil {
+			message := fmt.Sprintf("Failed to generate SDK/Project from %q: %v", cfg.Input, err)
+			_ = logger.WriteError(message)
+			logger.LogError(message)
+		} else {
+			_ = logger.WriteNotice(fmt.Sprintf("Generated SDK/Project from %q in %q.", cfg.Input, cfg.Output))
+		}
 	}
-	_ = summaryLogger.WriteStringF("Generated SDK with `go-sdk-generator` %s from `%s` into `%s`.", toolVersion, cfg.Input, cfg.Output)
-	return
+	return err
 }
 
 func overwriteOptions(cfg *config.GenerateConfiguration) []options.OverwriteOption {

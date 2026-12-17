@@ -21,7 +21,7 @@ The `generate` command writes a human-readable summary by default. Use `--summar
 go-sdk-generator generate -i generate.yml -o . --go-version 1.27.3 --summary=none
 ```
 
-CLI commands that support summaries accept the same value. Summary output is separate from normal logging (`--logger`) and machine-readable result output. For workflow usage, see [GitHub Actions summary settings](use-github-actions.md#control-summary-output).
+CLI commands that support summaries accept the same value. Summary output is separate from normal logging (`--logger`) and machine-readable result output. To add reporting to your own command, see [Define command summaries and annotations](command-reporting.md). For workflow usage, see [GitHub Actions summary settings](use-github-actions.md#control-summary-output).
 
 After generation, run these commands from each directory containing a generated `go.mod`:
 

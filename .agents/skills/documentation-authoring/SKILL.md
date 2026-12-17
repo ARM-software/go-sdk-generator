@@ -42,10 +42,11 @@ Skill reference example:
 2. For GitHub file links, use the existing `linkToFileOnGitHub` template helper. When the repository is not hosted on GitHub, use an explicit plain-text reference rather than inventing a host-specific URL or emitting an empty link.
 3. Regenerate the affected documentation with the built generator. Preserve unrelated handwritten documentation and configuration.
 4. Update the guide index when adding or renaming a guide. Keep catalogue descriptions sourced from skill metadata.
-5. Keep generator-specific notes and local CI behavior handwritten in this repository's files. Do not introduce package-name checks for `go-sdk-generator` in shared templates. If an existing generator-specific template branch is found, ask the user about its validity before changing it. Preserve handwritten customizations when regenerating generic sections.
+5. Keep generator-specific notes and local CI behaviour handwritten in this repository's files. Do not introduce package-name checks for `go-sdk-generator` in shared templates. If an existing generator-specific template branch is found, ask the user about its validity before changing it. Preserve handwritten customisations when regenerating generic sections.
 
 ## Review
 
+- Use British English in prose, for example `behaviour`, `catalogue`, `summarise` and `licence` as a noun. Keep established identifiers, command flags, frontmatter keys and quoted text as written.
 - Audit inline links, reference-style links, images and HTML links in all affected guides and skills.
 - Check that remaining relative links resolve within their published guide tree or installed skill directory.
 - Verify full links against actual repository paths and exact casing; retain working anchors.

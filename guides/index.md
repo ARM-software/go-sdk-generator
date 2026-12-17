@@ -20,6 +20,7 @@ SPDX-License-Identifier: Apache-2.0
 - [Generate and regenerate a project](generate-a-project.md): run generation, implement operations, and preserve handwritten work.
 - [Generate selected parts of a project](granular-generation.md): combine file and group selections with exclusions for granular regeneration.
 - [Use the GitHub Actions](use-github-actions.md): run generation in a workflow or install the binary for later steps.
+- [Define command summaries and annotations](command-reporting.md): report outcomes to people, surface CI diagnostics, and keep structured results separate.
 - [Check release licensing](licence-compliance.md): validate the packaged licence and record manually reviewed dependencies.
 - [Use Agent Skills in agentic workflows](agent-workflows.md): install project-local skills or feed a skill catalogue and selected instructions into a prompt-building workflow.
 - [Manage secrets in the CLI](secret-management.md): mark secret inputs, use keyring-backed commands and understand security boundaries.

@@ -388,6 +388,13 @@ Put configuration in command-specific `configuration` when it belongs to one ope
 
 Avoid promoting command-specific options to global scope just because several commands happen to use similar names.
 
+### Choose summary and result output per command
+
+- Set `with_summary: true` when people need a short report of what the command did. It exposes `--summary` and `--summary-file`. If omitted, it defaults to `true` for commands with a generated GitHub Action and `false` otherwise.
+- Set `with_result: true` when callers or workflows need to consume the command's data as JSON or YAML. It exposes `--output-format` and `--output-file` and defaults to `false`.
+
+You can enable both on the same command. These fields enable the output channels; the Go implementation defines the summary and returns the result data. See [Define command summaries and annotations](https://github.com/ARM-software/go-sdk-generator/blob/main/guides/command-reporting.md) for wiring and examples.
+
 ### Use bindings for structured subfields, not for everything
 
 Bindings are most useful when:

@@ -34,7 +34,7 @@ After upgrading the generator, run `go-sdk-generator agent sync` to refresh copi
 
 ## Regenerating the generator
 
-When dogfooding, preserve the customized README, SDK/CLI reference, skills guide, and local validation workflow. Generate into a temporary directory to review changes before applying them, or use exact file exclusions:
+When dogfooding, preserve the customised README, SDK/CLI reference, skills guide, and local validation workflow. Generate into a temporary directory to review changes before applying them, or use exact file exclusions:
 
 ```sh
 --exclude-files README.md,DOCUMENTATION.md,guides/agent-skills.md,.github/workflows/skills.yml
