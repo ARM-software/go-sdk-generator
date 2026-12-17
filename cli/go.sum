@@ -53,8 +53,8 @@ github.com/ARM-software/golang-utils/utils/reflection v1.178.0 h1:KS4ss+h7CNzspy
 github.com/ARM-software/golang-utils/utils/reflection v1.178.0/go.mod h1:EGKQPgTQWjG4F2EeF0NYyVmJjELhjhWnyjESSQ2ykKg=
 github.com/ARM-software/golang-utils/utils/resource v1.178.0 h1:xxW0WuvUifr2Nxk0Cq5IlKBP3ln+37NuALM2j8odFgs=
 github.com/ARM-software/golang-utils/utils/resource v1.178.0/go.mod h1:zkR14xzrXOZJ7tQrijTJAEtp8YrH+Bl0hHAUqLGwuk4=
-github.com/ARM-software/golang-utils/utils/retry v1.175.1 h1:JSpw1X9OKvobHJJA/aQsPVc+zmB1SR2U+KBZvzwJiqY=
-github.com/ARM-software/golang-utils/utils/retry v1.175.1/go.mod h1:Q6l2d4GSoQlNUxmScdU9r+0XGshM95J0blS+BUCT0LA=
+github.com/ARM-software/golang-utils/utils/retry v1.178.0 h1:0DOCoHfJqJJHMdhzyXWNUhGKCgcqRjWp5bjcYpoOITU=
+github.com/ARM-software/golang-utils/utils/retry v1.178.0/go.mod h1:Pc7jznnwh2iigKJ/Fw7BmLKCD0q0+TImqhbJalOlNa4=
 github.com/ARM-software/golang-utils/utils/safecast v1.178.0 h1:ACp8uOy5ySccSgPqzBK2TaXaLhBm99EHRWYzge8VmMc=
 github.com/ARM-software/golang-utils/utils/safecast v1.178.0/go.mod h1:BUPlBgwunuZF8JIJZ95cWACOYZWd2tLm67IGeqvfQAs=
 github.com/ARM-software/golang-utils/utils/safeio v1.178.0 h1:/eifnf3e6jDLXcahp8W03ADtUx5U/L9dSPNDWFQ0cVY=
@@ -67,8 +67,8 @@ github.com/ARM-software/golang-utils/utils/serialisation/maps/testing v1.178.0 h
 github.com/ARM-software/golang-utils/utils/serialisation/maps/testing v1.178.0/go.mod h1:q9UmdaLvog1QR1lgJfdQQyMFkULkfYQ2xFum8TqeID4=
 github.com/ARM-software/golang-utils/utils/strings v1.178.0 h1:IYBMq8P4SCvCkBSFa0+Q5no6rcrqD2TahrmU627C/X0=
 github.com/ARM-software/golang-utils/utils/strings v1.178.0/go.mod h1:0KbpAuLbhtJyYXv8Kj4h2JwZKsJKk01qY+BlR16Hin4=
-github.com/ARM-software/golang-utils/utils/strings/casing v1.175.1 h1:Z5NuXm63sg+kE5QuBrAOCfaAkaa0NNSUR2lRdRQ0rGg=
-github.com/ARM-software/golang-utils/utils/strings/casing v1.175.1/go.mod h1:YC5bieVX6fA8uV8CckAXuCBf/BEZ8dnBbgNnL6w3iLg=
+github.com/ARM-software/golang-utils/utils/strings/casing v1.178.0 h1:nxbR3psL2qNL40DeYVeEunb+YgFbcJsH+JAAeD50bCw=
+github.com/ARM-software/golang-utils/utils/strings/casing v1.178.0/go.mod h1:FxoAKjxmXTgxv/Ntf8/XbYbqDBC08B84dlR0O9q7RZk=
 github.com/ARM-software/golang-utils/utils/subprocess/command v1.178.0 h1:ez+ZwOencKTFnk77a8jS5zeSbCAuwoQ+M38QLaP2W2k=
 github.com/ARM-software/golang-utils/utils/subprocess/command v1.178.0/go.mod h1:NN3QeM3DT5fNvNVJtzRY/zu8o7/gYX9eE1nzD6SCo34=
 github.com/ARM-software/golang-utils/utils/units/multiplication v1.178.0 h1:BypCLhdr3UAiYuId7XQ4xst8+XjYxeAgMpG20wzbJiM=
