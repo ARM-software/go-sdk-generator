@@ -6,6 +6,8 @@ import (
 	"context"
 	"regexp"
 
+	validation "github.com/go-ozzo/ozzo-validation/v4"
+
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/filesystem"
 	"github.com/ARM-software/golang-utils/utils/reflection"
@@ -13,7 +15,6 @@ import (
 	yamlutils "github.com/ARM-software/golang-utils/utils/serialisation/yaml"
 	validationUtils "github.com/ARM-software/golang-utils/utils/validation"
 	jsonschemavalidation "github.com/ARM-software/golang-utils/utils/validation/jsonschema"
-	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
 
 // Match the source_path pattern in schema.yml for manifests constructed directly in Go.

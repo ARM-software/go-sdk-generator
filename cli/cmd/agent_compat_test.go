@@ -5,7 +5,6 @@ package cmd
 import (
 	"io/fs"
 	"os"
-	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -15,22 +14,26 @@ import (
 func TestAgentInstallLegacyFlagParity(t *testing.T) {
 	installed := func(args ...string) map[string]string {
 		t.Helper()
-		t.Chdir(t.TempDir())
+		project := t.TempDir()
+		t.Chdir(project)
 		rootCmd.SetArgs(args)
 		t.Cleanup(func() { rootCmd.SetArgs(nil) })
 		require.NoError(t, rootCmd.ExecuteContext(t.Context()))
 
-		skillsDir := filepath.Join(".agents", "skills")
+		projectRoot, err := os.OpenRoot(project)
+		require.NoError(t, err)
+		defer func() { require.NoError(t, projectRoot.Close()) }()
+
 		files := map[string]string{}
-		require.NoError(t, filepath.WalkDir(skillsDir, func(path string, entry fs.DirEntry, err error) error {
+		require.NoError(t, fs.WalkDir(projectRoot.FS(), ".agents/skills", func(path string, entry fs.DirEntry, err error) error {
 			if err != nil || entry.IsDir() {
 				return err
 			}
-			data, err := os.ReadFile(path)
+			data, err := projectRoot.ReadFile(path)
 			if err != nil {
 				return err
 			}
-			files[filepath.ToSlash(path)] = string(data)
+			files[path] = string(data)
 			return nil
 		}))
 		return files
