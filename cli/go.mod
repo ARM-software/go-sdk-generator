@@ -50,7 +50,7 @@ require (
 	github.com/ARM-software/golang-utils/utils/safecast v1.178.0 // indirect
 	github.com/ARM-software/golang-utils/utils/safeio v1.178.0 // indirect
 	github.com/ARM-software/golang-utils/utils/strings v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/strings/casing v1.175.1 // indirect
+	github.com/ARM-software/golang-utils/utils/strings/casing v1.178.0 // indirect
 	github.com/ARM-software/golang-utils/utils/subprocess/command v1.178.0 // indirect
 	github.com/ARM-software/golang-utils/utils/units/multiplication v1.178.0 // indirect
 	github.com/ARM-software/golang-utils/utils/units/size v1.178.0 // indirect
