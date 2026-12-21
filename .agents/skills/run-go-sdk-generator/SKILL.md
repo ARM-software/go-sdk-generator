@@ -96,7 +96,7 @@ Required:
 
 Optional:
 - `annotation`: Select the implementation used for structured annotations such as errors, warnings, and notices.
-- `logger`: Select the implementation used for normal runtime logs. `console` writes standard human-readable logs. `plain` writes plain log lines without prefixes. `rich` writes styled human-readable logs with timestamps. `json` writes structured JSON logs. `quiet` only writes errors while otherwise behaving like the console logger. `file` writes logs to `logger_file`. `none` disables normal runtime logs. `custom` uses the application-registered logger. `stderr` writes console logs to standard error and keeps them enabled alongside JSON or YAML results on stdout.
+- `logger`: Select the implementation used for normal runtime logs. `console` writes standard human-readable logs. `plain` writes plain log lines without prefixes. `rich` writes styled human-readable logs with timestamps. `json` writes structured JSON logs. `quiet` only writes errors while otherwise behaving like the console logger. `file` writes logs to `logger_file`. `none` disables normal runtime logs. `custom` uses the application-registered logger.
 - `logger_file`: Path to write normal runtime logs when logger is set to file.
 - `exclude-files`: Exact basenames or output-relative paths to preserve in the generated SDK when overwrite is enabled. Both slash styles are accepted; absolute and escaping paths are rejected. Unmatched entries are ignored.
 - `exclude-groups`: Generated SDK file groups to preserve when overwrite is enabled: ci (generated workflows, actions, release and container build files), linters (lint, editor, pre-commit and qlty configuration), gomod (Go module and workspace files), cli (generated CLI source and configuration, excluding command implementations), cli-implementation (CLI command implementations.go files), readme (README.md), project (repository/project support files including pyproject.toml, CODEOWNERS, Dependabot files, contribution/security documentation and similar project support metadata), agent (agent.md, Copilot instructions and generated skill files), sdk (generated SDK implementation, interfaces, configuration, additional types, options and enum definitions).
@@ -128,7 +128,7 @@ Logging and annotation support:
 Defaults:
 - `annotation` → "none"
 - `logger` → "console"
-- `output` →
+- `output` → 
 		func() string {
 			pwd, _ := filesystem.CurrentDirectory()
 			return pwd
@@ -155,7 +155,7 @@ Required:
 
 Optional:
 - `annotation`: Select the implementation used for structured annotations such as errors, warnings, and notices.
-- `logger`: Select the implementation used for normal runtime logs. `console` writes standard human-readable logs. `plain` writes plain log lines without prefixes. `rich` writes styled human-readable logs with timestamps. `json` writes structured JSON logs. `quiet` only writes errors while otherwise behaving like the console logger. `file` writes logs to `logger_file`. `none` disables normal runtime logs. `custom` uses the application-registered logger. `stderr` writes console logs to standard error and keeps them enabled alongside JSON or YAML results on stdout.
+- `logger`: Select the implementation used for normal runtime logs. `console` writes standard human-readable logs. `plain` writes plain log lines without prefixes. `rich` writes styled human-readable logs with timestamps. `json` writes structured JSON logs. `quiet` only writes errors while otherwise behaving like the console logger. `file` writes logs to `logger_file`. `none` disables normal runtime logs. `custom` uses the application-registered logger.
 - `logger_file`: Path to write normal runtime logs when logger is set to file.
 - `show_config`: Show the effective configuration used by this command before execution.
 
