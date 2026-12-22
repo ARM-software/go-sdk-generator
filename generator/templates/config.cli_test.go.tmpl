@@ -74,7 +74,7 @@ func Test{{ $configName }}ConfigurationValidateSummaryRules(t *testing.T) {
 
 		err := cfg.Validate()
 		require.Error(t, err)
-		errortest.AssertErrorDescription(t, err, "unsupported additional properties")
+		errortest.AssertErrorDescription(t, err, "unsupported additional properties", "contains an item with a key outside the allowed set")
 	})
 
 	t.Run("invalid logger value is rejected", func(t *testing.T) {
